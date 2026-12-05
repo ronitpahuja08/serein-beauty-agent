@@ -21,16 +21,17 @@ class ChatFlowTests(unittest.TestCase):
         self.assertIn('What would you like help with', self.send('Help me choose a face wash', state, b'photo')['text'])
         self.assertIn('How old', self.send('Blackheads', state)['text'])
         self.assertIn('budget', self.send('22', state)['text'])
-        with patch('chat_flow.search_current_prices',return_value=[]):
+        with patch('chat_flow.search_current_prices',return_value=[]),patch('chat_flow.search_pages',return_value=[]):
             result = self.send('500',state)
         self.assertIn('salicylic acid',result['text'].lower())
         self.assertIn('500',result['text'])
-        self.assertIn('Find on Nykaa',result['text'])
+        self.assertIn('Product label record',result['text'])
+        self.assertNotIn('/search/result/',result['text'])
         self.assertTrue(result['sources'])
         self.assertNotIn('interview',state)
 
     def test_named_product_routes_to_retail_search_without_an_index(self):
-        with patch('chat_flow.search_current_prices',return_value=[]) as search:
+        with patch('chat_flow.search_current_prices',return_value=[]) as search,patch('chat_flow.search_pages',return_value=[]):
             result = self.send('I want CeraVe Foaming Cleanser 236 ml', {})
         self.assertIn('236',search.call_args.args[0])
         self.assertIn('retailer listings',result['text'])
@@ -60,7 +61,7 @@ class ChatFlowTests(unittest.TestCase):
                 self.assertIn('skincare and beauty shopping',reply['text'])
 
     def test_greeting_with_a_product_request_is_still_routed(self):
-        with patch('chat_flow.search_current_prices',return_value=[]) as search:
+        with patch('chat_flow.search_current_prices',return_value=[]) as search,patch('chat_flow.search_pages',return_value=[]):
             self.send('Hello, how much is CeraVe Foaming Cleanser 236 ml?',{})
         self.assertIn('236',search.call_args.args[0])
 
@@ -70,3 +71,18 @@ class ChatFlowTests(unittest.TestCase):
         reply = shopping_reply('What does salicylic acid do for acne?',None,{}, {},self.products,unavailable)
         self.assertTrue(reply['sources'])
         self.assertIn('closest source',reply['text'])
+
+    def test_lipstick_discovery_returns_a_direct_product_page(self):
+        state = {}
+        self.assertIn('shade and finish',self.send('Hey, which lipstick should I buy?',state)['text'])
+        page = {'title':'Nude Matte Lipstick','url':'https://www.nykaa.com/nude-matte/p/123','store':'nykaa.com'}
+        with patch('chat_flow.search_pages',return_value=[page]):
+            result=self.send('nude matte under 500',state)
+        self.assertIn(page['url'],result['text'])
+        self.assertIn('₹500',result['text'])
+
+    def test_gemini_small_talk_never_needs_a_product_index(self):
+        with patch('chat_flow.casual_reply',return_value='Hey! What are you shopping for?') as reply:
+            response=shopping_reply('Hi',None,{}, {},self.products,lambda:self.fail('unexpected retrieval'),'test')
+        self.assertEqual(reply.call_args.args[-1],'test')
+        self.assertIn('shopping for',response['text'])

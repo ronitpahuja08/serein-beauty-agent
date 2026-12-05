@@ -2,6 +2,8 @@
 
 ## Current web release
 
+The catalogue now holds 1,500 distinct barcode records after a 300-record Open Beauty Facts makeup-focused import. Makeup and personal care discovery can search direct retailer pages through TinyFish, using supported retailer product URL patterns. Keep price observations from PriceInIndia separate unless the record matches the same variant. Gemini Flash-Lite handles casual conversation within the existing scope gate, with local fallback on provider errors.
+
 Conversation entry points handle greetings, thanks and general requests for help before loading the retrieval index. Off-topic instructions are redirected to skincare and beauty shopping before calling tools. If embeddings are unavailable, in-scope questions can use relevant curated excerpts. The web chat uses left-aligned Serein replies and right-aligned shopper messages.
 
 Production runs at [serein-beauty-agent.vercel.app](https://serein-beauty-agent.vercel.app). The deployed page and guided shopping API were verified on 5 December 2026. The Gemini key is stored in Vercel's Production secret environment.

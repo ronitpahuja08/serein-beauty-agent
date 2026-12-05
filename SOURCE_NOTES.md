@@ -10,3 +10,5 @@ The educational source collection is a small set of concise paraphrases of linke
 # Catalogue expansion
 
 The current catalogue contains data from [Open Beauty Facts](https://github.com/openfoodfacts/openbeautyfacts), made available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Individual database contents are subject to the applicable database contents terms. We sourced 993 additional labelled skincare records from the [published TSV export](https://fr.openbeautyfacts.org/data/fr.openbeautyfacts.org.products.csv) and kept the earlier records, for 1,200 distinct barcodes. Preserve source attribution when reusing this catalogue. Product images were not imported in the expansion.
+
+A second import selected 300 makeup-related records from the same export, bringing the catalogue to 1,500 barcodes. Live retailer product pages are found through [TinyFish Search](https://github.com/tinyfish-io/tinyfish-cookbook#rest-api). Retailer coverage is limited to the configured product-page URL patterns. Listings and label records may refer to different variants and require confirmation.

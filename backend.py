@@ -9,7 +9,9 @@ DATA = ROOT / 'data'
 OLLAMA = os.getenv('OLLAMA_URL', 'http://127.0.0.1:11434').rstrip('/')
 EMBED_MODEL = os.getenv('EMBED_MODEL', 'nomic-embed-text')
 CHAT_MODEL = os.getenv('CHAT_MODEL', 'qwen2.5:3b')
-GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')
+GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-flash-lite-latest').strip() or 'gemini-flash-lite-latest'
+if GEMINI_MODEL in ('gemini-2.5-flash', 'gemini-2.5-flash-lite'):
+    GEMINI_MODEL = 'gemini-flash-lite-latest'
 EMBED_PROVIDER = os.getenv('EMBED_PROVIDER', 'ollama').lower()
 GEMINI_EMBED_MODEL = os.getenv('GEMINI_EMBED_MODEL', 'gemini-embedding-001')
 

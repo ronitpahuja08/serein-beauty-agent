@@ -14,6 +14,7 @@ from backend import retrieve, generate, safety_reply, ingredient_check
 from online_products import search_products as search_online_products, ProductLookupError
 from current_prices import search_current_prices
 from price_sources import PriceSourceError
+from retailer_pages import product_page
 
 PRICE_RE = re.compile(r'\b(price|prices|cost|costs|cheapest|cheaper|compare prices|offers?|deals?|buy|purchase|budget|rupees?|rs\.?|inr|in stock|availability|available)\b|₹|\b(under|below|less than)\s*(rs\.?\s*)?\d', re.I)
 ALT_RE = re.compile(r'\b(alternatives?|instead of|similar to|substitutes?|dupes?|replacement|swap|out of stock|unavailable|cheaper than)\b', re.I)
@@ -302,7 +303,8 @@ def handle_online_product(query):
             price=f"{p['currency'] or 'currency unknown'} {p['price']:.2f}" if p['price'] is not None else 'price unknown'
             label=re.sub(r'[\[\]<>\r\n]', '', p['title'])[:180]
             store=re.sub(r'[\[\]<>\r\n]', '', p['store'])[:80]
-            link=f"[open listing]({p['url']})" if p['url'] else 'listing link unavailable'
+            direct=product_page(p['url'])
+            link=f"[open product page]({direct})" if direct else 'direct product page unavailable'
             lines.append(f"- {store}: {label} — {price}; observed {p['observed_at'] or 'unknown'}; {link}")
         lines.append('Item prices exclude delivery and may change. Check the exact pack and final total at the store.')
     if errors: lines.append('\nSearch status: '+ '; '.join(errors)+'.')
