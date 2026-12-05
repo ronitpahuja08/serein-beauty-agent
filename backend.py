@@ -3,6 +3,7 @@ import hashlib, json, os, re
 from pathlib import Path
 import numpy as np
 import requests
+from turn_metrics import call, submit
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / 'data'
@@ -75,11 +76,11 @@ def embeddings(texts):
             prefix, separator, content = text.partition(': ')
             task = 'RETRIEVAL_QUERY' if prefix == 'search_query' else 'RETRIEVAL_DOCUMENT'
             batch.append({'model':model, 'taskType':task, 'content':{'parts':[{'text':content if separator and prefix in ('search_query','search_document') else text}]}})
-        response = requests.post(f'https://generativelanguage.googleapis.com/v1beta/{model}:batchEmbedContents',
+        response = call(requests.post, f'https://generativelanguage.googleapis.com/v1beta/{model}:batchEmbedContents',
                                  headers={'x-goog-api-key':key},json={'requests':batch},timeout=45)
         response.raise_for_status()
         return np.array([entry['values'] for entry in response.json()['embeddings']],dtype=np.float32)
-    r=requests.post(OLLAMA+'/api/embed',json={'model':EMBED_MODEL,'input':texts},timeout=180)
+    r=call(requests.post, OLLAMA+'/api/embed',json={'model':EMBED_MODEL,'input':texts},timeout=180)
     r.raise_for_status(); return np.array(r.json()['embeddings'],dtype=np.float32)
 
 def build_index():
@@ -255,12 +256,12 @@ def generate(query, evidence, provider='Quick source summary', history=None, gem
         key=(gemini_key or os.getenv('GEMINI_API_KEY','')).strip()
         if not key: raise RuntimeError('Gemini is selected but GEMINI_API_KEY is not set. Choose Local Ollama or configure the key.')
         url=f'https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent'
-        r=requests.post(url,headers={'x-goog-api-key':key},json={'systemInstruction':{'parts':[{'text':system}]},'contents':[{'role':'user','parts':[{'text':user}]}],'generationConfig':{'temperature':0.2,'maxOutputTokens':1000}},timeout=90)
+        r=call(requests.post, url,headers={'x-goog-api-key':key},json={'systemInstruction':{'parts':[{'text':system}]},'contents':[{'role':'user','parts':[{'text':user}]}],'generationConfig':{'temperature':0.2,'maxOutputTokens':1000}},timeout=90)
         if not r.ok: raise RuntimeError(f'Gemini request failed (HTTP {r.status_code}). Check your model access, free-tier quota and key.')
         parts=r.json().get('candidates',[{}])[0].get('content',{}).get('parts',[]); answer=''.join(p.get('text','') for p in parts)
     else:
         try:
-            r=requests.post(OLLAMA+'/api/chat',json={'model':CHAT_MODEL,'stream':False,'messages':[{'role':'system','content':system},{'role':'user','content':user}],'keep_alive':'30m','options':{'temperature':0.2,'num_predict':220,'num_ctx':3072,'num_gpu':0}},timeout=90)
+            r=call(requests.post, OLLAMA+'/api/chat',json={'model':CHAT_MODEL,'stream':False,'messages':[{'role':'system','content':system},{'role':'user','content':user}],'keep_alive':'30m','options':{'temperature':0.2,'num_predict':220,'num_ctx':3072,'num_gpu':0}},timeout=90)
             r.raise_for_status(); answer=r.json().get('message',{}).get('content','')
         except requests.RequestException:
             return 'The local answer model is unavailable, so here is the closest retrieved source instead: [1]\n\n'+evidence[0]['text']
@@ -299,7 +300,7 @@ def extract_label_with_gemini(image_bytes, mime_type, gemini_key=None):
     if not key: raise RuntimeError('Set GEMINI_API_KEY to use optional label reading, or paste the label text.')
     url=f'https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent'
     body={'contents':[{'parts':[{'text':'Transcribe only the visible ingredient list on this product label. Preserve wording. Do not infer missing or obscured words. If no list is legible, say so.'},{'inline_data':{'mime_type':mime_type,'data':base64.b64encode(image_bytes).decode('ascii')}}]}], 'generationConfig':{'temperature':0,'maxOutputTokens':800}}
-    response=requests.post(url,headers={'x-goog-api-key':key},json=body,timeout=90)
+    response=call(requests.post, url,headers={'x-goog-api-key':key},json=body,timeout=90)
     if not response.ok: raise RuntimeError(f'Label reading failed (HTTP {response.status_code}); paste the text instead.')
     parts=response.json().get('candidates',[{}])[0].get('content',{}).get('parts',[])
     return ''.join(p.get('text','') for p in parts).strip()
@@ -352,7 +353,7 @@ def extract_label_local(image_bytes, mime_type, timeout=240):
     if mime_type not in ('image/png', 'image/jpeg'): raise ValueError('Please use a PNG or JPEG label image.')
     if len(image_bytes) > 5_000_000: raise ValueError('Please use an image smaller than 5 MB.')
     try:
-        r = requests.post(OLLAMA + '/api/generate', json={'model': VISION_MODEL, 'prompt': OCR_PROMPT, 'images': [base64.b64encode(image_bytes).decode('ascii')],
+        r = call(requests.post, OLLAMA + '/api/generate', json={'model': VISION_MODEL, 'prompt': OCR_PROMPT, 'images': [base64.b64encode(image_bytes).decode('ascii')],
                                                          'stream': False, 'keep_alive': '10m', 'options': {'temperature': 0, 'num_gpu': 0, 'num_predict': 400}}, timeout=timeout)
         r.raise_for_status()
     except requests.RequestException as exc:
@@ -407,7 +408,7 @@ def health_check():
               'products': len(read_data('products.json')), 'guidance': len(read_data('guidance.json')),
               'gemini_key_in_env': bool(os.getenv('GEMINI_API_KEY', '').strip())}
     try:
-        r = requests.get(OLLAMA + '/api/tags', timeout=3); r.raise_for_status()
+        r = call(requests.get, OLLAMA + '/api/tags', timeout=3); r.raise_for_status()
         names = {m['name'] for m in r.json().get('models', [])}
         status['ollama'] = True
         for role, model in (('embeddings', EMBED_MODEL), ('answers', CHAT_MODEL), ('label reading', VISION_MODEL)):

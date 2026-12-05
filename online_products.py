@@ -5,6 +5,7 @@ Results are candidate records, not verified equivalents or medical advice.
 from datetime import datetime, timezone
 import re
 import requests
+from turn_metrics import call, submit
 
 ENDPOINT = 'https://world.openbeautyfacts.org/cgi/search.pl'
 FIELDS = 'code,product_name,product_name_en,brands,quantity,ingredients_text,ingredients_text_en,categories,countries_tags'
@@ -21,7 +22,7 @@ def search_products(query):
     if not 3 <= len(query) <= 160:
         raise ProductLookupError('Enter a product name between 3 and 160 characters.')
     try:
-        response = requests.get(ENDPOINT, params={'search_terms':query,'search_simple':'1','action':'process',
+        response = call(requests.get, ENDPOINT, params={'search_terms':query,'search_simple':'1','action':'process',
                                   'json':'1','page_size':'8','fields':FIELDS},
                                 headers={'User-Agent':'SereinStudentProject/1.0 (academic beauty assistant)'},timeout=15)
         response.raise_for_status()

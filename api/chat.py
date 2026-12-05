@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import sys
 import time
+import re
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from dotenv import load_dotenv
@@ -21,6 +22,7 @@ import numpy as np
 from PIL import Image
 import requests
 import backend
+from turn_metrics import Turn
 import catalog
 from chat_flow import prepare_photo, shopping_reply
 
@@ -65,7 +67,7 @@ def decode_state(token, secret):
         raise ValueError('Invalid conversation state')
     decoded = json.loads(base64.urlsafe_b64decode(payload))
     if decoded['expires'] < time.time():
-        return {}
+        return {'_expired':True}
     state = decoded['state']
     for item in state.get('listings',[]):
         if item.get('price') is not None:
@@ -74,6 +76,13 @@ def decode_state(token, secret):
 
 
 def answer(body):
+    with Turn() as turn:
+        result = _answer(body)
+        result['metrics'] = turn.report()
+        return result
+
+
+def _answer(body):
     if not isinstance(body,dict):
         raise ValueError('Invalid message')
     message, upload, token = (body.get(field,'') for field in ('message','photo','token'))
@@ -83,11 +92,40 @@ def answer(body):
         raise ValueError('Invalid message length')
     secret = session_secret()
     state = decode_state(token,secret)
+    if state.pop('_expired',False):
+        return {'text':'Your previous chat expired. Please repeat your product, preferences and budget.', 'sources':[], 'token':''}
     profile = body.get('profile')
     age = str(profile.get('age','')) if isinstance(profile,dict) else ''
     age = age if age.isascii() and age.isdigit() and 13 <= int(age) <= 99 else ''
     photo = prepare_photo(base64.b64decode(upload,validate=True)) if upload else None
     key = os.getenv('GEMINI_API_KEY','').strip()
+    mode = body.get('mode','chat')
+    if mode not in ('chat','transcribe','ingredient'):
+        raise ValueError('Unknown mode')
+    if mode != 'chat':
+        result = {'sources':[], 'token':token}
+        if mode == 'transcribe':
+            if not photo or body.get('review') is not True:
+                raise ValueError('Transcription requires consent')
+            try:
+                label = backend.extract_label_with_gemini(photo,'image/jpeg',key).strip()
+                if not 3 <= len(label) <= 12000 or re.search(r'(?i)unreadable|not legible|no (?:visible |legible )?(?:list|ingredients?)|cannot read', label):
+                    label = ''
+            except (requests.RequestException,RuntimeError,ValueError,IndexError,KeyError,AttributeError,TypeError):
+                label = ''
+            result.update(transcription=label, text=('Review the transcription, correct uncertain words and confirm the text.' if label else
+                'I couldn’t transcribe this label. Try a clearer photo or paste the ingredients.'))
+        else:
+            label = body.get('ingredients')
+            if upload or not isinstance(label,str) or not label.strip() or len(label)>12000:
+                raise ValueError('Confirm a valid label first')
+            term = re.sub(r'(?i)^(?:does (?:it|this|the label|this product) (?:have|contain|include)|is there|check for|is)\s+', '', message.strip())
+            term = re.sub(r'(?i)\s+(?:present|listed|in (?:it|this|the list|the label))$', '', term.rstrip('?.! '))
+            if not re.fullmatch(r"[\w ()/.'+-]{1,100}", term) or len(term.split())>7:
+                result['text']='Enter one ingredient name to check the confirmed label.'
+            else:
+                result['text']='Confirmed label · '+backend.ingredient_check(label,term)
+        return result
     reply = shopping_reply(message,photo,state,{'age':age},products(),guidance_index,key,body.get('review') is True)
     return {'text':reply['text'],'sources':reply.get('sources',[]),'token':encode_state(state,secret)}
 
