@@ -16,7 +16,7 @@ HAND_WASH = r'\bhand[\s-]*(?:wash(?:es|ing)?|soaps?|cleansers?)\b'
 TYPE_RULES = [
     ('deodorant', r'deodor|d[ée]odorant|anti-?transpir|anti[- ]?perspirant|roll[- ]?on'),
     ('lip care', r'\blip\b|labial|baume[s]? [àa] l[èe]vres|lippen'),
-    ('makeup', r'nail polish|vernis|\bgloss\b|lipstick|kajal|foundation|mascara'),
+    ('makeup', r'nail polish|vernis|\bgloss\b|lipstick|kajal|foundation|mascara|\b(?:bb|cc)[ -]*cream\b'),
     ('fragrance or powder', r'\btalc|powder|body spray|eau de|perfume'),
     ('hair care', r'conditioner|\bhair\b|scalp'),
     ('oral care', r'toothpaste|dentifrice|mouthwash'),
@@ -30,8 +30,9 @@ TYPE_RULES = [
     ('exfoliator', r'scrub|exfoliat|\bpeel'),
     ('cleanser', r'cleans|face ?wash|facial ?wash|\bwash\b|reinig|limpiador|nettoyant|micellar|cleaner|foaming|facewash'),
     ('toner', r'toner|toning|tonique|t[ôo]nico'),
+    ('serum', r'serum|s[ée]rum'),
     ('moisturiser', r'moistur|cream|cr[èe]me|creme|crema|lotion|hidrat|hydrat|baume|butter|gel cr|\bbalm'),
-    ('serum', r'serum|s[ée]rum|\bacid\b|retino|niacinamide|solution|suspension|peptide|ampoule|\boil\b|emulsion|\bgel\b'),
+    ('serum', r'\bacid\b|retino|niacinamide|solution|suspension|peptide|ampoule|\boil\b|emulsion|\bgel\b'),
 ]
 
 # Label-listed ingredients we look for (exact text patterns on the ingredient list).

@@ -209,6 +209,13 @@ def handle_discovery(query, concerns, ctx):
     ptype = ptype or spec.get('type')
     avoid_fragrance = any(CONCERNS[c].get('avoid_fragrance') for c in concerns)
     pool = catalog.filter_products(ctx['products'], ptype=ptype, exclude_fragrance=avoid_fragrance)
+    if avoid_fragrance:
+        # A marketing blurb or a short ingredient claim cannot support this filter.
+        pool = [p for p in pool if len(re.split(r'[,;]',p['ingredients'])) >= 5 and '?' not in p['ingredients']
+                and 'retinoid' not in p['actives']]
+    if 'sensitive' in concerns:
+        exfoliants = {'salicylic acid','glycolic acid','lactic acid'}
+        pool = [p for p in pool if not set(p['actives']) & exfoliants]
     if ptype == 'exfoliator':
         pool = [p for p in pool if p['brand'] != 'Unknown'
                 and re.search(r'\b(?:facial|face|cleanser)\b',p['name'],re.I)
@@ -218,11 +225,16 @@ def handle_discovery(query, concerns, ctx):
     limit = ctx.get('max_products', MAX_PRODUCTS)
     if wanted:
         primary = set(CONCERNS[concerns[0]]['actives'])  # the first-mentioned concern counts double
-        ranked = sorted(pool, key=lambda p: (-(2 * len(set(p['actives']) & primary) + len(set(p['actives']) & set(wanted))),
-                                             bool(p['flags']), not p.get('india_tagged')))
-        picks = [p for p in ranked if set(p['actives']) & set(wanted)][:limit]
+        ranked = sorted((p for p in pool if set(p['actives']) & set(wanted)),
+                        key=lambda p: (-(2 * len(set(p['actives']) & primary) + len(set(p['actives']) & set(wanted))),
+                                       bool(p['flags']), not p.get('india_tagged')))
     else:
-        picks = sorted(pool, key=lambda p: (not p.get('india_tagged'), bool(p['flags'])))[:limit]
+        moisturising_ingredients = {'glycerin','hyaluronic acid','ceramides'}
+        ranked = sorted(pool, key=lambda p: (
+            -len(set(p['actives']) & moisturising_ingredients) if avoid_fragrance else 0,
+            not p.get('india_tagged'), bool(p['flags'])))
+    select_products = ctx.get('select_products')
+    picks = select_products(ranked,limit) if select_products else ranked[:limit]
     sources = list(evidence)
     parts = [edu] if edu else []
     if not ptype:

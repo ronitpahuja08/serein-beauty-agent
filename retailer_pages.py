@@ -1,6 +1,7 @@
 """Find direct beauty product pages via TinyFish Search."""
 import os
 import re
+import unicodedata
 from urllib.parse import urlsplit, urlunsplit
 
 import requests
@@ -37,7 +38,9 @@ def product_page(url):
 
 
 def title_words(text):
-    return set(re.findall(r'[a-z0-9]+',text.lower()))-STOP
+    text = ''.join(c for c in unicodedata.normalize('NFKD',text.lower()) if not unicodedata.combining(c))
+    text = re.sub(r'moisturis', 'moisturiz', text)
+    return set(re.findall(r'[a-z0-9]+',text))-STOP
 
 
 def page_identity(url):
@@ -50,7 +53,9 @@ def same_product(query, title):
     if len(left)<2 or not left <= right:
         return False
     sizes = lambda s: {(v.lower(),'g' if u.lower()=='gm' else u.lower()) for v,u in AMOUNTS.findall(s)}
-    if sizes(query) and sizes(query)!=sizes(title):
+    required = sizes(query)
+    units = {unit for _,unit in required}
+    if required != {(value,unit) for value,unit in sizes(title) if unit in units}:
         return False
     if BUNDLE.search(title) and not BUNDLE.search(query):
         return False
@@ -80,6 +85,8 @@ def search_pages(query, *, exact=False):
         url=product_page(row.get('url'))
         title=row.get('title')
         if not url or not isinstance(title,str) or (exact and not same_product(query,title)):
+            continue
+        if exact and BUNDLE.search(urlsplit(url).path) and not BUNDLE.search(query):
             continue
         title=re.sub(r'[\[\]<>\r\n]', ' ', title).strip()[:160]
         if title:

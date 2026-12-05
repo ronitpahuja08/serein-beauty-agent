@@ -36,6 +36,20 @@ class ChatFlowTests(unittest.TestCase):
         self.assertFalse(category_page_matches('cleanser', 'Moisturising Hand Cleanser'))
         self.assertTrue(category_page_matches('cleanser', 'Gentle Facial Cleanser'))
 
+    def test_sensitive_skin_photo_prefers_matching_retailer_page_and_usable_label(self):
+        state = {}
+        self.assertIn('How old', self.send('Suggest a moisturiser for sensitive skin', state, b'photo')['text'])
+        self.assertIn('budget', self.send('24', state)['text'])
+        direct = {'title':'CeraVe Moisturizing Cream','url':'https://www.tirabeauty.com/product/cerave-cream','store':'tirabeauty.com'}
+        def pages(query, *, exact=False):
+            return [direct] if exact and query.casefold() == 'cerave moisturising cream' else []
+        with patch('chat_flow.search_pages',side_effect=pages):
+            reply = self.send('no budget', state)
+        self.assertIn(direct['url'], reply['text'])
+        self.assertIn('CeraVe Moisturising cream', reply['text'])
+        self.assertNotIn('CC cream', reply['text'])
+        self.assertNotIn('MORNING NECTAR', reply['text'])
+
     def test_named_product_routes_to_retail_search_without_an_index(self):
         with patch('chat_flow.search_current_prices',return_value=[]) as search,patch('chat_flow.search_pages',return_value=[]):
             result = self.send('I want CeraVe Foaming Cleanser 236 ml', {})

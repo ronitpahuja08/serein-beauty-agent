@@ -96,6 +96,29 @@ def category_pages(query, category, preferences, excluded=()):
             and all(re.search(r'\b'+re.escape(pref)+r'\b',page['title'],re.I) for pref in preferences)]
 
 
+def shortlist_with_retailer_pages(ranked, limit, pages_by_id):
+    # Search product names separately from exact-pack pricing. Local pack sizes can differ.
+    by_name = {}
+    for product in ranked:
+        by_name.setdefault(product['display'].casefold(),product)
+        if len(by_name) == limit * 3:
+            break
+    candidates = list(by_name.values())
+    with ThreadPoolExecutor(max_workers=9) as pool:
+        pages = pool.map(lambda p: search_pages(p['display'],exact=True), candidates)
+        for product, matches in zip(candidates,pages):
+            actives = set(product['actives'])
+            compatible = [
+                page for page in matches if set(catalog.listed_actives({'ingredients':page['title']})) <= actives
+            ]
+            if product['size_label'] != 'size unknown':
+                pack = f"{product['display']} {product['size_label']}"
+                compatible.sort(key=lambda page: not same_product(pack,page['title']))
+            pages_by_id[product['id']] = compatible
+    linked = [p for p in candidates if pages_by_id[p['id']]]
+    return (linked or candidates)[:limit]
+
+
 def category_reply(message, category, state):
     picks = list(dict.fromkeys(x.lower() for x in PREFERENCES.findall(message)))
     budget = re.search(r'(?:₹|rs\.?\s*|under\s+|budget(?: is)?\s*:?\s*)(\d{2,6})|^(\d{2,6})$',message,re.I)
@@ -314,6 +337,7 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
                 return {'text':preface+question,'sources':[]}
         state.pop('interview',None)
         is_teen = str(interview['age']).isdigit() and int(interview['age']) < 18
+        retailer_pages_by_id = {}
         if not is_teen and (interview['type']=='exfoliator' or len(catalog.filter_products(products,ptype=interview['type']))<12):
             products = expand_label_pool(products,interview['type'])
         if is_teen and 'acne' in interview['concerns']:
@@ -335,6 +359,8 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
                 pass
             ctx = {'docs':docs,'discovery_sources':evidence,'products':products,
                    'provider':'Gemini' if key else 'Quick source summary','gemini_key':key,'max_products':3}
+            if not is_teen:
+                ctx['select_products'] = lambda ranked, limit: shortlist_with_retailer_pages(ranked,limit,retailer_pages_by_id)
             try: result = handle_discovery(guidance_query,interview['concerns'],ctx)
             except (RuntimeError,requests.RequestException,ValueError,IndexError):
                 result = handle_discovery(guidance_query,interview['concerns'],{**ctx,'provider':'Quick source summary'})
@@ -348,14 +374,18 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
         category = interview['type']
         expand_pages = not is_teen and (category=='exfoliator' or len(picks)<2)
         with ThreadPoolExecutor(max_workers=7) as pool:
-            page_jobs = [pool.submit(search_pages,q,exact=True) for q in queries]
+            page_jobs = [pool.submit(search_pages,q,exact=True) if p['id'] not in retailer_pages_by_id else None
+                         for p,q in zip(picks,queries)]
             price_jobs = [pool.submit(search_current_prices,q[:150]) if budget and p['size_ml'] else None
                           for p,q in zip(picks,queries)]
             extra_job = pool.submit(category_pages,category,category,()) if expand_pages else None
-        pages_per_product = [job.result() for job in page_jobs]
+        pages_per_product = [job.result() if job else retailer_pages_by_id[p['id']] for p,job in zip(picks,page_jobs)]
         for p, pages, price_job in zip(picks,pages_per_product,price_jobs):
             result['text'] += f"\n\n**{p['display']}** · [Product label record]({p['source_url']})"
-            if pages: result['text'] += ' · ' + ' · '.join(f"[{page['store']} product page]({page['url']})" for page in pages[:2])
+            if pages:
+                result['text'] += ' · ' + ' · '.join(f"[{page['store']} product page]({page['url']})" for page in pages[:2])
+            else:
+                result['text'] += ' · Retailer product page unavailable'
             if price_job:
                 try:
                     rows, _ = compare_selected(price_job.result())
@@ -374,7 +404,8 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
             if extra:
                 result['text'] += '\n\n**More retailer options to browse** · I haven’t checked these ingredient labels for your concern.\n'+linked_pages(extra)
             state['recent_category'] = {'type':category,'preferences':[],'shown':shown+[p['url'] for p in extra]}
-        if picks: result['text'] += '\n\nCheck the exact pack and price. If a retailer page is missing, use the label record to confirm the product name and size.'
+        if picks:
+            result['text'] += '\n\nConfirm the pack size, ingredients and price on the retailer page. The label record may describe a different pack.'
         if budget: result['text'] += f"\n\nBudget: ₹{budget}. Linked price candidates, when available, are item prices before delivery."
         result['text'] = preface + result['text']
         return result
