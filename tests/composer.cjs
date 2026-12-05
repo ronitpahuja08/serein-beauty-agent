@@ -2,7 +2,7 @@
 const vm = require('node:vm'), assert = require('node:assert/strict');
 const nodes = {}, calls = [];
 function element() {
-  return {value:'',textContent:'',children:[],checked:false,focus(){},scrollIntoView(){},
+  return {value:'',textContent:'',children:[],checked:false,focus(){},scrollIntoView(){},classList:{add(){}},setAttribute(){},
     addEventListener(k,f){this[k]=f}, append(...v){this.children.push(...v)}, remove(){},
     removeAttribute(){}, replaceChildren(){this.children=[]},requestSubmit(){return this.onsubmit({preventDefault(){}})}};
 }

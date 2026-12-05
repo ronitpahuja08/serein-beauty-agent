@@ -1,5 +1,12 @@
 const el = id => document.getElementById(id);
 let profile, token = '', photo = '', stream, busy = false;
+const demo = window.sereinDemo;
+let demoPhoto = false;
+if (demo) {
+  el('class-demo').hidden = false;
+  for (const id of ['chat-modes','camera-btn','photo-consent']) el(id).hidden = true;
+  el('welcome').querySelector('.suggestions').hidden = true;
+}
 
 function safeLink(value) {
   try { const url = new URL(value); return url.protocol === 'https:' ? url.href : ''; }
@@ -71,7 +78,7 @@ el('confirm-label').onclick = () => {
 };
 function resetPhoto() {
   generation++;
-
+  demoPhoto = false;
   photo = '';
   el('preview').removeAttribute('src');
   el('attachment').hidden = true;
@@ -109,6 +116,7 @@ el('profile').addEventListener('submit', event => {
 el('new').onclick = () => {
   if (busy) return;
   token = '';
+  demo?.reset();
   el('purpose').value = 'chat';
   el('purpose').onchange();
   resetPhoto();
@@ -126,8 +134,21 @@ el('upload').onchange = async event => {
   const version = generation;
   try {
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5e6) throw new Error();
+    if (demo) {
+      const matched = await demo.matches(file);
+      if (generation !== version) return;
+      if (!matched) {
+        el('notice').textContent = 'Choose the original classroom acne.jpeg. This demo uses that exact file.';
+        return;
+      }
+    }
     const image = await createImageBitmap(file);
-    try { if (generation === version) processPhoto(image,image.width,image.height); } finally { image.close(); }
+    try {
+      if (generation === version) {
+        processPhoto(image,image.width,image.height);
+        demoPhoto = !!(demo && photo);
+      }
+    } finally { image.close(); }
   } catch { el('notice').textContent = 'Choose a JPEG, PNG or WebP under 5 MB.'; }
 };
 el('remove').onclick = resetPhoto;
@@ -184,6 +205,7 @@ el('composer').onsubmit = async event => {
     mode:label ? (photo ? 'transcribe' : 'ingredient') : 'chat',
     ingredients:label && !photo ? confirmed : ''};
   const hadPhoto = !!photo;
+  const matchedDemoPhoto = demoPhoto;
   busy = true;
   const controls = ['send','new','purpose','ingredients','confirm-label','upload-btn','camera-btn'];
   controls.forEach(id=>el(id).disabled=true);
@@ -194,16 +216,28 @@ el('composer').onsubmit = async event => {
   input.focus();
   const pending = bubble('user', (message || (label ? 'Product label' : 'Help me choose a product')) +
     (hadPhoto ? (review ? '\nPhoto attached' : '\nPhoto stayed on this device') : ''));
-  const waiting = bubble('assistant','Checking sources…');
+  const status = demo ? (matchedDemoPhoto ? 'Loading demo scenario…' : 'Checking your demo answers…') :
+    (body.mode === 'transcribe' ? 'Reading the product label…' :
+      body.mode === 'ingredient' ? 'Checking the confirmed ingredients…' :
+      body.photo ? 'Reviewing the photo…' : 'Checking sources…');
+  const waiting = bubble('assistant',status);
+  waiting.classList.add('working');
+  waiting.setAttribute('role','status');
   waiting.scrollIntoView({block:'end'});
   const controller = new AbortController();
   const timer = setTimeout(()=>controller.abort(),45000);
   try {
-    const response = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(body),signal:controller.signal});
-    if (!response.ok) throw new Error(String(response.status));
-    const reply = await response.json();
-    token = reply.token;
+    let reply;
+    if (demo) {
+      await new Promise(resolve=>setTimeout(resolve,450));
+      reply = demo.advance(message,matchedDemoPhoto);
+    } else {
+      const response = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(body),signal:controller.signal});
+      if (!response.ok) throw new Error(String(response.status));
+      reply = await response.json();
+      token = reply.token;
+    }
     if (body.mode === 'transcribe') {
       el('ingredients').value = reply.transcription || '';
       invalidateLabel();

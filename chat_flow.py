@@ -380,7 +380,7 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
                          for p,q in zip(picks,queries)]
             price_jobs = [submit(pool,search_current_prices,q[:150]) if budget and p['size_ml'] else None
                           for p,q in zip(picks,queries)]
-            extra_job = submit(pool,category_pages,category,()) if expand_pages else None
+            extra_job = submit(pool,category_pages,category,category,()) if expand_pages else None
         pages_per_product = [job.result() if job else retailer_pages_by_id[p['id']] for p,job in zip(picks,page_jobs)]
         for p, pages, price_job in zip(picks,pages_per_product,price_jobs):
             result['text'] += f"\n\n**{p['display']}** · [Product label record]({p['source_url']})"

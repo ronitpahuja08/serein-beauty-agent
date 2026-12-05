@@ -28,3 +28,9 @@ button:disabled{cursor:wait;opacity:.6}
 :focus-visible{outline:2px solid #785032;outline-offset:3px}
 .message{overflow-wrap:anywhere}
 @media(max-height:650px){.composer-wrap{max-height:62dvh;overflow:auto}}
+.demo-notice{width:min(100%,750px);margin:18px auto 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--muted);font-size:.84rem}
+.demo-notice strong{color:var(--rose)}
+.message.working{color:var(--muted)}
+.working::after{content:'';display:inline-block;width:.7rem;height:.7rem;margin-left:.65rem;border:2px solid var(--line);border-top-color:var(--rose);border-radius:50%;animation:serein-spin .8s linear infinite}
+@keyframes serein-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.working::after{animation:none}}
