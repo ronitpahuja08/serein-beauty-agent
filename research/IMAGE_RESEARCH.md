@@ -57,3 +57,23 @@ At a fixed 0.7 score threshold, acne-type accuracy on accepted images was 59/62 
 ## Tree classifier comparison
 
 `tree_experiment.py` compared fixed ExtraTrees and random-forest settings against balanced logistic regression using the same frozen DINO CLS features and five grouped folds (seed 117). Accuracy for logistic / ExtraTrees / random forest was 69.0% / 61.1% / 62.4% on acne type (229 images); 57.1% / 58.5% / 54.1% on SCIN (294 images); and 68.0% / 65.3% / 65.6% on ACNE04 (1,457 images). The small SCIN increase is exploratory and not a demonstrated generalisable improvement. The test datasets were previously studied; person-level separation, healthy-skin coverage and external validation remain absent. Full confusion matrices and macro-F1 are in `tree_results.json`. These results do not reach 90% and no model has been connected to user recommendations.
+
+## End-to-end fine-tuning (5 December 2026)
+
+Research only, not diagnosis. The model is not connected to the chatbot.
+
+**What changed.** Every earlier experiment froze a pretrained backbone, ran it on 224 px centre crops and trained only a linear head. At that size most individual acne lesions are only a few pixels across. `acne04_finetune.py` instead fine-tunes the whole network: ConvNeXt-Tiny (ImageNet-22k pretrained, `convnext_tiny.fb_in22k_ft_in1k` via timm) at 448 px. It uses random-resized-crop, flip, ±10° rotation and colour-jitter augmentation, AdamW (lr 1e-4, weight decay 0.05), one-cycle schedule, label smoothing 0.1, batch 16, 20 epochs, and flip averaging at test time. ACNE04 grades are binned lesion counts (labels show 1–5, 6–20, 21–42 and 51–65 lesions for grades 0–3), so a second head regresses the lesion count as an auxiliary training target. The count is never an input at test time. Images were streamed from Hugging Face with `acne04_stream.py` and stored at 640 px short side (134 MB); the parquet files were not kept.
+
+**Protocol.** Official fold 0. Test = the 292 official test images minus the 12 exact-hash duplicates of training images (280 images, the same set as the earlier rows below). Validation = a stratified, hash-grouped 1/7 of the official training part (167 images); training = the remaining 998. The epoch and the prediction head (class head vs binned count head) were chosen on validation accuracy only: epoch 10, class head, 86.8% validation. The test set was evaluated once, after training. Training took 2,949 s on an Apple M5 GPU (MPS). One seed, one configuration. A first run of the identical configuration was interrupted at epoch 15 by a session restart and its checkpoint lost; it never touched the test set, and the rerun reproduced its validation curve exactly.
+
+**Result on the 280 held-out test images.**
+
+| Model | Correct | Accuracy | Severe (grade 2) recall | Severe precision |
+|---|---:|---:|---:|---:|
+| MobileNet logits + weighted LR (v1) | 177/280 | 63.2% | 16/35 | 16/46 |
+| v2 frozen ensemble | 191/280 | 68.2% | 18/35 | 18/42 |
+| **Fine-tuned ConvNeXt-T, 448 px (this run)** | **225/280** | **80.4%** | 18/35 (51.4%) | 18/29 (62.1%) |
+
+Macro-F1 0.759. Per-grade recall: grade 0 82/102 (80.4%), grade 1 103/117 (88.0%), grade 2 18/35 (51.4%), grade 3 22/26 (84.6%). Confusion matrix (rows = true grade 0–3): [[82, 20, 0, 0], [7, 103, 7, 0], [0, 9, 18, 8], [0, 0, 4, 22]]. Every error is between neighbouring grades. The count head, reported for reference only (not selected), scored 189/280 (67.5%). Full history and metrics: `acne04_finetune_results.json`.
+
+**How to read this.** This is a 12-point gain over the best earlier model on the same 280 images, and the clearest improvement in this research so far. **It does not reach the 90% target.** Published ACNE04 severity results are in the mid-80s, so 90% may not be reachable on this benchmark without changing the task. The figure comes from a single split and a single seed. Validation selection among 20 epochs is slightly optimistic, and the 280 test images had been examined in earlier experiments (not by this run's selection). Patient independence across the official split is unverified, as is skin-tone coverage. The severe grade remains the weakest at about half recall. These are benchmark numbers, not clinical validation, and the model must not be used to assess real users.
