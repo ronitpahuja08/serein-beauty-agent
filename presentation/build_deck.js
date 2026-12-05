@@ -46,6 +46,18 @@ for (const [key, t] of Object.entries(image.tasks)) {
   });
 }
 
+// ACNE04 severity on the same 280 fold-0 test images (earlier models: reused_split_not_blind in image_v2_results.json)
+const ft = read('research/acne04_finetune_results.json').test_selected_head;
+const reused = image.tasks.acne04.reused_split_not_blind;
+const majority = Math.max(...ft.confusion.map((row) => row.reduce((a, b) => a + b, 0)));
+const severe = ft.confusion[2][2] + '/' + ft.confusion[2].reduce((a, b) => a + b, 0);
+const acne04Bars = [
+  { label: 'Most common grade', value: (100 * majority) / ft.n },
+  { label: 'Frozen v1', value: 100 * reused.v1_config_recomputed_here.accuracy },
+  { label: 'Frozen v2', value: 100 * reused.v2_selected_on_train_only.accuracy },
+  { label: 'Fine-tuned', value: 100 * ft.accuracy },
+];
+
 // ---------- theme ----------
 const THEME = {
   name: 'Serein',
@@ -242,7 +254,7 @@ async function build(applyThemePath) {
   s.addText('How we tested', { placeholder: 'title' });
   const tests = [
     [`${regPass}/${regTotal}`, 'journey cases', 'Products, offers, guidance, refusals and safety; expected results written before running'],
-    [retrieval.hard_set.summary.hit_at_6, 'hard retrieval cases', 'Supported queries found; only 4/10 unsupported queries rejected'],
+    [retrieval.hard_set.summary.hit_at_6, 'hard retrieval cases', 'Supported found; only 4/10 unsupported rejected'],
     [unitTests, 'unit tests', 'Matching, ranking, parsing, safety and label checks'],
   ];
   for (let i = 0; i < 3; i++) {
@@ -254,37 +266,34 @@ async function build(applyThemePath) {
   }
   s.addText('All test sets are written by the team. They check routing, honesty wording and citations; they do not establish clinical or commercial accuracy.', {
     x: 0.5, y: 4.05, w: 9, h: 0.7, fontSize: 14, italic: true, color: C.accent1, margin: 0, valign: 'top', isTextBox: true, objectName: 'Test caveat' });
-  s.addNotes('3:50–4:15. Hard retrieval test: 17/20 supported sources found, 4/10 unsupported queries rejected. This measures retrieval, not the complete answer. The test is developer-written and small.');
+  s.addNotes('3:50–4:15. Hard retrieval: 17/20 supported sources found; 4/10 unsupported queries rejected. This measures retrieval, not the complete answer. Small developer-written test.');
 
   // 8. Image research
   pres.addSection({ title: 'Image research' });
   s = pres.addSlide({ masterName: 'Content light', sectionTitle: 'Image research' });
   s.addText('Image research stays separate', { placeholder: 'title' });
-  if (imageTasks.length) {
-    s.addChart(pres.charts.BAR, [
-      { name: 'Most common label', labels: imageTasks.map((t) => t.label), values: imageTasks.map((t) => +t.base) },
-      { name: 'Frozen features + linear head', labels: imageTasks.map((t) => t.label), values: imageTasks.map((t) => +t.acc) },
-    ], {
-      x: 0.5, y: 1.2, w: 5.2, h: 3.6, barDir: 'col', barGrouping: 'clustered',
-      chartColors: [HEX.accent6, HEX.accent1],
-      showTitle: true, title: 'Accuracy, nested group cross-validation (%)', titleFontSize: 13, titleColor: HEX.dk1, titleFontFace: '+mn-lt',
-      showValue: true, dataLabelPosition: 'outEnd', dataLabelFontSize: 11, dataLabelColor: HEX.dk1, dataLabelFontFace: '+mn-lt', dataLabelFormatCode: '0',
-      catAxisLabelColor: HEX.dk2, catAxisLabelFontSize: 11, catAxisLabelFontFace: '+mn-lt',
-      valAxisHidden: true, valAxisMinVal: 0, valAxisMaxVal: 100, valGridLine: { style: 'none' }, catGridLine: { style: 'none' },
-      showLegend: true, legendPos: 'b', legendFontSize: 11, legendColor: HEX.dk2, legendFontFace: '+mn-lt',
-    });
-  }
+  s.addChart(pres.charts.BAR, [
+    { name: 'Accuracy', labels: acne04Bars.map((b) => b.label), values: acne04Bars.map((b) => +b.value.toFixed(1)) },
+  ], {
+    x: 0.5, y: 1.2, w: 5.2, h: 3.6, barDir: 'col', barGrouping: 'clustered',
+    chartColors: [HEX.accent6, HEX.accent3, HEX.accent3, HEX.accent1],
+    showTitle: true, title: 'ACNE04 severity accuracy, same 280 test images (%)', titleFontSize: 13, titleColor: HEX.dk1, titleFontFace: '+mn-lt',
+    showValue: true, dataLabelPosition: 'outEnd', dataLabelFontSize: 11, dataLabelColor: HEX.dk1, dataLabelFontFace: '+mn-lt', dataLabelFormatCode: '0.0',
+    catAxisLabelColor: HEX.dk2, catAxisLabelFontSize: 11, catAxisLabelFontFace: '+mn-lt',
+    valAxisHidden: true, valAxisMinVal: 0, valAxisMaxVal: 100, valGridLine: { style: 'none' }, catGridLine: { style: 'none' },
+    showLegend: false, objectName: 'ACNE04 accuracy chart',
+  });
   card(s, 'Image boundary card', 5.95, 1.2, 3.55, 3.6);
   await circleIcon(s, 'Boundary', fa.FaShieldAlt, 6.2, 1.4, 0.55, C.accent4);
   s.addText('Research only', { x: 6.9, y: 1.45, w: 2.5, h: 0.45, fontSize: 16, bold: true, color: C.text1, margin: 0, valign: 'middle', isTextBox: true, objectName: 'Boundary heading' });
+  const bul = (text, last) => ({ text, options: { bullet: { indent: 15 }, breakLine: !last } });
   s.addText([
-    { text: 'Acne types: 66.4% CV (229)', options: { bullet: { indent: 15 }, breakLine: true } },
-    { text: 'SCIN: 56.9% CV (294)', options: { bullet: { indent: 15 }, breakLine: true } },
-    { text: 'Severity: 80.4% (225/280, reused test)', options: { bullet: { indent: 15 }, breakLine: true } },
-    { text: 'Severe recall: 18/35; patient split unknown', options: { bullet: { indent: 15 }, breakLine: true } },
-    { text: 'Research only; no user recommendations', options: { bullet: { indent: 15 } } },
+    bul(`Severity: ${ft.correct}/${ft.n} (${pct(ft.accuracy)}%), fine-tuned at 448 px`),
+    bul(`Severe recall: ${severe}; patient split unknown`),
+    ...imageTasks.filter((t) => t.key !== 'acne04').map((t) => bul(`${t.label.replace(/ \(.*\)/, '')}: ${t.acc}% CV (${t.n})`)),
+    bul('Research only; no user recommendations', true),
   ], { x: 6.2, y: 2.1, w: 3.1, h: 2.6, fontSize: 13, color: C.text2, paraSpaceAfter: 6, margin: 0, valign: 'top', isTextBox: true, objectName: 'Boundary points' });
-  s.addNotes('4:15–4:40. The chart shows earlier nested cross-validation results. Fine-tuned ConvNeXt scored 225/280 on a previously used ACNE04 test split, with 18/35 severe cases identified. Patient independence and skin-tone coverage are unknown. It is research only, not clinical validation.');
+  s.addNotes(`4:15–4:40. Earlier models froze a pretrained network on small 224-pixel crops, where most spots are a few pixels wide; the best reached ${reused.v2_selected_on_train_only.correct} on these test images. Fine-tuning the whole network at 448 pixels, with lesion count as an extra training target, reached ${ft.correct}/${ft.n} (${pct(ft.accuracy)}%), with ${severe} severe cases identified. The epoch was chosen on a separate validation slice and the test images were scored once, but this test split was used in earlier experiments. Every error is between neighbouring grades; it is one split and one seed, below our 90% goal. Patient independence and skin-tone coverage are unknown. The acne-type and SCIN results are nested cross-validation. Research only, not clinical validation.`);
 
   // 9. Close
   pres.addSection({ title: 'Close' });
