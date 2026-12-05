@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f5ef"><title>Serein · Skincare shopping</title>
+<link rel="stylesheet" href="/serein.css">
+<script defer src="/serein.js"></script>
+</head>
+<body>
+<header><div class="top"><a class="brand" href="/">serein<span>.</span></a><button id="new" type="button" hidden>New chat</button></div></header>
+<main>
+<section id="intro" class="intro">
+  <div class="intro-copy"><p class="eyebrow">SKINCARE SHOPPING ASSISTANT</p><h1>What works<br>for <em>your skin?</em></h1><p>Tell us what you’re looking for. Serein helps you read ingredients, find products and compare prices.</p></div>
+  <form id="profile" class="profile">
+    <h2>Make it yours</h2>
+    <label>What should I call you?<input name="name" maxlength="40" autocomplete="given-name" placeholder="Your name"></label>
+    <div class="two"><label>Age <small>Optional</small><input name="age" type="number" min="13" max="99" inputmode="numeric" placeholder="e.g. 22"></label>
+    <label>Gender <small>Optional</small><select name="gender"><option>Prefer not to say</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Another identity</option></select></label></div>
+    <button class="primary">Start chatting <span aria-hidden="true">↗</span></button>
+  </form>
+</section>
+<section id="chat" class="chat" hidden>
+  <div id="welcome" class="welcome"><p class="eyebrow">YOUR SHOPPING ASSISTANT</p><h1 id="greeting"></h1><p>What are you shopping for?</p>
+  <div class="suggestions"><button type="button" data-prompt="Help me choose a face wash">Find a face wash</button><button type="button" data-prompt="Compare prices for CeraVe Foaming Cleanser 236 ml">Compare a product</button></div></div>
+  <div id="messages" role="log" aria-live="polite" aria-label="Conversation"></div>
+  <div class="composer-wrap"><form id="composer" class="composer">
+    <div id="attachment" class="attachment" hidden><img id="preview" alt="Attached photo"><button type="button" id="remove" aria-label="Remove photo">Remove</button>
+    <label class="consent"><input id="consent" type="checkbox"> Allow Gemini to review the photo</label></div>
+    <label class="sr-only" for="prompt">Message Serein</label><textarea id="prompt" placeholder="Ask about a product, concern or price…" maxlength="1000" rows="2"></textarea>
+    <div class="actions"><div><button type="button" id="upload-btn">＋ Attach</button><button type="button" id="camera-btn">Take photo</button></div><button class="primary" id="send">Send ↑</button></div>
+    <input type="file" id="upload" accept="image/jpeg,image/png,image/webp" hidden>
+  </form><p class="hint">Serein offers shopping guidance. A photo can’t diagnose a skin condition.</p><p id="notice" role="status"></p></div>
+</section>
+</main>
+<dialog id="camera"><video id="viewfinder" autoplay playsinline muted></video><div class="actions"><button id="close-camera">Cancel</button><button class="primary" id="capture">Capture</button></div></dialog>
+</body></html>

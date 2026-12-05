@@ -178,7 +178,7 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
         elif interview['concerns']:
             terms = ' and '.join(CONCERN_LABELS[c] for c in interview['concerns'])
             guidance_query = f"{interview['type']} for {terms}"
-            docs = backend.make_documents()
+            docs = backend.make_documents(include_products=False)
             evidence = []
             try:
                 indexed, vectors = get_index()

@@ -1,0 +1,10 @@
+.env
+.env.*
+.vercel
+.streamlit
+tests
+research
+presentation
+*.pptx
+data/index.npz
+data/products_v1_backup.json

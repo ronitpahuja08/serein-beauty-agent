@@ -1,5 +1,13 @@
 # Project Context — Serein Beauty Agent
 
+## Current web release
+
+The Vercel entry point is the single-screen chat in `public/` backed by `api/chat.py`. Use `python serve_web.py` for the equivalent localhost preview. The original Streamlit launcher is a local fallback. The web API uses Gemini for answer generation and `gemini-embedding-001` for guidance retrieval. Its NumPy index only embeds guidance. Product records and retailer observations are used through structured lookup. Conversation state is signed and expires after one hour. Only age is sent from the onboarding profile to the API. Photo review is optional and sends the image to Gemini only with the shopper’s consent.
+
+The local catalogue has 1,200 distinct barcode records. An official Open Beauty Facts TSV import added 993 records with ingredient text, preserving the existing snapshot. See `expand_catalogue.py` and `SOURCE_NOTES.md`. India tags are community data and availability must be checked separately. The app can also search Open Beauty Facts and PriceInIndia on demand and read specific Plum and Minimalist storefront links. The earlier test results and index size below refer to the original prototype.
+
+The business proposal is to license a branded, catalogue-specific assistant to retailers such as Nykaa and earn affiliate referrals where available. Dermatologist review is planned. Serein’s guidance connects stated skin concerns to cited ingredients and product labels. It does not determine clinical suitability from a photo. The nine-slide `Serein_Final_Presentation.pptx` uses a slide walkthrough for the product demo.
+
 Last updated: 5 December 2026. This file is a handoff for future development; factual performance claims should be checked against the linked result files.
 
 The project plan is `PLAN.md`; its current-status section supersedes the historical planning assumptions in the remainder of that file. The private GitHub repository is https://github.com/ronitpahuja08/serein-beauty-agent, with `main` as the primary branch.

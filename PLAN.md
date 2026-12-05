@@ -1,5 +1,12 @@
 # Beauty Shopping Agent — Complete Project Plan
 
+## Current direction
+
+- Maintain the 1,200-record catalogue from the Open Beauty Facts export. Refresh in batches and use on-demand search for missing products and price changes. Record each source and keep uncertain variants separate.
+- Use the redesigned browser chat and Vercel Python function as the hosted entry point. Keep both Gemini generation and hosted guidance embeddings on the server. Run a separate evaluation for Gemini retrieval before comparing its scores with the original Ollama results.
+- Present product features on slide 7 as a photo-to-shortlist walkthrough. Keep measurements and external partnerships distinct from proposals.
+- Test a branded catalogue pilot with a retailer, evaluate affiliate referrals and ask dermatologists to review ingredient guidance before making broader clinical claims. The older phased plan below records how the prototype was built.
+
 **Status:** Active prototype built; the original plan below is retained for context. See the current status and priorities immediately below. Image experiments are research prototypes, not clinical models.  
 **Team:** Five students. **Industry:** Beauty & Personal Care.  
 **Assessment:** 5-minute on-campus group presentation, case submission and working chatbot activity; 40% course weight, 100 marks.  
