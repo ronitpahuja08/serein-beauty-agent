@@ -10,6 +10,8 @@ OLLAMA = os.getenv('OLLAMA_URL', 'http://127.0.0.1:11434').rstrip('/')
 EMBED_MODEL = os.getenv('EMBED_MODEL', 'nomic-embed-text')
 CHAT_MODEL = os.getenv('CHAT_MODEL', 'qwen2.5:3b')
 GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')
+EMBED_PROVIDER = os.getenv('EMBED_PROVIDER', 'ollama').lower()
+GEMINI_EMBED_MODEL = os.getenv('GEMINI_EMBED_MODEL', 'gemini-embedding-001')
 
 def read_data(name):
     return json.loads((DATA / name).read_text(encoding='utf-8-sig'))
@@ -59,12 +61,27 @@ def make_documents(guide_size=700, guide_overlap=1):
     return docs
 
 def embeddings(texts):
+    if EMBED_PROVIDER == 'gemini':
+        key = os.getenv('GEMINI_API_KEY', '').strip()
+        if not key:
+            raise RuntimeError('Set GEMINI_API_KEY to use Gemini embeddings.')
+        model = f'models/{GEMINI_EMBED_MODEL}'
+        batch = []
+        for text in texts:
+            prefix, separator, content = text.partition(': ')
+            task = 'RETRIEVAL_QUERY' if prefix == 'search_query' else 'RETRIEVAL_DOCUMENT'
+            batch.append({'model':model, 'taskType':task, 'content':{'parts':[{'text':content if separator and prefix in ('search_query','search_document') else text}]}})
+        response = requests.post(f'https://generativelanguage.googleapis.com/v1beta/{model}:batchEmbedContents',
+                                 headers={'x-goog-api-key':key},json={'requests':batch},timeout=45)
+        response.raise_for_status()
+        return np.array([entry['values'] for entry in response.json()['embeddings']],dtype=np.float32)
     r=requests.post(OLLAMA+'/api/embed',json={'model':EMBED_MODEL,'input':texts},timeout=180)
     r.raise_for_status(); return np.array(r.json()['embeddings'],dtype=np.float32)
 
 def build_index():
     docs=make_documents(); serialized=json.dumps(docs,ensure_ascii=False,sort_keys=True)
-    digest=hashlib.sha256((EMBED_MODEL+'metadata-v3'+serialized).encode()).hexdigest(); path=DATA/'index.npz'
+    embedding_id = f'gemini/{GEMINI_EMBED_MODEL}' if EMBED_PROVIDER == 'gemini' else EMBED_MODEL
+    digest=hashlib.sha256((embedding_id+'metadata-v3'+serialized).encode()).hexdigest(); path=DATA/'index.npz'
     if path.exists():
         try:
             loaded=np.load(path,allow_pickle=False)

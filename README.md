@@ -1,5 +1,11 @@
 # Serein — Beauty Shopping Assistant
 
+The current app opens with a short optional profile survey, followed by one chat. Use the attachment button or **Take a photo** from the composer. A shopper can ask for a named product, confirm matching offers by number, or describe a concern and answer questions about age and budget. Gemini photo review requires the separate checkbox and is limited to apparent shine or flakes. The shopping shortlist is based on concerns the shopper states and on cited label records.
+
+For a hosted deployment, install `requirements.txt` and run `streamlit run app.py --server.address 0.0.0.0`. Use platform secrets or copy `.env.example` to `.env`. Set `GEMINI_API_KEY` for Gemini answers and optional photo review. Set `EMBED_PROVIDER=gemini` if the host has no Ollama service. The existing benchmark numbers apply to the original Ollama embedding configuration. The first run builds a local vector cache in the project's writable `data` directory. The app uses Streamlit session state for the profile and conversation. Camera access requires localhost or HTTPS. The TinyFish key entry is reserved and the app currently uses PriceInIndia and the supported brand endpoints for retailer data.
+
+The implementation notes below document the earlier multi-page prototype and its evaluation. Its page names and visible model controls are historical.
+
 A local-first Streamlit prototype for the Origins of AI and Chatbot Making project. It contains a RAG pipeline, a routed shopping conversation (exact variants, demo offer comparison, alternatives, ingredient questions, concern-based discovery), a product library, and an ingredient text check. The 207 product records (72 tagged by contributors as sold in India) are community-contributed Open Beauty Facts data, retrieved on the date listed in the interface; details may be incomplete or may not match an Indian-market variant.
 
 ## Run on Windows

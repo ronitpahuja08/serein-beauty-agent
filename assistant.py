@@ -201,7 +201,7 @@ def discovery_evidence(concerns, docs):
 def handle_discovery(query, concerns, ctx):
     ptype = detect_type(query)
     budget = budget_of(query)
-    evidence = discovery_evidence(concerns, ctx['docs'])
+    evidence = ctx.get('discovery_sources') or discovery_evidence(concerns, ctx['docs'])
     edu = generate(strip_commerce(query) or query, evidence, ctx.get('provider', 'Quick source summary'), ctx.get('history'), ctx.get('gemini_key')) if evidence else ''
     # product step: deterministic filters derived from the cited guidance
     main = concerns[0]; spec = CONCERNS[main]

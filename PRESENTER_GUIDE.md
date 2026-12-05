@@ -9,7 +9,7 @@ Use the nine-slide `Serein_Final_Presentation.pptx`. The figures come from the p
 | 0:00–0:35 | 1–2 | Introduce an Indian beauty shopper and the discovery, comparison and trust problems. State that the problem is a hypothesis, not a measured study result. |
 | 0:35–1:05 | 3–4 | Explain the product concept, potential business model and three data categories. Distinguish hypothetical affiliate revenue from existing provider affiliate links. |
 | 1:05–2:05 | 5–6 | Trace the system from Streamlit through routing, chunks, nomic embeddings, the NumPy index, retrieval and grounded generation. Explain why the index is rebuilt when the data changes. |
-| 2:05–3:40 | 7 | Show a cited chat answer. Open Photo shopping guide and have a teammate take a picture or upload their backup photo. Select Dry skin and show the sourced moisturiser shortlist. The photo checks quality and the selected concern drives the options. Then show retailer search and explain variant verification. |
+| 2:05–3:40 | 7 | From the chat composer, take a photo or attach a backup. Say “I have blackheads and need a face wash.” Answer missing age and budget questions. Open the cited guidance and show product options and store links. Ask for prices by name and confirm an exact variant in chat. |
 | 3:40–4:30 | 8 | Explain a harder retrieval failure and the separate image research results. Severe recall was 18/35 on the reused test set. |
 | 4:30–5:00 | 9 | Close with catalogue expansion, price verification and customer validation as next steps. |
 
