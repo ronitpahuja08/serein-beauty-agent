@@ -14,7 +14,7 @@ from backend import retrieve, generate, safety_reply, ingredient_check
 from online_products import search_products as search_online_products, ProductLookupError
 from current_prices import search_current_prices
 from price_sources import PriceSourceError
-from retailer_pages import product_page
+from retailer_pages import product_page, search_pages
 
 PRICE_RE = re.compile(r'\b(price|prices|cost|costs|cheapest|cheaper|compare prices|offers?|deals?|buy|purchase|budget|rupees?|rs\.?|inr|in stock|availability|available)\b|₹|\b(under|below|less than)\s*(rs\.?\s*)?\d', re.I)
 ALT_RE = re.compile(r'\b(alternatives?|instead of|similar to|substitutes?|dupes?|replacement|swap|out of stock|unavailable|cheaper than)\b', re.I)
@@ -53,7 +53,7 @@ CONCERNS = {
                 'why': 'the NHS rosacea page suggests daily SPF 30 sunscreen and gentle skincare'},
 }
 
-TYPE_WORDS = [('cleanser', r'cleanser|face ?wash|facewash|\bwash\b'), ('moisturiser', r'moisturi[sz]er|\bcream\b|lotion|emollient'),
+TYPE_WORDS = [('exfoliator', r'exfoliat\w*|\b(?:face|facial) scrub\b'), ('cleanser', r'cleanser|face ?wash|facewash|\bwash\b'), ('moisturiser', r'moisturi[sz]er|\bcream\b|lotion|emollient'),
               ('sunscreen', r'sunscreen|\bspf\b|sunblock'), ('serum', r'serum'), ('toner', r'toner'), ('shampoo', r'shampoo')]
 
 MAX_PRODUCTS = 5
@@ -209,14 +209,20 @@ def handle_discovery(query, concerns, ctx):
     ptype = ptype or spec.get('type')
     avoid_fragrance = any(CONCERNS[c].get('avoid_fragrance') for c in concerns)
     pool = catalog.filter_products(ctx['products'], ptype=ptype, exclude_fragrance=avoid_fragrance)
+    if ptype == 'exfoliator':
+        pool = [p for p in pool if p['brand'] != 'Unknown'
+                and re.search(r'\b(?:facial|face|cleanser)\b',p['name'],re.I)
+                and not re.search(r'\b(?:body|feet|foot|socks?|scalp|hands?|hair)\b',p['name'],re.I)
+                and ('acne' not in concerns or not re.search(r'\bscrub\b',p['name'],re.I))]
     wanted = [a for c in concerns for a in CONCERNS[c]['actives']]
+    limit = ctx.get('max_products', MAX_PRODUCTS)
     if wanted:
         primary = set(CONCERNS[concerns[0]]['actives'])  # the first-mentioned concern counts double
         ranked = sorted(pool, key=lambda p: (-(2 * len(set(p['actives']) & primary) + len(set(p['actives']) & set(wanted))),
                                              bool(p['flags']), not p.get('india_tagged')))
-        picks = [p for p in ranked if set(p['actives']) & set(wanted)][:MAX_PRODUCTS]
+        picks = [p for p in ranked if set(p['actives']) & set(wanted)][:limit]
     else:
-        picks = sorted(pool, key=lambda p: (not p.get('india_tagged'), bool(p['flags'])))[:MAX_PRODUCTS]
+        picks = sorted(pool, key=lambda p: (not p.get('india_tagged'), bool(p['flags'])))[:limit]
     sources = list(evidence)
     parts = [edu] if edu else []
     if not ptype:
@@ -227,15 +233,14 @@ def handle_discovery(query, concerns, ctx):
         if ptype: criteria.append(f'type = {ptype}')
         if wanted: criteria.append(f"label lists at least one of: {', '.join(dict.fromkeys(wanted))}")
         if avoid_fragrance: criteria.append('no fragrance/parfum found in the recorded ingredients')
-        parts.append(f"\n**Products in this library that match those filters** ({'; '.join(criteria) or 'general'}). "
+        parts.append(f"\n**Sourced product records that match those filters** ({'; '.join(criteria) or 'general'}). "
                      f"Why these filters: {spec['why']}.")
         for p in picks:
             sources.append(product_source(p)); parts.append(describe(p, len(sources)))
         parts.append('\nThis is a label-based shortlist, not a personal recommendation or diagnosis. Records are community-contributed; '
                      'check the current pack, and patch-test new products.')
     elif ptype:
-        parts.append(f"\nI could not find a {ptype} in this library that meets those label-based filters. "
-                     'That does not mean no suitable product exists; the library is small.')
+        parts.append(f"\nI couldn’t verify a {ptype} that meets those ingredient-label filters.")
     if budget:
         parts.append(f"\nYou mentioned a ₹{budget} budget. I have no verified live prices, so I cannot check budget fit. "
                      'Use the store links in the Product library and compare what you find on the Compare offers page.')
@@ -308,6 +313,10 @@ def handle_online_product(query):
             lines.append(f"- {store}: {label} — {price}; observed {p['observed_at'] or 'unknown'}; {link}")
         lines.append('Item prices exclude delivery and may change. Check the exact pack and final total at the store.')
     if errors: lines.append('\nSearch status: '+ '; '.join(errors)+'.')
+    pages = search_pages(query,exact=True)
+    if pages:
+        lines.append('\n**Retailer product pages** · check the exact pack')
+        lines.extend(f"- [{page['title']}]({page['url']})" for page in pages[:4])
     return {'text':'\n'.join(lines),'sources':sources,'intent':'online_product'}
 
 

@@ -86,3 +86,24 @@ class ChatFlowTests(unittest.TestCase):
             response=shopping_reply('Hi',None,{}, {},self.products,lambda:self.fail('unexpected retrieval'),'test')
         self.assertEqual(reply.call_args.args[-1],'test')
         self.assertIn('shopping for',response['text'])
+
+    def test_unknown_product_name_with_concern_word_uses_direct_search(self):
+        page = {'title':'Bioderma Pigmentbio Daily Care','url':'https://www.nykaa.com/bioderma/p/123','store':'nykaa.com'}
+        with patch('chat_flow.search_current_prices',return_value=[]), patch('chat_flow.search_pages',return_value=[page]) as lookup:
+            result=shopping_reply('Look up product Bioderma Pigmentbio Daily Care',None,{}, {},[],lambda:self.fail('unexpected retrieval'))
+        lookup.assert_called_once_with('Bioderma Pigmentbio Daily Care',exact=True)
+        self.assertIn(page['url'],result['text'])
+
+    def test_exfoliator_follow_up_excludes_previously_shown_links(self):
+        state = {}
+        self.assertIn('budget',self.send('Recommend an exfoliator',state)['text'])
+        first = {'title':'Brand One Exfoliator','url':'https://www.nykaa.com/one/p/123','store':'nykaa.com'}
+        second = {'title':'Brand Two Facial Scrub','url':'https://www.nykaa.com/two/p/456','store':'nykaa.com'}
+        unrelated = {'title':'Brand Three Shampoo','url':'https://www.nykaa.com/three/p/789','store':'nykaa.com'}
+        with patch('chat_flow.search_pages',side_effect=[[first],[first,second,unrelated],[]]):
+            self.assertIn(first['url'],self.send('no preference',state)['text'])
+            more = self.send('show me more',state)['text']
+            self.assertIn(second['url'],more)
+            self.assertNotIn(first['url'],more)
+            self.assertNotIn(unrelated['url'],more)
+            self.assertIn('couldn’t confirm',self.send('more',state)['text'])

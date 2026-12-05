@@ -12,14 +12,15 @@ import backend
 import catalog
 from assistant import CONTAINS_RE, detect_concerns, detect_type, discovery_evidence, handle_discovery, online_lookup_query, respond
 from current_prices import compare_selected, search_current_prices, variant_warnings
-from online_products import ProductLookupError
+from online_products import ProductLookupError, search_products
 from price_sources import PriceSourceError
-from retailer_pages import product_page, same_product, search_pages
+from retailer_pages import page_identity, product_page, same_product, search_pages
 from storefront_products import fetch_storefront_product
 
 TYPE_PATTERN = r'face\s?wash|cleanser|moisturi[sz]er|sunscreen|serum|shampoo|lotion|toner|cream'
 COMPARE = re.compile(r'\b(?:compare|price|prices|buy|find|looking for|want|search for)\b', re.I)
 PRODUCT_COMMAND = re.compile(r'^(?:please\s+|can you\s+)?(?:compare(?:\s+prices)?(?:\s+for)?|find(?:\s+product)?|i (?:want|need|know i want)|where can i buy|buy|(?:what is the )?price of|how much (?:is|does)|search for)\s+', re.I)
+EXPLICIT_PRODUCT = re.compile(r'^(?:please\s+)?(?:find|search(?:\s+for)?|look up)\s+(?:product|item)\s+(.+)',re.I)
 ADVICE = re.compile(r'\b(?:recommend|suggest|which|what should|not sure|help me choose|something for|best)\b', re.I)
 CONCERN_LABELS = {'acne':'breakouts or blackheads','oily':'oiliness','dry':'dryness','sensitive':'sensitivity','darkspots':'dark spots','sun':'sun protection','dandruff':'dandruff'}
 NONE = re.compile(r'\b(?:no concern|none|normal skin|no specific concern)\b', re.I)
@@ -37,8 +38,9 @@ OFF_TOPIC = re.compile(
 )
 INVITATION = 'I can help you choose skincare, read ingredient labels, or compare prices for a product. What are you looking for?'
 SCOPE_REPLY = 'I can help with skincare and beauty shopping. Tell me a product, ingredient, or concern you’d like to look at.'
-BEAUTY_TYPES = re.compile(r'\b(lipsticks?|lip gloss|lip liner|mascara|eyeliner|eye ?shadow|blush|concealer|foundation|primer|nail polish|perfume|deodorant|shampoo|conditioner|hair oil|body wash)\b',re.I)
+BEAUTY_TYPES = re.compile(r'\b(lipsticks?|lip gloss|lip liner|mascara|eyeliner|eye ?shadow|blush|concealer|foundation|primer|nail polish|perfume|deodorant|shampoo|conditioner|hair oil|body wash|exfoliators?)\b',re.I)
 PREFERENCES = re.compile(r'\b(matte|glossy|satin|nude|red|pink|brown|berry|mauve|plum|peach|rose|waterproof|brown|black|sheer|full coverage|light coverage|fragrance.free|floral|woody|fresh|unscented|sulfate.free|sulphate.free)\b',re.I)
+MORE_OPTIONS = re.compile(r'(?:show me |give me |can i see )?(?:more(?: options| products)?|other options|different options)(?: please)?',re.I)
 
 
 def casual_reply(message, fallback, key):
@@ -64,6 +66,34 @@ def linked_pages(pages):
     return '\n'.join(f"- [{page['title']}]({page['url']}) · {page['store']}" for page in pages)
 
 
+def category_page_matches(category, title):
+    normal = re.sub(r'[^a-z]', '',title.lower())
+    return any(term in normal for term in ({
+        'exfoliator':('exfoliat','scrub','peeling'),
+        'cleanser':('cleanser','facewash'),
+        'moisturiser':('moisturi','facecream'),
+    }.get(category,(category.replace(' ',''),))))
+
+
+def expand_label_pool(products, category):
+    query = {'exfoliator':'exfoliating face','moisturiser':'moisturizer'}.get(category,category)
+    try:
+        found = search_products(query)
+    except ProductLookupError:
+        return products
+    seen = {p['id'] for p in products}
+    additions = [p for p in catalog.enrich(found) if p['id'] not in seen and p['type'] == category
+                 and p['brand'] != 'Unknown' and not p['flags']]
+    return products + additions
+
+
+def category_pages(query, category, preferences, excluded=()):
+    seen = {page_identity(url) for url in excluded}
+    return [page for page in search_pages(query) if page_identity(page['url']) not in seen
+            and category_page_matches(category, page['title'])
+            and all(re.search(r'\b'+re.escape(pref)+r'\b',page['title'],re.I) for pref in preferences)]
+
+
 def category_reply(message, category, state):
     picks = list(dict.fromkeys(x.lower() for x in PREFERENCES.findall(message)))
     budget = re.search(r'(?:₹|rs\.?\s*|under\s+|budget(?: is)?\s*:?\s*)(\d{2,6})|^(\d{2,6})$',message,re.I)
@@ -75,13 +105,11 @@ def category_reply(message, category, state):
         return f'I can find {category} options. {question} You can also say “no preference”.'
     state.pop('beauty_category', None)
     query = ' '.join([*picks,category])
-    pages = search_pages(query)
-    # Category search can return reviews or nearby categories. Keep the requested product type.
-    pages = [page for page in pages if category.replace(' ','') in re.sub(r'[^a-z]', '', page['title'].lower())
-             and all(re.search(r'\b'+re.escape(pref)+r'\b',page['title'],re.I) for pref in picks)]
+    pages = category_pages(query,category,picks)[:4]
     if pages:
+        state['recent_category'] = {'type':category,'preferences':picks,'shown':[p['url'] for p in pages]}
         budget_note = (f' Your budget is ₹{budget[1] or budget[2]}. I couldn’t verify which of these fit it. Check the current price and delivery on each page.' if budget else ' Check the shade or pack before buying.')
-        return f'Here are {query} options with direct product pages.{budget_note}\n\n'+linked_pages(pages[:4])
+        return f'Here are {query} options with direct product pages.{budget_note}\n\n'+linked_pages(pages)
     return 'I couldn’t verify direct product pages for that search. Try a brand name or a broader shade or finish.'
 
 
@@ -118,13 +146,15 @@ def photo_observation(photo, key):
 
 
 def retailer_results(query):
-    try:
-        rows = search_current_prices(query)
-    except PriceSourceError:
-        rows = []
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        pages = pool.submit(search_pages,query,exact=True)
+        try:
+            rows = search_current_prices(query)
+        except PriceSourceError:
+            rows = []
+        direct = pages.result()
     fresh, _ = compare_selected(rows)
     candidates = (fresh or rows)[:6]
-    direct = search_pages(query, exact=True)
     if not candidates:
         return (('I found these direct product pages. Check the exact variant and current price.\n\n'+linked_pages(direct)) if direct else
                 'I couldn’t find retailer listings for that search. Try the brand, product name and pack size.'), []
@@ -191,6 +221,16 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
     comparison = compare_reply(message,state.get('listings',[]))
     if comparison:
         return {'text':comparison,'sources':[]}
+    recent = state.get('recent_category')
+    if not photo and recent and MORE_OPTIONS.fullmatch(casual):
+        category, preferences, shown = recent['type'], recent['preferences'], recent['shown']
+        topic = 'facial exfoliating scrub' if category == 'exfoliator' else category
+        query = ' '.join([*preferences,topic,'beauty products'])
+        pages = category_pages(query,category,preferences,shown)[:4]
+        if not pages:
+            return {'text':'I couldn’t confirm any additional product pages with those filters. Try a brand or change one of your preferences.','sources':[]}
+        recent['shown'] = (shown+[page['url'] for page in pages])[-16:]
+        return {'text':'Here are more retailer product pages to browse. Check the ingredients, pack and current price on the page.\n\n'+linked_pages(pages),'sources':[]}
     if message.startswith('https://'):
         try:
             record = fetch_storefront_product(message)
@@ -206,22 +246,33 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
     command = PRODUCT_COMMAND.match(message)
     explicit = online_lookup_query(message)
     known = named.get('status') in ('exact','clarify') and named.get('brand') and len(message.split()) >= 2
-    query = message[command.end():].strip(' ?!.') if command else explicit
+    explicit_product = EXPLICIT_PRODUCT.fullmatch(message)
+    query = (explicit_product[1] if explicit_product else message[command.end():] if command else explicit or '').strip(' ?!.')
+    branded = bool(catalog.detect_brand(query or message, products))
+    if not query and branded:
+        query = message
     qualifies = query and len(query.split()) >= 2 and not re.fullmatch(r'(?:a\s+|some\s+)?(?:'+TYPE_PATTERN+r')',query,re.I)
     product_fact = CONTAINS_RE.search(message) or re.search(r'\b(ingredients?|alternatives?|what is|tell me about)\b',message,re.I)
-    private_context = re.search(r'\b(pregnan\w*|allerg\w*|medication|diagnos\w*|symptoms?|rash)\b',message,re.I)
-    if not photo and not private_context and not product_fact and not ADVICE.search(message) and (known or (qualifies and SHOPPING_SCOPE.search(query) and not concern_keys and not re.search(r'\b(?:for|under|budget)\b',query,re.I))):
+    private_context = re.search(r"\b(pregnan\w*|allerg\w*|medication|diagnos\w*|symptoms?|rash)\b",message,re.I)
+    personal_query = re.search(r"\b(my|i have|i am|i['’]m)\b",query,re.I)
+    named_request = qualifies and (
+        explicit_product or ((branded or (not concern_keys and (SHOPPING_SCOPE.search(query) or BEAUTY_TYPES.search(query))))
+                            and not re.search(r'\b(?:for|under|budget)\b',query,re.I))
+    )
+    if not photo and not private_context and not personal_query and not product_fact and not ADVICE.search(message) and (known or named_request):
         if named.get('status')=='exact' and known:
             p=named['product']
             result_query=f"{p['display']} {p['size_label']}"
         else:
             result_query=query or message
         state.pop('interview',None)
+        state.pop('recent_category',None)
         answer, state['listings'] = retailer_results(result_query[:150])
         return {'text':answer,'sources':[]}
     beauty = BEAUTY_TYPES.search(message)
-    if not photo and not private_context and beauty and ADVICE.search(message) and not re.search(r'\bwhat (?:is|does)\b',message,re.I):
-        return {'text':category_reply(message,beauty[1].lower().removesuffix('s'),state),'sources':[]}
+    if not photo and not private_context and beauty and (ADVICE.search(message) or re.search(r'\b(?:more|other|different)\b',message,re.I)) and not re.search(r'\bwhat (?:is|does)\b',message,re.I) and not concern_keys:
+        category = {'lipsticks':'lipstick','exfoliators':'exfoliator'}.get(beauty[1].lower(),beauty[1].lower())
+        return {'text':category_reply(message,category,state),'sources':[]}
     if not photo and not private_context and beauty and beauty[1].lower() in ('lipstick','lipsticks') and ADVICE.search(message):
         return {'text':category_reply(message,'lipstick',state),'sources':[]}
     if not photo and not private_context and state.get('beauty_category') and (PREFERENCES.search(message) or re.search(r'\b(?:no preference|any|skip|budget)\b|\d',message,re.I)):
@@ -261,6 +312,8 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
                 return {'text':preface+question,'sources':[]}
         state.pop('interview',None)
         is_teen = str(interview['age']).isdigit() and int(interview['age']) < 18
+        if not is_teen and (interview['type']=='exfoliator' or len(catalog.filter_products(products,ptype=interview['type']))<12):
+            products = expand_label_pool(products,interview['type'])
         if is_teen and 'acne' in interview['concerns']:
             result = {'text':'For breakouts in your teens, start by looking for a gentle cleanser. A pharmacist or clinician can help if you want to choose an acne treatment.', 'sources':[]}
             chosen = catalog.filter_products(products,ptype='cleanser',exclude_fragrance=True)[:3]
@@ -279,7 +332,7 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
             except (requests.RequestException, RuntimeError, ValueError, OSError, IndexError, TypeError):
                 pass
             ctx = {'docs':docs,'discovery_sources':evidence,'products':products,
-                   'provider':'Gemini' if key else 'Quick source summary','gemini_key':key}
+                   'provider':'Gemini' if key else 'Quick source summary','gemini_key':key,'max_products':3}
             try: result = handle_discovery(guidance_query,interview['concerns'],ctx)
             except (RuntimeError,requests.RequestException,ValueError,IndexError):
                 result = handle_discovery(guidance_query,interview['concerns'],{**ctx,'provider':'Quick source summary'})
@@ -289,15 +342,21 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
         by_id = {p['id']:p for p in products}
         picks = [by_id[s['id']] for s in result['sources'] if s.get('kind')=='product' and s.get('id') in by_id][:3]
         budget = interview['budget']
-        queries = [f"{p['display']} {p['size_label'] if p['size_ml'] else ''}".strip() for p in picks]
-        with ThreadPoolExecutor(max_workers=3) as pool:
-            pages_per_product = list(pool.map(lambda q: search_pages(q,exact=True),queries))
-        for p, pages in zip(picks,pages_per_product):
+        queries = [f"{p['display']} {p['size_label'] if p['size_label'] != 'size unknown' else ''}".strip() for p in picks]
+        category = interview['type']
+        expand_pages = not is_teen and (category=='exfoliator' or len(picks)<2)
+        with ThreadPoolExecutor(max_workers=7) as pool:
+            page_jobs = [pool.submit(search_pages,q,exact=True) for q in queries]
+            price_jobs = [pool.submit(search_current_prices,q[:150]) if budget and p['size_ml'] else None
+                          for p,q in zip(picks,queries)]
+            extra_job = pool.submit(category_pages,category,category,()) if expand_pages else None
+        pages_per_product = [job.result() for job in page_jobs]
+        for p, pages, price_job in zip(picks,pages_per_product,price_jobs):
             result['text'] += f"\n\n**{p['display']}** · [Product label record]({p['source_url']})"
             if pages: result['text'] += ' · ' + ' · '.join(f"[{page['store']} product page]({page['url']})" for page in pages[:2])
-            if budget and p['size_ml']:
+            if price_job:
                 try:
-                    rows, _ = compare_selected(search_current_prices(f"{p['display']} {p['size_label']}"[:150]))
+                    rows, _ = compare_selected(price_job.result())
                 except PriceSourceError:
                     continue
                 for item in rows:
@@ -306,6 +365,13 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
                             and tokenise(p['display']) <= tokenise(item['title']) and not variant_warnings([item])):
                         result['text'] += f" · [Possible match at ₹{item['price']:.2f}]({item['url']})"
                         break
+        if extra_job:
+            shown = [p['url'] for group in pages_per_product for p in group[:2]]
+            seen = {page_identity(url) for url in shown}
+            extra = [p for p in extra_job.result() if page_identity(p['url']) not in seen][:3]
+            if extra:
+                result['text'] += '\n\n**More retailer options to browse** · I haven’t checked these ingredient labels for your concern.\n'+linked_pages(extra)
+            state['recent_category'] = {'type':category,'preferences':[],'shown':shown+[p['url'] for p in extra]}
         if picks: result['text'] += '\n\nCheck the exact pack and price. If a retailer page is missing, use the label record to confirm the product name and size.'
         if budget: result['text'] += f"\n\nBudget: ₹{budget}. Linked price candidates, when available, are item prices before delivery."
         result['text'] = preface + result['text']

@@ -40,6 +40,11 @@ def title_words(text):
     return set(re.findall(r'[a-z0-9]+',text.lower()))-STOP
 
 
+def page_identity(url):
+    parsed = urlsplit(url)
+    return parsed.hostname.removeprefix('www.'), parsed.path.rstrip('/').lower()
+
+
 def same_product(query, title):
     left, right = title_words(query),title_words(title)
     if len(left)<2 or not left <= right:
@@ -78,5 +83,6 @@ def search_pages(query, *, exact=False):
             continue
         title=re.sub(r'[\[\]<>\r\n]', ' ', title).strip()[:160]
         if title:
-            found.setdefault(url,{'url':url,'title':title,'store':urlsplit(url).hostname.removeprefix('www.')})
+            identity = (page_identity(url),urlsplit(url).query) if exact else page_identity(url)
+            found.setdefault(identity,{'url':url,'title':title,'store':urlsplit(url).hostname.removeprefix('www.')})
     return list(found.values())[:6]
