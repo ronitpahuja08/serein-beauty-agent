@@ -225,8 +225,10 @@ def handle_discovery(query, concerns, ctx):
     limit = ctx.get('max_products', MAX_PRODUCTS)
     if wanted:
         primary = set(CONCERNS[concerns[0]]['actives'])  # the first-mentioned concern counts double
+        topical_match = r'\b(?:oily|oil[- ]control|oil[- ]free|blemish(?:es)?|non[- ]?comedogenic)\b'
         ranked = sorted((p for p in pool if set(p['actives']) & set(wanted)),
-                        key=lambda p: (-(2 * len(set(p['actives']) & primary) + len(set(p['actives']) & set(wanted))),
+                        key=lambda p: ('oily' in concerns and ptype == 'cleanser' and not re.search(topical_match,p['name'],re.I),
+                                       -(2 * len(set(p['actives']) & primary) + len(set(p['actives']) & set(wanted))),
                                        bool(p['flags']), not p.get('india_tagged')))
     else:
         moisturising_ingredients = {'glycerin','hyaluronic acid','ceramides'}

@@ -32,7 +32,8 @@ TYPE_RULES = [
     ('toner', r'toner|toning|tonique|t[ôo]nico'),
     ('serum', r'serum|s[ée]rum'),
     ('moisturiser', r'moistur|cream|cr[èe]me|creme|crema|lotion|hidrat|hydrat|baume|butter|gel cr|\bbalm'),
-    ('serum', r'\bacid\b|retino|niacinamide|solution|suspension|peptide|ampoule|\boil\b|emulsion|\bgel\b'),
+    ('suspension', r'\bsuspension\b'),
+    ('serum', r'\bacid\b|retino|niacinamide|solution|peptide|ampoule|\boil\b|emulsion|\bgel\b'),
 ]
 
 # Label-listed ingredients we look for (exact text patterns on the ingredient list).

@@ -50,6 +50,20 @@ class ChatFlowTests(unittest.TestCase):
         self.assertNotIn('CC cream', reply['text'])
         self.assertNotIn('MORNING NECTAR', reply['text'])
 
+    def test_dark_spot_serum_shortlist_preserves_requested_format(self):
+        state = {}
+        self.send('Suggest a serum for dark spots', state, b'photo')
+        self.send('24', state)
+        suspension = {'title':'The Ordinary Azelaic Acid Suspension 10%',
+                      'url':'https://www.nykaa.com/azelaic-suspension/p/123','store':'nykaa.com'}
+        def pages(query, *, exact=False):
+            return [suspension] if exact and 'suspension' in query.casefold() else []
+        with patch('chat_flow.search_pages',side_effect=pages):
+            reply = self.send('no budget', state)
+        products = [source['title'] for source in reply['sources'] if source['kind']=='product']
+        self.assertTrue(products)
+        self.assertTrue(all('suspension' not in title.lower() for title in products))
+
     def test_named_product_routes_to_retail_search_without_an_index(self):
         with patch('chat_flow.search_current_prices',return_value=[]) as search,patch('chat_flow.search_pages',return_value=[]):
             result = self.send('I want CeraVe Foaming Cleanser 236 ml', {})
