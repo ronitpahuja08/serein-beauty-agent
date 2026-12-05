@@ -1,0 +1,168 @@
+{
+  "note": "Experimental comparison selected using training-only 3-fold CV. Test images are the same held-out images seen in earlier experiments; filename-based groups are proxies, not verified unique patients; no healthy-skin class. Not for diagnosis.",
+  "cv_candidates": [
+    {
+      "features": "mobile",
+      "model": "lr",
+      "C": 0.01,
+      "cv_macro_f1": 0.5531738437001594,
+      "cv_blackhead_f1": 0.7272727272727273,
+      "score": 0.6402232854864434
+    },
+    {
+      "features": "mobile",
+      "model": "svm",
+      "C": 0.1,
+      "cv_macro_f1": 0.5598091509196638,
+      "cv_blackhead_f1": 0.725925925925926,
+      "score": 0.6428675384227949
+    },
+    {
+      "features": "resnet",
+      "model": "lr",
+      "C": 0.01,
+      "cv_macro_f1": 0.4911945824263735,
+      "cv_blackhead_f1": 0.7317073170731707,
+      "score": 0.6114509497497721
+    },
+    {
+      "features": "resnet",
+      "model": "svm",
+      "C": 0.1,
+      "cv_macro_f1": 0.4733079074497839,
+      "cv_blackhead_f1": 0.6917293233082706,
+      "score": 0.5825186153790273
+    },
+    {
+      "features": "combined",
+      "model": "lr",
+      "C": 0.01,
+      "cv_macro_f1": 0.5152669130970501,
+      "cv_blackhead_f1": 0.704,
+      "score": 0.6096334565485251
+    },
+    {
+      "features": "combined",
+      "model": "svm",
+      "C": 0.1,
+      "cv_macro_f1": 0.5363232647893155,
+      "cv_blackhead_f1": 0.7480916030534351,
+      "score": 0.6422074339213752
+    },
+    {
+      "features": "combined",
+      "model": "rbf",
+      "C": 0.1,
+      "cv_macro_f1": 0.17061840120663652,
+      "cv_blackhead_f1": 0.358974358974359,
+      "score": 0.2647963800904978
+    },
+    {
+      "features": "combined",
+      "model": "rbf",
+      "C": 1,
+      "cv_macro_f1": 0.46913908898386614,
+      "cv_blackhead_f1": 0.7218045112781954,
+      "score": 0.5954718001310308
+    }
+  ],
+  "selected": {
+    "features": "mobile",
+    "model": "svm",
+    "C": 0.1,
+    "cv_macro_f1": 0.5598091509196638,
+    "cv_blackhead_f1": 0.725925925925926,
+    "score": 0.6428675384227949
+  },
+  "test_n": 69,
+  "test_accuracy": 0.6086956521739131,
+  "test_report": {
+    "Blackheads": {
+      "precision": 0.78125,
+      "recall": 0.8928571428571429,
+      "f1-score": 0.8333333333333334,
+      "support": 28.0
+    },
+    "Cyst": {
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.6666666666666666,
+      "support": 9.0
+    },
+    "Papules": {
+      "precision": 0.4666666666666667,
+      "recall": 0.5384615384615384,
+      "f1-score": 0.5,
+      "support": 13.0
+    },
+    "Pustules": {
+      "precision": 0.25,
+      "recall": 0.15384615384615385,
+      "f1-score": 0.19047619047619047,
+      "support": 13.0
+    },
+    "Whiteheads": {
+      "precision": 0.4,
+      "recall": 0.3333333333333333,
+      "f1-score": 0.36363636363636365,
+      "support": 6.0
+    },
+    "accuracy": 0.6086956521739131,
+    "macro avg": {
+      "precision": 0.5129166666666667,
+      "recall": 0.5170329670329671,
+      "f1-score": 0.5108225108225108,
+      "support": 69.0
+    },
+    "weighted avg": {
+      "precision": 0.5737922705314009,
+      "recall": 0.6086956521739131,
+      "f1-score": 0.5868310433527825,
+      "support": 69.0
+    }
+  },
+  "labels": [
+    "Blackheads",
+    "Cyst",
+    "Papules",
+    "Pustules",
+    "Whiteheads"
+  ],
+  "test_confusion": [
+    [
+      25,
+      0,
+      1,
+      2,
+      0
+    ],
+    [
+      1,
+      6,
+      2,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      7,
+      3,
+      1
+    ],
+    [
+      1,
+      3,
+      5,
+      2,
+      2
+    ],
+    [
+      3,
+      0,
+      0,
+      1,
+      2
+    ]
+  ]
+}

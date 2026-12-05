@@ -1,0 +1,41 @@
+# Project Context — Serein Beauty Agent
+
+Last updated: 5 December 2026. This file is a handoff for future development; factual performance claims should be checked against the linked result files.
+
+## User's objective
+
+Build a polished, free-first, conversational Beauty & Personal Care shopping assistant for a five-person course group. The assistant should answer questions about skincare and product ingredients with sources, help users explore products and alternatives, compare prices from Nykaa and other Indian platforms where reliable data is available, and eventually explore image understanding for multiple skin concerns. The user wants autonomous progress without routine questions.
+
+## Course requirements
+
+The supplied Origins of AI and Chatbot Making assessment brief requires a working RAG pipeline (chunking, embeddings, vector store, retrieval and generation), grounded citations and refusal of unsupported questions, a Streamlit UI, varied testing and failure analysis, a submitted case, and a five-minute on-campus group presentation. The brief does not specify whether source code, slides and data need separate upload. `CASE_DRAFT.md` and `PRESENTATION_OUTLINE.md` are drafts; `Serein_Presentation.pptx` is the presentation currently in the project folder.
+
+## Current application
+
+- `app.py`: Streamlit chat, product library, category-based alternative discovery, offer comparison, ingredient checking and research-only image information.
+- `backend.py`: chunking, local Ollama embeddings (`nomic-embed-text`), local cosine-vector retrieval, model-backed generation (`qwen2.5:3b` CPU), source fallback, optional Gemini text generation and optional product-label OCR. Sources are untrusted text, and semantic relevance/citation markers do not guarantee factual or medical correctness.
+- `assistant.py` and `catalog.py`: conversation routing, product matching, variant clarification, offers and label-based discovery.
+- `data/products.json`: 207 community-contributed Open Beauty Facts records; may be incomplete, outdated, multilingual, or not represent Indian variants. `data/guidance.json` contains 21 sourced educational passages. `data/index.npz` is a reproducible local embedding cache.
+- `price_sources.py`: new Rewalto adapter, using the documented HTTPS endpoints. Its no-key samples are real historical records, at least seven days old. Search requires a Rewalto key and can consume account credits. Show observation time, PIN and unknown delivery; do not present a dated observation as a live checkout quote, automatically merge variants, or infer unknown stock/price as zero. Provider search is implemented but has not been tested with actual credentials. Rewalto is independent of Nykaa.
+- `current_prices.py`: free keyless PriceInIndia search with independently sourced retailer observations and timestamps. Tested with real results including Nykaa, Myntra, Amazon and Tira. Provider says hourly refresh, but prices, variants, stock and delivery must be confirmed at checkout. Search transmits the query; offer links may be affiliate redirects. Do not equate results or describe them as guaranteed live prices.
+- `research/`: experiment scripts and aggregate reports only. Raw face images and experiment weights are under `work/image_research` outside this folder and are not included in the distribution zip. Read datasets' use terms; ACNE04 is academic-use-only and SCIN has its own license and no-reidentification rule.
+- `tests/`: backend and price adapter unit tests, a small retrieval smoke set, and Streamlit interface smoke tests. No user-face clinical evaluation has been conducted.
+
+## Run locally
+
+On this machine, launch `Start-Serein.bat`, or follow `README.md` for normal Python and Ollama setup. The local app normally uses http://127.0.0.1:8501. An optional Gemini key can be entered in the sidebar for the browser session; no key is required for local chat. Never write credentials into source files or reports.
+
+## Image research status
+
+The latest v2 experiments and limitations are documented in `research/IMAGE_RESEARCH.md` and `research/image_v2_results.json`. Repeated nested group cross-validation reports 66.4% mean accuracy for five acne types (229 representatives), 56.9% for five SCIN labels (294 cases), and 71.9% for ACNE04 acne severity (1,457 images). For ACNE04 severe label 2 the report gives mean recall 58.8% and precision 54.5%. A separate exploratory confidence/abstention test is in `research/confidence_results.json`; its high accepted-subset score rejects most images and is not 90% overall accuracy. These are exploratory dataset results, not an independent clinical validation: patient independence and skin-tone coverage remain unverified, there is no healthy/none-of-these class, and the broader research process reused data. The experimental models are not connected to chatbot recommendations and do not establish accuracy for arbitrary conditions. The 90% goal has not been reached.
+
+## Data sources and boundaries
+
+- Open Beauty Facts: https://github.com/openfoodfacts/openbeautyfacts (ODbL attribution and other terms apply).
+- Rewalto API: https://rewalto.com/developers/docs/data and https://rewalto.com/developers/docs/api/nykaa. No-key sample endpoint `GET /v1/data/samples?dataset=listings`; search `GET /v1/data/listings/search?q=...&include=latest` requires a key. Latest observations may be up to 30 days old; results are not guaranteed current or identical variants.
+- PriceInIndia provider documentation: https://www.priceinindia.website/mcp . Keyless read-only search uses its MCP endpoint and returns timestamps; results are search matches, not verified identical SKUs.
+- SCIN: https://github.com/google-research-datasets/scin ; retrospective dermatologist labels are not clinical diagnoses. The license prohibits re-identification.
+
+## Open work
+
+Continue validating the price-adapter UI and handling provider changes; actual key-backed results are unverified. Further image research needs an independently sourced evaluation with verified patient separation and representative coverage. Audit sources, failures and error states; update the research report, test notes, this context file and any distribution archive when files change. No real checkout, verified current cross-platform comparator, broad clinical image assessment or independent 90% benchmark has been completed.

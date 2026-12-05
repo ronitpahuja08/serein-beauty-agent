@@ -1,0 +1,329 @@
+{
+  "note": "Small developer-run prompt comparison on one CPU while another job was running; latency is indicative only. \"Supported\" means at least 60% of the sentence content words occur in one source passage (lexical check, not fact-checking).",
+  "model": "qwen2.5:3b",
+  "summary": {
+    "A_current": {
+      "answers": 10,
+      "valid_citations_raw": 4,
+      "fallback_needed": 6,
+      "supported_sentences": "42/50",
+      "median_seconds": 32.4
+    },
+    "B_format_example": {
+      "answers": 10,
+      "valid_citations_raw": 9,
+      "fallback_needed": 1,
+      "supported_sentences": "24/28",
+      "median_seconds": 26.8
+    },
+    "B_plus_support_check": {
+      "answers": 10,
+      "valid_citations_raw": 9,
+      "fallback_needed": 1,
+      "supported_sentences": "19/25",
+      "median_seconds": 17.5
+    }
+  },
+  "rows": [
+    {
+      "query": "What does salicylic acid do?",
+      "variant": "A_current",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 1,
+      "supported_sentences": 1,
+      "seconds": 41.6,
+      "raw": "Salicylic acid helps open clogged pores and exfoliates skin, according to the American Academy of Dermatology. [1]"
+    },
+    {
+      "query": "What does salicylic acid do?",
+      "variant": "B_format_example",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 1,
+      "supported_sentences": 1,
+      "seconds": 52.0,
+      "raw": "Salicylic acid helps open clogged pores and exfoliates skin, as described by the American Academy of Dermatology [1]."
+    },
+    {
+      "query": "What does salicylic acid do?",
+      "variant": "B_plus_support_check",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 1,
+      "supported_sentences": 1,
+      "seconds": 26.0,
+      "raw": "Salicylic acid helps open clogged pores and exfoliates skin, as described by the American Academy of Dermatology [1]."
+    },
+    {
+      "query": "How do I choose a sunscreen?",
+      "variant": "A_current",
+      "valid_citations_raw": false,
+      "fallback_needed": true,
+      "sentences": 5,
+      "supported_sentences": 4,
+      "seconds": 74.5,
+      "raw": "To choose a sunscreen, you should look for one that is broad spectrum, offering protection against both UVA and UVB rays. It should have an SPF rating of 30 or higher, as recommended by the American Academy of Dermatology (AAD). Additionally, the sunscreen should be water-resistant, indicating it stays on wet or sweaty skin for 40 or 80 minutes, after which reapplication is needed. The AAD does not endorse specific companies or products. How the sunscreen is applied also affects its effectiveness."
+    },
+    {
+      "query": "How do I choose a sunscreen?",
+      "variant": "B_format_example",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 4,
+      "supported_sentences": 3,
+      "seconds": 26.8,
+      "raw": "You should look for a sunscreen that is broad spectrum, offering protection against both UVA and UVB rays [1]. Additionally, choose a sunscreen with an SPF rating of 30 or higher [1]. Ensure the label indicates the product is water resistant, either 40 or 80 minutes, as this helps protect your skin during activities where you might sweat or get wet [1]. Lastly, remember that how the sunscreen is applied is crucial for its effectiveness [1,2]."
+    },
+    {
+      "query": "How do I choose a sunscreen?",
+      "variant": "B_plus_support_check",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 4,
+      "supported_sentences": 2,
+      "seconds": 19.7,
+      "raw": "To choose a sunscreen, look for one that is broad spectrum, offering protection against both UVA and UVB rays [1]. Check for an SPF rating of 30 or higher, as recommended by the American Academy of Dermatology (AAD) [1]. Ensure the sunscreen is water resistant, with labels indicating it stays on for 40 or 80 minutes after exposure to water or sweat, requiring reapplication [1]. Lastly, remember that how the sunscreen is applied is crucial for its effectiveness [1,2]."
+    },
+    {
+      "query": "What triggers rosacea?",
+      "variant": "A_current",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 2,
+      "supported_sentences": 2,
+      "seconds": 28.3,
+      "raw": "Rosacea is triggered by various factors, including:\n- Alcohol\n- Spicy foods\n- Hot drinks\n- Sunlight\n- Hot or cold temperatures\n- Aerobic exercise\n- Stress\n\nThese triggers can cause redness, warmth, and sometimes a stinging sensation on the face, which is a common symptom of rosacea. [1] [2] [3]"
+    },
+    {
+      "query": "What triggers rosacea?",
+      "variant": "B_format_example",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 1,
+      "supported_sentences": 1,
+      "seconds": 20.1,
+      "raw": "Rosacea is triggered by various factors including alcohol, spicy foods, hot drinks, sunlight, hot or cold temperatures, aerobic exercise, and stress [1] [2] [3]."
+    },
+    {
+      "query": "What triggers rosacea?",
+      "variant": "B_plus_support_check",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 1,
+      "supported_sentences": 1,
+      "seconds": 7.9,
+      "raw": "Rosacea is triggered by various factors including alcohol, spicy foods, hot drinks, sunlight, hot or cold temperatures, aerobic exercise, and stress [1] [2] [3]."
+    },
+    {
+      "query": "How should I wash my face?",
+      "variant": "A_current",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 5,
+      "supported_sentences": 4,
+      "seconds": 21.4,
+      "raw": "To wash your face, you should use warm water and a mild cleanser applied with fingertips in circles, then rinse and pat dry. This method is recommended by dermatologists and is effective for all skin types. It's important to wash your face in the morning, before bed, and after sweating or an acne flare, as per [1] and [2]. Avoid scrubbing, as it can worsen skin conditions like acne. For dry skin, using a gentle cleanser and applying a moisturizer while skin is still damp is also recommended."
+    },
+    {
+      "query": "How should I wash my face?",
+      "variant": "B_format_example",
+      "valid_citations_raw": false,
+      "fallback_needed": true,
+      "sentences": 1,
+      "supported_sentences": 1,
+      "seconds": 18.9,
+      "raw": "You should wash your face on waking, before bed, and after sweating, using warm water and a mild cleanser applied with fingertips in circles, then rinsing and patting dry [1, 2]."
+    },
+    {
+      "query": "How should I wash my face?",
+      "variant": "B_plus_support_check",
+      "valid_citations_raw": false,
+      "fallback_needed": false,
+      "sentences": 1,
+      "supported_sentences": 1,
+      "seconds": 7.1,
+      "raw": "You should wash your face on waking, before bed, and after sweating using warm water and a mild cleanser applied with fingertips in circles, then rinse and pat dry [1, 2]."
+    },
+    {
+      "query": "What helps fade dark spots?",
+      "variant": "A_current",
+      "valid_citations_raw": false,
+      "fallback_needed": true,
+      "sentences": 9,
+      "supported_sentences": 8,
+      "seconds": 32.4,
+      "raw": "To help fade dark spots, consider the following based on the sources:\n\n- Use gentler products labeled for sensitive skin or fragrance-free, especially if your skin is irritated.\n- Start with sunscreen, particularly one containing iron oxide for visible light protection.\n- Consider using over-the-counter products containing azelaic acid, glycolic acid, kojic acid, vitamin C, or a retinoid.\n- Be cautious of imported skin lightening products, as they may contain undisclosed steroids or mercury.\n- Purchase products made in the United States or recommended by a dermatologist.\n- Avoid applying liquid bleach to the skin.\n- Reapply sunscreen frequently, especially after swimming or sweating, and wea"
+    },
+    {
+      "query": "What helps fade dark spots?",
+      "variant": "B_format_example",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 5,
+      "supported_sentences": 5,
+      "seconds": 34.6,
+      "raw": "Using gentler products for sensitive skin or fragrance-free helps when a product irritates the skin [1]. Sunscreen is recommended as the starting point, with a tinted sunscreen containing iron oxide for visible light protection [2]. Over-the-counter products with azelaic acid, glycolic acid, kojic acid, vitamin C, or a retinoid are also recommended for fading dark spots [2]. Importing skin lightening products from abroad is cautioned, as they might contain undisclosed steroids or mercury [3]. Buying products made in the United States or recommended by a dermatologist is advised [2]."
+    },
+    {
+      "query": "What helps fade dark spots?",
+      "variant": "B_plus_support_check",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 4,
+      "supported_sentences": 3,
+      "seconds": 15.4,
+      "raw": "The AAD suggests managing the cause of dark spots, which often fade on their own over time [1]. For products, the AAD recommends using gentler, sensitive skin or fragrance-free products when needed [2]. Additionally, the AAD advises using sunscreen, especially one with iron oxide for visible light protection [2]. For more advanced treatment, the AAD recommends consulting a dermatologist for prescription-strength options [3]."
+    },
+    {
+      "query": "Is retinol bad for very dry skin?",
+      "variant": "A_current",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 3,
+      "supported_sentences": 1,
+      "seconds": 14.2,
+      "raw": "Retinoids, including retinol, are generally not recommended for very dry skin according to the sources provided. The AAD page [2] explicitly states that products containing retinoids are listed as ones to stop using for very dry skin. Therefore, it is advised to avoid retinol for very dry skin conditions."
+    },
+    {
+      "query": "Is retinol bad for very dry skin?",
+      "variant": "B_format_example",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 0,
+      "supported_sentences": 0,
+      "seconds": 14.1,
+      "raw": "The sources do not cover this [1], [2], [3]."
+    },
+    {
+      "query": "Is retinol bad for very dry skin?",
+      "variant": "B_plus_support_check",
+      "valid_citations_raw": true,
+      "fallback_needed": true,
+      "sentences": 0,
+      "supported_sentences": 0,
+      "seconds": 3.2,
+      "raw": "The sources do not cover this [1], [2], [3]."
+    },
+    {
+      "query": "What helps dandruff?",
+      "variant": "A_current",
+      "valid_citations_raw": false,
+      "fallback_needed": true,
+      "sentences": 3,
+      "supported_sentences": 2,
+      "seconds": 13.3,
+      "raw": "Anti-dandruff shampoos containing ketoconazole, coal tar, or salicylic acid help dandruff. The NHS recommends using such shampoos for up to 4 weeks to judge their effect, as more than one type may need to be tried. For persistent or severe symptoms, a GP should be consulted."
+    },
+    {
+      "query": "What helps dandruff?",
+      "variant": "B_format_example",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 3,
+      "supported_sentences": 2,
+      "seconds": 21.7,
+      "raw": "Using an anti-dandruff shampoo containing ketoconazole, coal tar, or salicylic acid is recommended [1]. A pharmacist can guide you on how to use these shampoos for up to 4 weeks to assess their effectiveness [2]. For persistent or severe symptoms, consulting a GP is advised [3]."
+    },
+    {
+      "query": "What helps dandruff?",
+      "variant": "B_plus_support_check",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 3,
+      "supported_sentences": 2,
+      "seconds": 17.5,
+      "raw": "Using an anti-dandruff shampoo containing ketoconazole, coal tar, or salicylic acid is recommended [1]. A pharmacist can guide you on how to use these shampoos for up to 4 weeks to see if they help [2]. For persistent dandruff, consulting a GP might be necessary if symptoms do not improve with treatment [3]."
+    },
+    {
+      "query": "How should I care for oily skin?",
+      "variant": "A_current",
+      "valid_citations_raw": false,
+      "fallback_needed": true,
+      "sentences": 10,
+      "supported_sentences": 10,
+      "seconds": 52.4,
+      "raw": "For oily skin, you should cleanse up to twice daily and after sweating, without scrubbing, as recommended by the American Academy of Dermatology (AAD). Use products labelled oil-free and noncomedogenic, including cleansers, moisturizers, and makeup. Ingredients like salicylic, glycolic, and lactic acids can reduce oiliness but should be used with caution, stopping or lessening their use if irritation appears. A mild, gentle foaming face wash is preferred over a strong one, and oil-based or alcohol-based cleansers should be avoided. Oily skin still needs moisturizer, ideally one that includes a broad-spectrum SPF 30 or higher sunscreen. For sunscreen, the AAD suggests zinc oxide and titanium "
+    },
+    {
+      "query": "How should I care for oily skin?",
+      "variant": "B_format_example",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 6,
+      "supported_sentences": 6,
+      "seconds": 33.4,
+      "raw": "For oily skin, cleanse up to twice daily without scrubbing, as it can irritate the skin [1]. Use products labelled oil-free and noncomedogenic, including cleansers, moisturizers, and makeup [1]. Incorporate a broad-spectrum SPF 30 or higher sunscreen into your routine, preferably with zinc oxide or titanium dioxide formulas [2]. Avoid makeup containing fragrance or oils, and remove all makeup before bed [2]. Use blotting papers for oil control during the day, applying them gently rather than rubbing [2]. Moisturizer is essential, especially one with broad-spectrum SPF 30 or higher [1]."
+    },
+    {
+      "query": "How should I care for oily skin?",
+      "variant": "B_plus_support_check",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 5,
+      "supported_sentences": 5,
+      "seconds": 23.0,
+      "raw": "You should cleanse your skin up to twice daily and after sweating, without scrubbing, as it can irritate the skin [1]. Use products labelled oil-free and noncomedogenic, including cleansers, moisturizers, and makeup [1]. Incorporate a broad-spectrum SPF 30 or higher sunscreen into your routine, preferably with zinc oxide or titanium dioxide formulas [2]. Avoid makeup containing fragrance or oils, and remove all makeup before bed [2]. Use blotting papers for oil control during the day, applying them pressed rather than rubbed on the face [2]."
+    },
+    {
+      "query": "What is adapalene?",
+      "variant": "A_current",
+      "valid_citations_raw": false,
+      "fallback_needed": true,
+      "sentences": 1,
+      "supported_sentences": 1,
+      "seconds": 14.1,
+      "raw": "Adapalene is a retinoid that is sold without a prescription."
+    },
+    {
+      "query": "What is adapalene?",
+      "variant": "B_format_example",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 1,
+      "supported_sentences": 1,
+      "seconds": 10.2,
+      "raw": "Adapalene is a retinoid that is sold without a prescription and is used to treat acne [1]."
+    },
+    {
+      "query": "What is adapalene?",
+      "variant": "B_plus_support_check",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 1,
+      "supported_sentences": 1,
+      "seconds": 3.3,
+      "raw": "Adapalene is a retinoid that is available without a prescription and is used to treat acne [1]."
+    },
+    {
+      "query": "How do I look after eczema?",
+      "variant": "A_current",
+      "valid_citations_raw": false,
+      "fallback_needed": true,
+      "sentences": 11,
+      "supported_sentences": 9,
+      "seconds": 35.2,
+      "raw": "To look after eczema, you can follow these recommendations from the NHS:\n\n1. Use emollients at least twice a day to keep your skin moist.\n2. Wash with an emollient instead of soap to avoid drying your skin.\n3. Keep your skin cool and keep your nails short to prevent scratching.\n4. Avoid irritants like soap, washing detergent, some fabrics, pets, pollen, house-dust mites, certain foods, heat, infections, and stress.\n5. Keep your nails short to avoid scratching.\n6. Emollients can catch fire more easily on fabrics, so avoid smoking and naked flames near them.\n7. If you have mild, small dry itchy areas, a pharmacist can advise.\n8. For more severe eczema or if treatments are not helping, see a GP"
+    },
+    {
+      "query": "How do I look after eczema?",
+      "variant": "B_format_example",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 6,
+      "supported_sentences": 4,
+      "seconds": 37.8,
+      "raw": "To manage eczema, use emollients at least twice a day to keep the skin moisturized [1,2]. Avoid irritants like soap, washing detergent, and fabrics that can trigger flare-ups [1,2]. Keep your skin cool and maintain short nails to prevent scratching [2]. Follow recommended habits and avoid treatments that might irritate the skin, such as aqueous cream [2]. For severe cases, seek advice from a pharmacist or GP, and consider dermatologist referral for persistent issues [3]. If symptoms worsen, seek urgent medical help [3]."
+    },
+    {
+      "query": "How do I look after eczema?",
+      "variant": "B_plus_support_check",
+      "valid_citations_raw": true,
+      "fallback_needed": false,
+      "sentences": 5,
+      "supported_sentences": 3,
+      "seconds": 23.1,
+      "raw": "To manage eczema, use emollients at least twice a day to keep the skin moisturized [1], [2]. Avoid irritants like soap, washing detergent, and fabrics that can trigger flare-ups [1], [2]. Keep your skin cool and maintain short nails to prevent scratching [2]. Follow the pharmacist's advice for mild cases and consult a GP for severe conditions [3]. For urgent cases, seek medical help if you notice blistered, crusty, or rapidly worsening symptoms [3]."
+    }
+  ]
+}

@@ -1,0 +1,620 @@
+{
+  "warning": "Exploratory, data reused; confidence is uncalibrated. Not diagnosis. Groups do not prove patient independence. No healthy or unrelated class.",
+  "tasks": {
+    "acne_type": {
+      "protocol": "one 5-fold stratified group CV, seed 77; DINO CLS features; scaled balanced logistic regression, C=.01; thresholds prespecified",
+      "rows": [
+        {
+          "threshold": 0,
+          "accepted": 229,
+          "total": 229,
+          "coverage": 1.0,
+          "correct_accepted": 149,
+          "accuracy_accepted": 0.6506550218340611,
+          "per_class": {
+            "Blackheads": {
+              "accepted": 92,
+              "total": 92,
+              "correct": 68
+            },
+            "Cyst": {
+              "accepted": 29,
+              "total": 29,
+              "correct": 17
+            },
+            "Papules": {
+              "accepted": 44,
+              "total": 44,
+              "correct": 22
+            },
+            "Pustules": {
+              "accepted": 45,
+              "total": 45,
+              "correct": 28
+            },
+            "Whiteheads": {
+              "accepted": 19,
+              "total": 19,
+              "correct": 14
+            }
+          }
+        },
+        {
+          "threshold": 0.5,
+          "accepted": 130,
+          "total": 229,
+          "coverage": 0.5676855895196506,
+          "correct_accepted": 112,
+          "accuracy_accepted": 0.8615384615384616,
+          "per_class": {
+            "Blackheads": {
+              "accepted": 61,
+              "total": 92,
+              "correct": 58
+            },
+            "Cyst": {
+              "accepted": 12,
+              "total": 29,
+              "correct": 11
+            },
+            "Papules": {
+              "accepted": 20,
+              "total": 44,
+              "correct": 14
+            },
+            "Pustules": {
+              "accepted": 27,
+              "total": 45,
+              "correct": 20
+            },
+            "Whiteheads": {
+              "accepted": 10,
+              "total": 19,
+              "correct": 9
+            }
+          }
+        },
+        {
+          "threshold": 0.6,
+          "accepted": 90,
+          "total": 229,
+          "coverage": 0.3930131004366812,
+          "correct_accepted": 80,
+          "accuracy_accepted": 0.8888888888888888,
+          "per_class": {
+            "Blackheads": {
+              "accepted": 49,
+              "total": 92,
+              "correct": 47
+            },
+            "Cyst": {
+              "accepted": 4,
+              "total": 29,
+              "correct": 4
+            },
+            "Papules": {
+              "accepted": 8,
+              "total": 44,
+              "correct": 6
+            },
+            "Pustules": {
+              "accepted": 20,
+              "total": 45,
+              "correct": 15
+            },
+            "Whiteheads": {
+              "accepted": 9,
+              "total": 19,
+              "correct": 8
+            }
+          }
+        },
+        {
+          "threshold": 0.7,
+          "accepted": 62,
+          "total": 229,
+          "coverage": 0.27074235807860264,
+          "correct_accepted": 59,
+          "accuracy_accepted": 0.9516129032258065,
+          "per_class": {
+            "Blackheads": {
+              "accepted": 41,
+              "total": 92,
+              "correct": 40
+            },
+            "Cyst": {
+              "accepted": 3,
+              "total": 29,
+              "correct": 3
+            },
+            "Papules": {
+              "accepted": 0,
+              "total": 44,
+              "correct": 0
+            },
+            "Pustules": {
+              "accepted": 12,
+              "total": 45,
+              "correct": 11
+            },
+            "Whiteheads": {
+              "accepted": 6,
+              "total": 19,
+              "correct": 5
+            }
+          }
+        },
+        {
+          "threshold": 0.8,
+          "accepted": 37,
+          "total": 229,
+          "coverage": 0.1615720524017467,
+          "correct_accepted": 36,
+          "accuracy_accepted": 0.972972972972973,
+          "per_class": {
+            "Blackheads": {
+              "accepted": 30,
+              "total": 92,
+              "correct": 30
+            },
+            "Cyst": {
+              "accepted": 1,
+              "total": 29,
+              "correct": 1
+            },
+            "Papules": {
+              "accepted": 0,
+              "total": 44,
+              "correct": 0
+            },
+            "Pustules": {
+              "accepted": 5,
+              "total": 45,
+              "correct": 4
+            },
+            "Whiteheads": {
+              "accepted": 1,
+              "total": 19,
+              "correct": 1
+            }
+          }
+        },
+        {
+          "threshold": 0.9,
+          "accepted": 12,
+          "total": 229,
+          "coverage": 0.05240174672489083,
+          "correct_accepted": 11,
+          "accuracy_accepted": 0.9166666666666666,
+          "per_class": {
+            "Blackheads": {
+              "accepted": 11,
+              "total": 92,
+              "correct": 11
+            },
+            "Cyst": {
+              "accepted": 0,
+              "total": 29,
+              "correct": 0
+            },
+            "Papules": {
+              "accepted": 0,
+              "total": 44,
+              "correct": 0
+            },
+            "Pustules": {
+              "accepted": 1,
+              "total": 45,
+              "correct": 0
+            },
+            "Whiteheads": {
+              "accepted": 0,
+              "total": 19,
+              "correct": 0
+            }
+          }
+        }
+      ]
+    },
+    "scin": {
+      "protocol": "one 5-fold stratified group CV, seed 77; DINO CLS features; scaled balanced logistic regression, C=.01; thresholds prespecified",
+      "rows": [
+        {
+          "threshold": 0,
+          "accepted": 294,
+          "total": 294,
+          "coverage": 1.0,
+          "correct_accepted": 173,
+          "accuracy_accepted": 0.5884353741496599,
+          "per_class": {
+            "Acne": {
+              "accepted": 14,
+              "total": 14,
+              "correct": 12
+            },
+            "Allergic Contact Dermatitis": {
+              "accepted": 42,
+              "total": 42,
+              "correct": 24
+            },
+            "Eczema": {
+              "accepted": 120,
+              "total": 120,
+              "correct": 68
+            },
+            "Folliculitis": {
+              "accepted": 37,
+              "total": 37,
+              "correct": 16
+            },
+            "Urticaria": {
+              "accepted": 81,
+              "total": 81,
+              "correct": 53
+            }
+          }
+        },
+        {
+          "threshold": 0.5,
+          "accepted": 167,
+          "total": 294,
+          "coverage": 0.5680272108843537,
+          "correct_accepted": 111,
+          "accuracy_accepted": 0.6646706586826348,
+          "per_class": {
+            "Acne": {
+              "accepted": 11,
+              "total": 14,
+              "correct": 11
+            },
+            "Allergic Contact Dermatitis": {
+              "accepted": 23,
+              "total": 42,
+              "correct": 13
+            },
+            "Eczema": {
+              "accepted": 67,
+              "total": 120,
+              "correct": 41
+            },
+            "Folliculitis": {
+              "accepted": 21,
+              "total": 37,
+              "correct": 13
+            },
+            "Urticaria": {
+              "accepted": 45,
+              "total": 81,
+              "correct": 33
+            }
+          }
+        },
+        {
+          "threshold": 0.6,
+          "accepted": 106,
+          "total": 294,
+          "coverage": 0.36054421768707484,
+          "correct_accepted": 79,
+          "accuracy_accepted": 0.7452830188679245,
+          "per_class": {
+            "Acne": {
+              "accepted": 9,
+              "total": 14,
+              "correct": 9
+            },
+            "Allergic Contact Dermatitis": {
+              "accepted": 14,
+              "total": 42,
+              "correct": 9
+            },
+            "Eczema": {
+              "accepted": 38,
+              "total": 120,
+              "correct": 25
+            },
+            "Folliculitis": {
+              "accepted": 13,
+              "total": 37,
+              "correct": 10
+            },
+            "Urticaria": {
+              "accepted": 32,
+              "total": 81,
+              "correct": 26
+            }
+          }
+        },
+        {
+          "threshold": 0.7,
+          "accepted": 63,
+          "total": 294,
+          "coverage": 0.21428571428571427,
+          "correct_accepted": 52,
+          "accuracy_accepted": 0.8253968253968254,
+          "per_class": {
+            "Acne": {
+              "accepted": 8,
+              "total": 14,
+              "correct": 8
+            },
+            "Allergic Contact Dermatitis": {
+              "accepted": 6,
+              "total": 42,
+              "correct": 5
+            },
+            "Eczema": {
+              "accepted": 22,
+              "total": 120,
+              "correct": 17
+            },
+            "Folliculitis": {
+              "accepted": 5,
+              "total": 37,
+              "correct": 5
+            },
+            "Urticaria": {
+              "accepted": 22,
+              "total": 81,
+              "correct": 17
+            }
+          }
+        },
+        {
+          "threshold": 0.8,
+          "accepted": 25,
+          "total": 294,
+          "coverage": 0.08503401360544217,
+          "correct_accepted": 22,
+          "accuracy_accepted": 0.88,
+          "per_class": {
+            "Acne": {
+              "accepted": 7,
+              "total": 14,
+              "correct": 7
+            },
+            "Allergic Contact Dermatitis": {
+              "accepted": 0,
+              "total": 42,
+              "correct": 0
+            },
+            "Eczema": {
+              "accepted": 6,
+              "total": 120,
+              "correct": 4
+            },
+            "Folliculitis": {
+              "accepted": 5,
+              "total": 37,
+              "correct": 5
+            },
+            "Urticaria": {
+              "accepted": 7,
+              "total": 81,
+              "correct": 6
+            }
+          }
+        },
+        {
+          "threshold": 0.9,
+          "accepted": 3,
+          "total": 294,
+          "coverage": 0.01020408163265306,
+          "correct_accepted": 2,
+          "accuracy_accepted": 0.6666666666666666,
+          "per_class": {
+            "Acne": {
+              "accepted": 2,
+              "total": 14,
+              "correct": 2
+            },
+            "Allergic Contact Dermatitis": {
+              "accepted": 0,
+              "total": 42,
+              "correct": 0
+            },
+            "Eczema": {
+              "accepted": 1,
+              "total": 120,
+              "correct": 0
+            },
+            "Folliculitis": {
+              "accepted": 0,
+              "total": 37,
+              "correct": 0
+            },
+            "Urticaria": {
+              "accepted": 0,
+              "total": 81,
+              "correct": 0
+            }
+          }
+        }
+      ]
+    },
+    "acne04": {
+      "protocol": "one 5-fold stratified group CV, seed 77; DINO CLS features; scaled balanced logistic regression, C=.01; thresholds prespecified",
+      "rows": [
+        {
+          "threshold": 0,
+          "accepted": 1457,
+          "total": 1457,
+          "coverage": 1.0,
+          "correct_accepted": 1002,
+          "accuracy_accepted": 0.6877144818119424,
+          "per_class": {
+            "0": {
+              "accepted": 513,
+              "total": 513,
+              "correct": 410
+            },
+            "1": {
+              "accepted": 633,
+              "total": 633,
+              "correct": 389
+            },
+            "2": {
+              "accepted": 182,
+              "total": 182,
+              "correct": 106
+            },
+            "3": {
+              "accepted": 129,
+              "total": 129,
+              "correct": 97
+            }
+          }
+        },
+        {
+          "threshold": 0.5,
+          "accepted": 1273,
+          "total": 1457,
+          "coverage": 0.8737131091283459,
+          "correct_accepted": 902,
+          "accuracy_accepted": 0.7085624509033779,
+          "per_class": {
+            "0": {
+              "accepted": 478,
+              "total": 513,
+              "correct": 392
+            },
+            "1": {
+              "accepted": 528,
+              "total": 633,
+              "correct": 325
+            },
+            "2": {
+              "accepted": 148,
+              "total": 182,
+              "correct": 90
+            },
+            "3": {
+              "accepted": 119,
+              "total": 129,
+              "correct": 95
+            }
+          }
+        },
+        {
+          "threshold": 0.6,
+          "accepted": 940,
+          "total": 1457,
+          "coverage": 0.6451612903225806,
+          "correct_accepted": 700,
+          "accuracy_accepted": 0.7446808510638298,
+          "per_class": {
+            "0": {
+              "accepted": 371,
+              "total": 513,
+              "correct": 326
+            },
+            "1": {
+              "accepted": 364,
+              "total": 633,
+              "correct": 220
+            },
+            "2": {
+              "accepted": 100,
+              "total": 182,
+              "correct": 65
+            },
+            "3": {
+              "accepted": 105,
+              "total": 129,
+              "correct": 89
+            }
+          }
+        },
+        {
+          "threshold": 0.7,
+          "accepted": 628,
+          "total": 1457,
+          "coverage": 0.4310226492793411,
+          "correct_accepted": 501,
+          "accuracy_accepted": 0.7977707006369427,
+          "per_class": {
+            "0": {
+              "accepted": 287,
+              "total": 513,
+              "correct": 275
+            },
+            "1": {
+              "accepted": 187,
+              "total": 633,
+              "correct": 106
+            },
+            "2": {
+              "accepted": 65,
+              "total": 182,
+              "correct": 41
+            },
+            "3": {
+              "accepted": 89,
+              "total": 129,
+              "correct": 79
+            }
+          }
+        },
+        {
+          "threshold": 0.8,
+          "accepted": 343,
+          "total": 1457,
+          "coverage": 0.2354152367879204,
+          "correct_accepted": 289,
+          "accuracy_accepted": 0.8425655976676385,
+          "per_class": {
+            "0": {
+              "accepted": 192,
+              "total": 513,
+              "correct": 189
+            },
+            "1": {
+              "accepted": 55,
+              "total": 633,
+              "correct": 25
+            },
+            "2": {
+              "accepted": 30,
+              "total": 182,
+              "correct": 16
+            },
+            "3": {
+              "accepted": 66,
+              "total": 129,
+              "correct": 59
+            }
+          }
+        },
+        {
+          "threshold": 0.9,
+          "accepted": 140,
+          "total": 1457,
+          "coverage": 0.09608785175017158,
+          "correct_accepted": 121,
+          "accuracy_accepted": 0.8642857142857143,
+          "per_class": {
+            "0": {
+              "accepted": 77,
+              "total": 513,
+              "correct": 77
+            },
+            "1": {
+              "accepted": 11,
+              "total": 633,
+              "correct": 2
+            },
+            "2": {
+              "accepted": 10,
+              "total": 182,
+              "correct": 4
+            },
+            "3": {
+              "accepted": 42,
+              "total": 129,
+              "correct": 38
+            }
+          }
+        }
+      ]
+    }
+  }
+}

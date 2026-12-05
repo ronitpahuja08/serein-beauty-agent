@@ -1,0 +1,39 @@
+{
+  "note": "Exploratory repeated five-fold CV over 229 filename-group representatives. Model choice informed by earlier experimentation on this dataset; folds are not independent patient-level or external validation.",
+  "runs": [
+    {
+      "seed": 17,
+      "accuracy": 0.62882096069869,
+      "macro_f1": 0.5838702216935937,
+      "blackhead_precision": 0.7551020408163265,
+      "blackhead_recall": 0.8043478260869565,
+      "blackhead_f1": 0.7789473684210526,
+      "blackhead_support": 92
+    },
+    {
+      "seed": 43,
+      "accuracy": 0.6157205240174672,
+      "macro_f1": 0.5601431056293485,
+      "blackhead_precision": 0.75,
+      "blackhead_recall": 0.8152173913043478,
+      "blackhead_f1": 0.78125,
+      "blackhead_support": 92
+    },
+    {
+      "seed": 91,
+      "accuracy": 0.6069868995633187,
+      "macro_f1": 0.5415290064391888,
+      "blackhead_precision": 0.7373737373737373,
+      "blackhead_recall": 0.7934782608695652,
+      "blackhead_f1": 0.7643979057591623,
+      "blackhead_support": 92
+    }
+  ],
+  "means": {
+    "accuracy": 0.6171761280931587,
+    "macro_f1": 0.561847444587377,
+    "blackhead_precision": 0.7474919260633546,
+    "blackhead_recall": 0.8043478260869564,
+    "blackhead_f1": 0.774865091393405
+  }
+}

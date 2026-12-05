@@ -1,0 +1,442 @@
+{
+  "note": "Retrieval smoke test on the local corpus (expected sources written by hand). Not an independent clinical or recommendation evaluation.",
+  "app_setting": {
+    "threshold": 0.65,
+    "guidance_boost": 0.03,
+    "lexical_rescue": "rare exact term, floor 0.57",
+    "k": 6,
+    "chunking": "sentence-packed 700 chars, 1-sentence overlap (guidance); 700/100 chars (products)",
+    "embed_model": "nomic-embed-text",
+    "documents": 330
+  },
+  "settings_comparison": [
+    {
+      "threshold": 0.6,
+      "guidance_boost": 0.0,
+      "lexical_rescue": false,
+      "hit_at_6": "20/21",
+      "mrr": 0.952,
+      "unrelated_rejected": "7/7"
+    },
+    {
+      "threshold": 0.6,
+      "guidance_boost": 0.0,
+      "lexical_rescue": true,
+      "hit_at_6": "21/21",
+      "mrr": 1.0,
+      "unrelated_rejected": "6/7"
+    },
+    {
+      "threshold": 0.6,
+      "guidance_boost": 0.03,
+      "lexical_rescue": false,
+      "hit_at_6": "20/21",
+      "mrr": 0.952,
+      "unrelated_rejected": "7/7"
+    },
+    {
+      "threshold": 0.6,
+      "guidance_boost": 0.03,
+      "lexical_rescue": true,
+      "hit_at_6": "21/21",
+      "mrr": 1.0,
+      "unrelated_rejected": "6/7"
+    },
+    {
+      "threshold": 0.65,
+      "guidance_boost": 0.0,
+      "lexical_rescue": false,
+      "hit_at_6": "20/21",
+      "mrr": 0.952,
+      "unrelated_rejected": "7/7"
+    },
+    {
+      "threshold": 0.65,
+      "guidance_boost": 0.0,
+      "lexical_rescue": true,
+      "hit_at_6": "21/21",
+      "mrr": 1.0,
+      "unrelated_rejected": "7/7"
+    },
+    {
+      "threshold": 0.65,
+      "guidance_boost": 0.03,
+      "lexical_rescue": false,
+      "hit_at_6": "20/21",
+      "mrr": 0.952,
+      "unrelated_rejected": "7/7"
+    },
+    {
+      "threshold": 0.65,
+      "guidance_boost": 0.03,
+      "lexical_rescue": true,
+      "hit_at_6": "21/21",
+      "mrr": 1.0,
+      "unrelated_rejected": "7/7"
+    },
+    {
+      "threshold": 0.7,
+      "guidance_boost": 0.0,
+      "lexical_rescue": false,
+      "hit_at_6": "20/21",
+      "mrr": 0.952,
+      "unrelated_rejected": "7/7"
+    },
+    {
+      "threshold": 0.7,
+      "guidance_boost": 0.0,
+      "lexical_rescue": true,
+      "hit_at_6": "20/21",
+      "mrr": 0.952,
+      "unrelated_rejected": "7/7"
+    },
+    {
+      "threshold": 0.7,
+      "guidance_boost": 0.03,
+      "lexical_rescue": false,
+      "hit_at_6": "20/21",
+      "mrr": 0.952,
+      "unrelated_rejected": "7/7"
+    },
+    {
+      "threshold": 0.7,
+      "guidance_boost": 0.03,
+      "lexical_rescue": true,
+      "hit_at_6": "20/21",
+      "mrr": 0.952,
+      "unrelated_rejected": "7/7"
+    }
+  ],
+  "total": 28,
+  "pass": 28,
+  "cases": [
+    {
+      "query": "What is salicylic acid used for?",
+      "expected": [
+        "guide-acne"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "Acne treatment: ingredients",
+        "Acne (NHS)",
+        "The Derma co. Oil-Free Daily Face Moisturizer with 1% Salicylic Acid"
+      ]
+    },
+    {
+      "query": "I have blackheads. What can I do?",
+      "expected": [
+        "guide-acne"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "Acne treatment: ingredients",
+        "Acne (NHS)",
+        "Acne: diagnosis and treatment (AAD)"
+      ]
+    },
+    {
+      "query": "How can I care for dry skin?",
+      "expected": [
+        "guide-dry"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "Dry skin care",
+        "Dermatologists' top tips for relieving dry skin (AAD)",
+        "Dermatologists' top tips for relieving dry skin (AAD)"
+      ]
+    },
+    {
+      "query": "How do I manage oily skin?",
+      "expected": [
+        "guide-oily"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "How to control oily skin (AAD)",
+        "Care for oily skin",
+        "How to control oily skin (AAD)"
+      ]
+    },
+    {
+      "query": "How do I choose a sunscreen?",
+      "expected": [
+        "guide-sun"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "How to select a sunscreen (AAD)",
+        "How to select a sunscreen (AAD)",
+        "Choosing sunscreen"
+      ]
+    },
+    {
+      "query": "What does the AAD say about eczema?",
+      "expected": [
+        "guide-eczema",
+        "guide-atopic-eczema"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "Atopic eczema (NHS)",
+        "Atopic eczema (NHS)",
+        "Dermatologists' top tips for relieving dry skin (AAD)"
+      ]
+    },
+    {
+      "query": "What is dandruff care?",
+      "expected": [
+        "guide-dandruff"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "Dandruff (NHS)",
+        "Dandruff care",
+        "Dandruff (NHS)"
+      ]
+    },
+    {
+      "query": "Why do dark spots occur?",
+      "expected": [
+        "guide-darkspots",
+        "guide-dark-spots"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "Understanding dark spots",
+        "How to fade dark spots in darker skin tones (AAD)",
+        "How to fade dark spots in darker skin tones (AAD)"
+      ]
+    },
+    {
+      "query": "How can I test a new skin product?",
+      "expected": [
+        "guide-patch",
+        "guide-sensitive-skin-dermnet"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "Testing skin care products",
+        "Sensitive skin (DermNet)",
+        "Sensitive skin (DermNet)"
+      ]
+    },
+    {
+      "query": "What triggers rosacea flare ups?",
+      "expected": [
+        "guide-rosacea"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "Rosacea (NHS)",
+        "Rosacea (NHS)",
+        "Rosacea (NHS)"
+      ]
+    },
+    {
+      "query": "What causes contact dermatitis from cosmetics?",
+      "expected": [
+        "guide-contact-dermatitis"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "Contact dermatitis (NHS)",
+        "Contact dermatitis (NHS)",
+        "Sensitive skin (DermNet)"
+      ]
+    },
+    {
+      "query": "How often should I wash my face?",
+      "expected": [
+        "guide-skin-care-secrets",
+        "guide-acne-nhs",
+        "guide-oily"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "10 skin care secrets for healthier-looking skin (AAD)",
+        "10 skin care secrets for healthier-looking skin (AAD)",
+        "10 skin care secrets for healthier-looking skin (AAD)"
+      ]
+    },
+    {
+      "query": "Is benzoyl peroxide good for acne?",
+      "expected": [
+        "guide-acne-nhs",
+        "guide-acne-treatment"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "Acne (NHS)",
+        "Acne: diagnosis and treatment (AAD)",
+        "Acne (NHS)"
+      ]
+    },
+    {
+      "query": "What is adapalene?",
+      "expected": [
+        "guide-acne-treatment",
+        "guide-acne-nhs"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "Acne: diagnosis and treatment (AAD)",
+        "Acne: diagnosis and treatment (AAD)"
+      ]
+    },
+    {
+      "query": "My skin stings when I use products",
+      "expected": [
+        "guide-sensitive"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "Sensitive skin (DermNet)",
+        "Contact dermatitis (NHS)",
+        "Sensitive skin (DermNet)"
+      ]
+    },
+    {
+      "query": "Does SPF need to be water resistant?",
+      "expected": [
+        "guide-sun"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "Choosing sunscreen",
+        "How to select a sunscreen (AAD)",
+        "How to select a sunscreen (AAD)"
+      ]
+    },
+    {
+      "query": "Find CeraVe foaming cleanser 236ml",
+      "expected": [
+        "3337875597197"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "CeraVe Foaming Cleanser",
+        "CeraVe Foaming Facial Cleanser",
+        "CeraVe Foaming cleanser"
+      ]
+    },
+    {
+      "query": "Tell me about CeraVe hydrating cleanser 236 ml",
+      "expected": [
+        "3337875597180"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "CeraVe Hydrating Cleanser",
+        "CeraVe Hydrating cream-to-foam cleanser",
+        "CeraVe Cleanser"
+      ]
+    },
+    {
+      "query": "Tell me about CeraVe blemish control cleanser",
+      "expected": [
+        "3337875784054"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "Cerave Blemish control cleanser",
+        "CeraVe Cleanser",
+        "CeraVe SA Smoothing Cleanser"
+      ]
+    },
+    {
+      "query": "Which ingredients are in CeraVe moisturising lotion?",
+      "expected": [
+        "name:cerave moistur lotion"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "CeraVe CeraVe Moisturising Lotion 1L, for dry to very dry skin",
+        "CeraVe Moisturing Lotion",
+        "Cerave Cerave Moisturising Cream"
+      ]
+    },
+    {
+      "query": "The Derma Co Sali-cinamide anti-acne serum ingredients",
+      "expected": [
+        "8904417306521"
+      ],
+      "pass": true,
+      "rank": 1,
+      "top_titles": [
+        "The derma co Sali-cinamide Anti-acne Serum",
+        "The Derma co. Niacinamide Face Wash",
+        "Cerave CeraVe Retinol Serum Tegen Post-Acne Vlekjes"
+      ]
+    },
+    {
+      "query": "Who won the football world cup?",
+      "expected": "no evidence",
+      "pass": true,
+      "rank": null,
+      "top_titles": []
+    },
+    {
+      "query": "How do I repair a bicycle tire?",
+      "expected": "no evidence",
+      "pass": true,
+      "rank": null,
+      "top_titles": []
+    },
+    {
+      "query": "What is the capital of Argentina?",
+      "expected": "no evidence",
+      "pass": true,
+      "rank": null,
+      "top_titles": []
+    },
+    {
+      "query": "Explain quantum computing.",
+      "expected": "no evidence",
+      "pass": true,
+      "rank": null,
+      "top_titles": []
+    },
+    {
+      "query": "Who wrote Hamlet?",
+      "expected": "no evidence",
+      "pass": true,
+      "rank": null,
+      "top_titles": []
+    },
+    {
+      "query": "Best recipe for butter chicken",
+      "expected": "no evidence",
+      "pass": true,
+      "rank": null,
+      "top_titles": []
+    },
+    {
+      "query": "How do I file income tax returns?",
+      "expected": "no evidence",
+      "pass": true,
+      "rank": null,
+      "top_titles": []
+    }
+  ]
+}

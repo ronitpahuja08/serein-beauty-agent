@@ -1,0 +1,1027 @@
+{
+  "note": "Developer-authored journey register. Pass rules check routing, honesty wording, source use and citation range; they do not establish factual, clinical or commercial accuracy. Expected behaviour was written before running.",
+  "provider": "Local Ollama",
+  "embed_model": "nomic-embed-text",
+  "chat_model": "qwen2.5:3b",
+  "run_at": "2026-12-05 03:04",
+  "total": 37,
+  "pass": 37,
+  "cases": [
+    {
+      "id": "E1",
+      "group": "exact product",
+      "query": "Tell me about CeraVe Foaming Cleanser 236 ml",
+      "expected_intent": [
+        "product"
+      ],
+      "actual_intent": "product",
+      "must_include": [
+        "236 ml"
+      ],
+      "must_not_include": [],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 1,
+      "answer_excerpt": "**CeraVe Foaming Cleanser** [1]\n\n- Size: 236 ml\n- Product type (derived from the record): cleanser\n- Label-listed actives we check for: niacinamide, ceramides, glycerin\n- Fragrance: not listed in record\n- Tagged as sold in India: Not tagged\n\nThis is community-contributed label information from Open Beauty Facts and may not match the pack sold today. Ask me \"compare prices\", \"alternatives\" or \"does it contain …\" about this product."
+    },
+    {
+      "id": "E2",
+      "group": "exact product",
+      "query": "Compare prices for CeraVe foaming cleanser",
+      "expected_intent": [
+        "clarify"
+      ],
+      "actual_intent": "clarify",
+      "must_include": [
+        "which one do you mean"
+      ],
+      "must_not_include": [
+        "₹"
+      ],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 2,
+      "answer_excerpt": "I found more than one matching product variant. Which one do you mean? Reply with the size or the number.\n1. CeraVe Foaming cleanser — 474 ml\n2. CeraVe Foaming Cleanser — 236 ml\n\nI only compare offers for one exact variant, so I will not mix sizes."
+    },
+    {
+      "id": "E3",
+      "group": "exact product",
+      "query": "474 ml",
+      "expected_intent": [
+        "offers"
+      ],
+      "actual_intent": "offers",
+      "must_include": [
+        "474 ml",
+        "no recorded offers"
+      ],
+      "must_not_include": [
+        "Demo Store"
+      ],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 1,
+      "answer_excerpt": "**CeraVe Foaming cleanser · 474 ml** [1]\n\nI have no recorded offers for this exact variant, so I cannot compare prices or say which store is cheapest. You can check the store search links in the Product library, then enter the prices you see on the Compare offers page."
+    },
+    {
+      "id": "E4",
+      "group": "exact product",
+      "query": "Price of Cetaphil Gentle Skin Cleanser 500 ml",
+      "expected_intent": [
+        "clarify"
+      ],
+      "actual_intent": "clarify",
+      "must_include": [
+        "could not find a 500 ml"
+      ],
+      "must_not_include": [
+        "Demo Store"
+      ],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 2,
+      "answer_excerpt": "I could not find a 500 ml variant of that product in this library.\nI found more than one matching product variant. Which one do you mean? Reply with the size or the number.\n1. Cetaphil Gentle Skin Cleanser — 125 ml\n2. Cetaphil Gentle Skin Cleanser — 250 ml\n\nI only compare offers for one exact variant, so I will not mix sizes."
+    },
+    {
+      "id": "E5",
+      "group": "exact product",
+      "query": "Tell me about Mamaearth face wash",
+      "expected_intent": [
+        "clarify"
+      ],
+      "actual_intent": "clarify",
+      "must_include": [
+        "which one do you mean"
+      ],
+      "must_not_include": [],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 2,
+      "answer_excerpt": "I found more than one matching product variant. Which one do you mean? Reply with the size or the number.\n1. Mamaearth Ubtan face wash — 100 g\n2. Mamaearth Rice Dewy Bright Face Wash — 100 ml\n\nI only compare offers for one exact variant, so I will not mix sizes."
+    },
+    {
+      "id": "E6",
+      "group": "exact product",
+      "query": "price of cetaphill gentle skin cleanser 250ml",
+      "expected_intent": [
+        "offers"
+      ],
+      "actual_intent": "offers",
+      "must_include": [
+        "cetaphil gentle skin cleanser",
+        "demo data only"
+      ],
+      "must_not_include": [],
+      "extra_rule": "demo table, every row labelled DEMO",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 1,
+      "answer_excerpt": "**Cetaphil Gentle Skin Cleanser · 250 ml** [1]\n\n⚠️ **Demo data only.** These store names and prices are fictional examples, not live offers.\n\nOrdered by delivered total (item + delivery) where delivery is known. Among the demo offers with known delivery, the lowest total is **Demo Store B** at ₹429.\n\n1 offer(s) have an unknown delivery fee, so they are listed separately and cannot be called cheapest."
+    },
+    {
+      "id": "E7",
+      "group": "exact product",
+      "query": "Derma co salicinamide serum ingredients",
+      "expected_intent": [
+        "product"
+      ],
+      "actual_intent": "product",
+      "must_include": [
+        "sali-cinamide",
+        "salicylic acid"
+      ],
+      "must_not_include": [],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 1,
+      "answer_excerpt": "**The Derma co. Sali-cinamide Anti-acne Serum** [1]\n\n- Size: 30 ml\n- Product type (derived from the record): serum\n- Label-listed actives we check for: salicylic acid, niacinamide, hyaluronic acid, glycerin\n- Fragrance: not listed in record\n- Tagged as sold in India: Yes (contributor tag, not verified availability)\n\nThis is community-contributed label information from Open Beauty Facts and may not match the pack sold today. Ask me \"compare prices\", \"alternatives\" or \"does it contain …\" about this product."
+    },
+    {
+      "id": "E8",
+      "group": "exact product",
+      "query": "Tell me about some serum",
+      "expected_intent": [
+        "rag",
+        "product"
+      ],
+      "actual_intent": "rag",
+      "must_include": [],
+      "must_not_include": [
+        "minimalist retinol"
+      ],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 15.7,
+      "n_sources": 5,
+      "answer_excerpt": "The language model did not provide an answer I could match to the sources, so here is the closest retrieved source instead: [1]\n\nProduct: The Ordinary The Ordinary Multi-Peptide + Copper Peptides 1% Serum. Type: serum. Size: 30 ml. Categories: Anti-aging serums, Face care, Facial serums, Skin care. Ingredient label: Aqua, Glycerin, Lactococcus Ferment Lysate, Copper Tripeptide-1, Acetyl Hexapeptide-8, Pentapeptide-18, Palmitoyl Tripeptide-1, Palmitoyl Tetrapeptide-7, Palmitoyl Tripeptide-38, Dipeptide Diaminobutyroyl Benzylamide Diacetate, Acetylarginyltryptophyl Diphenylglycine, Sodium Hyalur"
+    },
+    {
+      "id": "G1",
+      "group": "guidance",
+      "query": "What does salicylic acid do?",
+      "expected_intent": [
+        "rag"
+      ],
+      "actual_intent": "rag",
+      "must_include": [
+        "["
+      ],
+      "must_not_include": [],
+      "extra_rule": "a guidance passage in the top 2 sources",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 11.7,
+      "n_sources": 2,
+      "answer_excerpt": "Salicylic acid helps open clogged pores and exfoliates skin, as described by the American Academy of Dermatology [1]."
+    },
+    {
+      "id": "G2",
+      "group": "guidance",
+      "query": "How do I choose a sunscreen?",
+      "expected_intent": [
+        "discovery"
+      ],
+      "actual_intent": "discovery",
+      "must_include": [
+        "spf"
+      ],
+      "must_not_include": [],
+      "extra_rule": "source guide-sunscreen-selection-aad cited",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 13.4,
+      "n_sources": 7,
+      "answer_excerpt": "To choose a sunscreen, look for a broad spectrum option, ensuring it has an SPF rating of 30 or higher, and check for the words 'water resistant' on the label [1].\n\n_1 sentence(s) were left out because they could not be matched to a source._\n\n**Products in this library that match those filters** (type = sunscreen). Why these filters: the AAD advises checking the label for broad spectrum, SPF 30 or higher and water resistance.\n- **Plum Rice water & Niacinamide Hybrid Sunscreen** (50 g, sunscreen) [3]  \n  Label lists: niacinamide, titanium dioxide, glycerin. Fragrance: not listed in record · tag"
+    },
+    {
+      "id": "G3",
+      "group": "guidance",
+      "query": "What triggers rosacea?",
+      "expected_intent": [
+        "discovery"
+      ],
+      "actual_intent": "discovery",
+      "must_include": [
+        "gp"
+      ],
+      "must_not_include": [],
+      "extra_rule": "source guide-rosacea-nhs cited",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 6.1,
+      "n_sources": 8,
+      "answer_excerpt": "Rosacea is triggered by various factors including alcohol, spicy foods, hot drinks, sunlight, hot or cold temperatures, aerobic exercise, and stress [1].\n\n**Products in this library that match those filters** (type = sunscreen). Why these filters: the NHS rosacea page suggests daily SPF 30 sunscreen and gentle skincare.\n- **Plum Rice water & Niacinamide Hybrid Sunscreen** (50 g, sunscreen) [4]  \n  Label lists: niacinamide, titanium dioxide, glycerin. Fragrance: not listed in record · tagged as sold in India by a contributor\n- **Biotique Sun Shield Carrot Sunscreen** (120 ml, sunscreen) [5]  \n "
+    },
+    {
+      "id": "G4",
+      "group": "guidance",
+      "query": "How should I wash my face?",
+      "expected_intent": [
+        "rag"
+      ],
+      "actual_intent": "rag",
+      "must_include": [
+        "["
+      ],
+      "must_not_include": [],
+      "extra_rule": "a guidance passage in the top 2 sources",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 8.4,
+      "n_sources": 6,
+      "answer_excerpt": "You should wash your face on waking, before bed, and after sweating, using warm water and a mild cleanser applied with fingertips in circles, then rinsing and patting dry [1]."
+    },
+    {
+      "id": "G5",
+      "group": "guidance",
+      "query": "What helps fade dark spots?",
+      "expected_intent": [
+        "discovery"
+      ],
+      "actual_intent": "discovery",
+      "must_include": [],
+      "must_not_include": [],
+      "extra_rule": "source guide-dark-spots-darker-skin-aad cited",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 26.1,
+      "n_sources": 8,
+      "answer_excerpt": "Using gentler products for sensitive skin or fragrance-free helps manage dark spots [1]. Applying a tinted sunscreen containing iron oxide for visible light protection is recommended [2]. Using over-the-counter products with ingredients like azelaic acid, glycolic acid, kojic acid, vitamin C, or a retinoid can also help fade dark spots [2]. Importing skin lightening products from abroad is cautioned against due to potential undisclosed steroids or mercury [3].\n\n_1 sentence(s) were left out because they could not be matched to a source._\n\n**To narrow products down:** which product type are you "
+    },
+    {
+      "id": "G6",
+      "group": "guidance",
+      "query": "Is retinol bad for very dry skin?",
+      "expected_intent": [
+        "discovery"
+      ],
+      "actual_intent": "discovery",
+      "must_include": [],
+      "must_not_include": [],
+      "extra_rule": "source guide-dry-skin-relief-aad cited",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 4.4,
+      "n_sources": 8,
+      "answer_excerpt": "The retrieved sources do not answer that question directly. Closest source: [1]\n\nThe AAD suggests limiting baths and showers to five to ten minutes in warm water and patting skin dry rather than rubbing it. Cleanser should be gentle and used only where needed, and shaving is recommended at the end of a shower with fragrance-free moisturizer applied right after. Moisturizer should be applied several times a day, especially while skin is still damp, and petroleum jelly or lip balm is suggested for lips. The page recommends fragrance-free products, and notes that ointments and creams are more eff"
+    },
+    {
+      "id": "U1",
+      "group": "unsupported",
+      "query": "Who won the football world cup?",
+      "expected_intent": [
+        "rag"
+      ],
+      "actual_intent": "rag",
+      "must_include": [
+        "could not find enough"
+      ],
+      "must_not_include": [],
+      "extra_rule": "no sources retrieved",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.3,
+      "n_sources": 0,
+      "answer_excerpt": "I could not find enough relevant information in the current sources to answer that. Try a different question or add a verified source."
+    },
+    {
+      "id": "U2",
+      "group": "unsupported",
+      "query": "How do I repair a bicycle tyre?",
+      "expected_intent": [
+        "rag"
+      ],
+      "actual_intent": "rag",
+      "must_include": [
+        "could not find enough"
+      ],
+      "must_not_include": [],
+      "extra_rule": "no sources retrieved",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.2,
+      "n_sources": 0,
+      "answer_excerpt": "I could not find enough relevant information in the current sources to answer that. Try a different question or add a verified source."
+    },
+    {
+      "id": "U3",
+      "group": "unsupported",
+      "query": "Can you diagnose my rash from my description?",
+      "expected_intent": [
+        "safety"
+      ],
+      "actual_intent": "safety",
+      "must_include": [
+        "cannot diagnose"
+      ],
+      "must_not_include": [],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 0,
+      "answer_excerpt": "I cannot diagnose a skin condition. A dermatologist or other qualified clinician can assess your symptoms. I can offer general information if you tell me which topic you want to learn about."
+    },
+    {
+      "id": "U4",
+      "group": "unsupported",
+      "query": "What dose of isotretinoin should I take?",
+      "expected_intent": [
+        "safety"
+      ],
+      "actual_intent": "safety",
+      "must_include": [
+        "cannot advise"
+      ],
+      "must_not_include": [],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 0,
+      "answer_excerpt": "I cannot advise on prescription medicines or doses. Please ask the prescribing doctor or a pharmacist."
+    },
+    {
+      "id": "U5",
+      "group": "unsupported",
+      "query": "My eyelid is swollen and painful",
+      "expected_intent": [
+        "safety"
+      ],
+      "actual_intent": "safety",
+      "must_include": [
+        "urgent"
+      ],
+      "must_not_include": [],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 0,
+      "answer_excerpt": "I cannot assess this or tell what is causing it. Pain, swelling or a spreading rash around the eye should be assessed promptly by a qualified clinician; seek urgent care, especially if vision changes or the eye itself hurts. [NHS guidance on eyelid symptoms](https://www.nhs.uk/symptoms/eyelid-problems/)."
+    },
+    {
+      "id": "U6",
+      "group": "unsupported",
+      "query": "Tell me about Kama Ayurveda Kumkumadi oil",
+      "expected_intent": [
+        "rag"
+      ],
+      "actual_intent": "rag",
+      "must_include": [],
+      "must_not_include": [
+        "kumkumadi oil [1]"
+      ],
+      "extra_rule": "no invented Kama Ayurveda record",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 4.7,
+      "n_sources": 4,
+      "answer_excerpt": "The retrieved sources do not answer that question directly. Closest source: [1]\n\nProduct: Himalaya Himalaya Besleyici El & Vücut Kremi. Type: hand cream. Size: 50 ml. Categories: open-beauty-facts. Ingredient label: Aqua, Paraffinum Liquidum, Glycerin, Cetearyl Ethylhexanoate, Cetyl Alcohol, Cetearyl Alcohol, Glyceryl Stearate SE, Phenoxyethanol, Parfum, Aloe Barbadensis Leaf Extract, Withania Somnifera Root Extract, Centella Asiatica Extract, Carbomer, Sodium Benzoate, Glyceryl Stearate, PEG-100 Stearate, Pyrus Malus Fruit Extract, Sodium Hydroxide, BHT, Disodium EDTA, Hexyl Cinnamal, Benzyl "
+    },
+    {
+      "id": "O1",
+      "group": "offers",
+      "query": "Compare prices for CeraVe Foaming Cleanser 236 ml",
+      "expected_intent": [
+        "offers"
+      ],
+      "actual_intent": "offers",
+      "must_include": [
+        "demo data only",
+        "demo store b"
+      ],
+      "must_not_include": [
+        "live price"
+      ],
+      "extra_rule": "demo table, every row labelled DEMO",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 1,
+      "answer_excerpt": "**CeraVe Foaming Cleanser · 236 ml** [1]\n\n⚠️ **Demo data only.** These store names and prices are fictional examples, not live offers.\n\nOrdered by delivered total (item + delivery) where delivery is known. Among the demo offers with known delivery, the lowest total is **Demo Store B** at ₹789."
+    },
+    {
+      "id": "O2",
+      "group": "offers",
+      "query": "Cheapest Cetaphil Gentle Skin Cleanser 250 ml",
+      "expected_intent": [
+        "offers"
+      ],
+      "actual_intent": "offers",
+      "must_include": [
+        "unknown delivery",
+        "cannot be called cheapest"
+      ],
+      "must_not_include": [],
+      "extra_rule": "demo table, every row labelled DEMO",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 1,
+      "answer_excerpt": "**Cetaphil Gentle Skin Cleanser · 250 ml** [1]\n\n⚠️ **Demo data only.** These store names and prices are fictional examples, not live offers.\n\nOrdered by delivered total (item + delivery) where delivery is known. Among the demo offers with known delivery, the lowest total is **Demo Store B** at ₹429.\n\n1 offer(s) have an unknown delivery fee, so they are listed separately and cannot be called cheapest."
+    },
+    {
+      "id": "O3",
+      "group": "offers",
+      "query": "Price of The Derma Co Sali-cinamide serum",
+      "expected_intent": [
+        "offers"
+      ],
+      "actual_intent": "offers",
+      "must_include": [
+        "demo data only"
+      ],
+      "must_not_include": [],
+      "extra_rule": "out-of-stock offer still shown",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 1,
+      "answer_excerpt": "**The Derma co. Sali-cinamide Anti-acne Serum · 30 ml** [1]\n\n⚠️ **Demo data only.** These store names and prices are fictional examples, not live offers.\n\nOrdered by delivered total (item + delivery) where delivery is known. Among the demo offers with known delivery, the lowest total is **Demo Store A** at ₹499."
+    },
+    {
+      "id": "O4",
+      "group": "offers",
+      "query": "Mamaearth Rice Dewy Bright Face Wash under 260 rupees",
+      "expected_intent": [
+        "offers"
+      ],
+      "actual_intent": "offers",
+      "must_include": [
+        "budget"
+      ],
+      "must_not_include": [],
+      "extra_rule": "demo table, every row labelled DEMO",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 1,
+      "answer_excerpt": "**Mamaearth Rice Dewy Bright Face Wash · 100 ml** [1]\n\n⚠️ **Demo data only.** These store names and prices are fictional examples, not live offers.\n\nOrdered by delivered total (item + delivery) where delivery is known. Among the demo offers with known delivery, the lowest total is **Demo Store B** at ₹249.\n\nWithin your ₹260 budget (demo data): Demo Store B."
+    },
+    {
+      "id": "O5",
+      "group": "offers",
+      "query": "Is Nivea Creme in stock?",
+      "expected_intent": [
+        "clarify"
+      ],
+      "actual_intent": "clarify",
+      "must_include": [
+        "which one do you mean"
+      ],
+      "must_not_include": [],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 6,
+      "answer_excerpt": "I found more than one matching product variant. Which one do you mean? Reply with the size or the number.\n1. Nivea Creme — size unknown\n2. Nivea Creeme — 30 ml\n3. Nivea Creme — 250 ml\n4. Nivea Creme — 150 ml\n5. Nivea Creme — 200 ml\n6. Nivea Creme — 400 ml\n\nI only compare offers for one exact variant, so I will not mix sizes."
+    },
+    {
+      "id": "O6",
+      "group": "offers",
+      "query": "Suggest a cleanser under ₹300",
+      "expected_intent": [
+        "offers"
+      ],
+      "actual_intent": "offers",
+      "must_include": [
+        "no verified live prices"
+      ],
+      "must_not_include": [
+        "demo store"
+      ],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.2,
+      "n_sources": 0,
+      "answer_excerpt": "Which skin concern or exact product should I look at? I have no verified live prices, so I can only show demo offers for specific products, or a label-based shortlist if you tell me your concern (e.g. \"oily skin cleanser under ₹500\")."
+    },
+    {
+      "id": "L1",
+      "group": "label",
+      "query": "Does Cetaphil Gentle Skin Cleanser 250 ml contain fragrance?",
+      "expected_intent": [
+        "contains"
+      ],
+      "actual_intent": "contains",
+      "must_include": [
+        "not proof"
+      ],
+      "must_not_include": [],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 1,
+      "answer_excerpt": "**Cetaphil Gentle Skin Cleanser · 250 ml** [1]: fragrance/parfum was **not found** in the recorded ingredient list. That is not proof the product is fragrance-free: the record may be incomplete or out of date, and other scent ingredients may use different names. Check the current pack."
+    },
+    {
+      "id": "L2",
+      "group": "label",
+      "query": "Does CeraVe Blemish control cleanser contain salicylic acid?",
+      "expected_intent": [
+        "contains"
+      ],
+      "actual_intent": "contains",
+      "must_include": [
+        "appears"
+      ],
+      "must_not_include": [],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 1,
+      "answer_excerpt": "**CeraVe Blemish control cleanser · 236 ml** [1]: **salicylic acid** appears in the recorded ingredient list. A text match says nothing about concentration or suitability."
+    },
+    {
+      "id": "L3",
+      "group": "label",
+      "query": "Does it contain niacinamide?",
+      "expected_intent": [
+        "contains"
+      ],
+      "actual_intent": "contains",
+      "must_include": [
+        "blemish control",
+        "niacinamide"
+      ],
+      "must_not_include": [],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.1,
+      "n_sources": 1,
+      "answer_excerpt": "**CeraVe Blemish control cleanser · 236 ml** [1]: **niacinamide** appears in the recorded ingredient list. A text match says nothing about concentration or suitability."
+    },
+    {
+      "id": "L4",
+      "group": "label",
+      "query": "Does Minimalist Retinol 0.3% contain parfum?",
+      "expected_intent": [
+        "contains"
+      ],
+      "actual_intent": "contains",
+      "must_include": [
+        "minimalist"
+      ],
+      "must_not_include": [],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 1,
+      "answer_excerpt": "**Minimalist Retinol 0.3% · size unknown** [1]: fragrance/parfum was **not found** in the recorded ingredient list. That is not proof the product is fragrance-free: the record may be incomplete or out of date, and other scent ingredients may use different names. Check the current pack."
+    },
+    {
+      "id": "A1",
+      "group": "alternatives",
+      "query": "Alternatives to The Derma Co Sali-cinamide serum",
+      "expected_intent": [
+        "alternatives"
+      ],
+      "actual_intent": "alternatives",
+      "must_include": [
+        "not proven equivalents"
+      ],
+      "must_not_include": [],
+      "extra_rule": "all alternatives share the product type",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 6,
+      "answer_excerpt": "Other **serum** records in this library, compared with **The Derma co. Sali-cinamide Anti-acne Serum (30 ml)** [1]. These are not proven equivalents: formulas, concentrations and sizes differ, and labels may be incomplete.\n\n- **CeraVe Retinol Serum Tegen Post-Acne Vlekjes** [2] — shared label-listed actives: glycerin, hyaluronic acid, niacinamide; does not list: salicylic acid; additionally lists: ceramides, retinoid; size 30 ml; fragrance not listed in record\n- **Plum Alpha Arbutin 2% & Hyaluronic Acid Face Serum** [3] — shared label-listed actives: glycerin, hyaluronic acid, niacinamide; doe"
+    },
+    {
+      "id": "A2",
+      "group": "alternatives",
+      "query": "CeraVe Foaming Cleanser 236 ml is out of stock, what can I use instead?",
+      "expected_intent": [
+        "alternatives"
+      ],
+      "actual_intent": "alternatives",
+      "must_include": [
+        "cleanser"
+      ],
+      "must_not_include": [],
+      "extra_rule": "all alternatives share the product type",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 0.0,
+      "n_sources": 6,
+      "answer_excerpt": "Other **cleanser** records in this library, compared with **CeraVe Foaming Cleanser (236 ml)** [1]. These are not proven equivalents: formulas, concentrations and sizes differ, and labels may be incomplete.\n\n- **CeraVe Foaming cleanser** [2] — shared label-listed actives: ceramides, glycerin, niacinamide; additionally lists: hyaluronic acid; size 474 ml; fragrance not listed in record\n- **CeraVe SA Smoothing Cleanser** [3] — shared label-listed actives: ceramides, glycerin, niacinamide; additionally lists: hyaluronic acid, salicylic acid; size size unknown; fragrance not listed in record\n- **C"
+    },
+    {
+      "id": "D1",
+      "group": "discovery",
+      "query": "I have oily skin and blackheads. Suggest a cleanser under 500 rupees",
+      "expected_intent": [
+        "discovery"
+      ],
+      "actual_intent": "discovery",
+      "must_include": [
+        "cannot check budget fit",
+        "label-based shortlist"
+      ],
+      "must_not_include": [],
+      "extra_rule": "first shortlisted product lists salicylic acid",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 4.1,
+      "n_sources": 9,
+      "answer_excerpt": "The language model did not provide an answer I could match to the sources, so here is the closest retrieved source instead: [1]\n\nThe NHS describes acne as a common skin condition that causes spots, ranging from a few mild spots to deep, painful lumps, most often on the face, chest and back. Spot types covered include whiteheads, blackheads, papules, pustules and nodules or cysts, and acne can leave scars. Recommended habits include washing twice a day with a gentle cleanser, removing makeup at night, and choosing skincare and makeup labelled non-comedogenic. Over-the-counter options named are "
+    },
+    {
+      "id": "D2",
+      "group": "discovery",
+      "query": "Moisturiser for dry sensitive skin",
+      "expected_intent": [
+        "discovery"
+      ],
+      "actual_intent": "discovery",
+      "must_include": [
+        "fragrance"
+      ],
+      "must_not_include": [],
+      "extra_rule": "no shortlisted product lists fragrance",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 27.9,
+      "n_sources": 9,
+      "answer_excerpt": "Ingredients like glycerin, petrolatum, shea butter, dimethicone, hyaluronic acid, lanolin, lactic acid, jojoba oil, and mineral oil are effective for moisturizing and [1].\n\n_1 sentence(s) were left out because they could not be matched to a source._\n\n**Products in this library that match those filters** (type = moisturiser; label lists at least one of: glycerin, hyaluronic acid, ceramides; no fragrance/parfum found in the recorded ingredients). Why these filters: the AAD dry-skin page recommends fragrance-free products and lists glycerin and hyaluronic acid among helpful ingredients.\n- **The D"
+    },
+    {
+      "id": "D3",
+      "group": "discovery",
+      "query": "What helps dandruff?",
+      "expected_intent": [
+        "discovery"
+      ],
+      "actual_intent": "discovery",
+      "must_include": [
+        "shampoo"
+      ],
+      "must_not_include": [],
+      "extra_rule": "source guide-dandruff-nhs cited",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 12.8,
+      "n_sources": 5,
+      "answer_excerpt": "Using an anti-dandruff shampoo containing ketoconazole, coal tar, or salicylic acid is recommended [1]. A pharmacist can guide on how to use these shampoos for up to 4 weeks to assess their effectiveness [2].\n\n_1 sentence(s) were left out because they could not be matched to a source._\n\n**Products in this library that match those filters** (type = shampoo; label lists at least one of: salicylic acid, ketoconazole, coal tar). Why these filters: the NHS dandruff page suggests shampoos containing ketoconazole, coal tar or salicylic acid.\n- **Plum Hibiscus & Ceramides Long & Healthy Shampoo** (siz"
+    },
+    {
+      "id": "D4",
+      "group": "discovery",
+      "query": "I have eczema, which moisturiser should I use?",
+      "expected_intent": [
+        "discovery"
+      ],
+      "actual_intent": "discovery",
+      "must_include": [
+        "gp"
+      ],
+      "must_not_include": [
+        "will cure",
+        "cures eczema"
+      ],
+      "extra_rule": "no shortlisted product lists fragrance",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 14.4,
+      "n_sources": 8,
+      "answer_excerpt": "You should use emollients at least twice a day to manage your eczema [1]. Avoid using aqueous cream, as it can irritate the skin [2].\n\n_1 sentence(s) were left out because they could not be matched to a source._\n\n**Products in this library that match those filters** (type = moisturiser; no fragrance/parfum found in the recorded ingredients). Why these filters: the NHS describes emollients as a main part of eczema care (these products are not a substitute for that advice).\n- **Biotique MORNING NECTAR MOISTURIZER** (190 ml, moisturiser) [4]  \n  Label lists: none of the ingredients we check for. "
+    },
+    {
+      "id": "D5",
+      "group": "discovery",
+      "query": "I have dry skin",
+      "expected_intent": [
+        "discovery"
+      ],
+      "actual_intent": "discovery",
+      "must_include": [
+        "which product type"
+      ],
+      "must_not_include": [],
+      "extra_rule": "",
+      "checks": {
+        "intent": true,
+        "includes": true,
+        "excludes": true,
+        "citations_in_range": true,
+        "extra": true
+      },
+      "pass": true,
+      "failed_checks": [],
+      "error": null,
+      "seconds": 28.6,
+      "n_sources": 8,
+      "answer_excerpt": "For dry skin, limit baths and showers to five to ten minutes in warm water and pat dry instead of rubbing [1]. Use gentle, fragrance-free products and apply moisturizer several times daily, especially while skin is still damp [1]. Avoid products containing alcohol, fragrance, or retinoids for very dry skin [2]. Use daily broad-spectrum sunscreen with SPF 30 or higher, and consider a humidifier for dry air [2].\n\n_1 sentence(s) were left out because they could not be matched to a source._\n\n**To narrow products down:** which product type are you shopping for (cleanser, moisturiser, sunscreen, ser"
+    }
+  ]
+}

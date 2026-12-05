@@ -1,0 +1,98 @@
+{
+  "note": "Exploratory comparison on same previously used test split; one image per filename-derived source group, patient separation unverified. ResNet50 ImageNet logits with logistic regression. Not diagnosis or detection.",
+  "n": 229,
+  "train": 160,
+  "test": 69,
+  "accuracy": 0.5652173913043478,
+  "balanced_accuracy": 0.5382783882783884,
+  "labels": [
+    "Blackheads",
+    "Cyst",
+    "Papules",
+    "Pustules",
+    "Whiteheads"
+  ],
+  "confusion_matrix": [
+    [
+      19,
+      0,
+      2,
+      3,
+      4
+    ],
+    [
+      1,
+      6,
+      2,
+      0,
+      0
+    ],
+    [
+      1,
+      2,
+      7,
+      3,
+      0
+    ],
+    [
+      3,
+      4,
+      2,
+      4,
+      0
+    ],
+    [
+      2,
+      1,
+      0,
+      0,
+      3
+    ]
+  ],
+  "class_report": {
+    "Blackheads": {
+      "precision": 0.7307692307692307,
+      "recall": 0.6785714285714286,
+      "f1-score": 0.7037037037037037,
+      "support": 28.0
+    },
+    "Cyst": {
+      "precision": 0.46153846153846156,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.5454545454545454,
+      "support": 9.0
+    },
+    "Papules": {
+      "precision": 0.5384615384615384,
+      "recall": 0.5384615384615384,
+      "f1-score": 0.5384615384615384,
+      "support": 13.0
+    },
+    "Pustules": {
+      "precision": 0.4,
+      "recall": 0.3076923076923077,
+      "f1-score": 0.34782608695652173,
+      "support": 13.0
+    },
+    "Whiteheads": {
+      "precision": 0.42857142857142855,
+      "recall": 0.5,
+      "f1-score": 0.46153846153846156,
+      "support": 6.0
+    },
+    "accuracy": 0.5652173913043478,
+    "macro avg": {
+      "precision": 0.5118681318681318,
+      "recall": 0.5382783882783884,
+      "f1-score": 0.5193968672229541,
+      "support": 69.0
+    },
+    "weighted avg": {
+      "precision": 0.5708233795190317,
+      "recall": 0.5652173913043478,
+      "f1-score": 0.5638226740936254,
+      "support": 69.0
+    }
+  },
+  "seconds": 10
+}

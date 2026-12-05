@@ -1,0 +1,148 @@
+{
+  "note": "Exploratory comparison, previously used test set; exact duplicates excluded from test; patient identity unverified. Selection by training-only grouped CV. Research only.",
+  "candidates": [
+    {
+      "features": "mobile",
+      "weights": null,
+      "cv_macro_f1": 0.6323251117659012,
+      "cv_severe_recall": 0.3835616438356164,
+      "objective": 0.5079433778007588
+    },
+    {
+      "features": "mobile",
+      "weights": {
+        "0": 1,
+        "1": 1,
+        "2": 4,
+        "3": 1
+      },
+      "cv_macro_f1": 0.6173170905527554,
+      "cv_severe_recall": 0.6164383561643836,
+      "objective": 0.6168777233585695
+    },
+    {
+      "features": "resnet",
+      "weights": null,
+      "cv_macro_f1": 0.5541703274801877,
+      "cv_severe_recall": 0.2534246575342466,
+      "objective": 0.40379749250721714
+    },
+    {
+      "features": "resnet",
+      "weights": {
+        "0": 1,
+        "1": 1,
+        "2": 4,
+        "3": 1
+      },
+      "cv_macro_f1": 0.541405374900036,
+      "cv_severe_recall": 0.541095890410959,
+      "objective": 0.5412506326554976
+    },
+    {
+      "features": "resnet",
+      "weights": "balanced",
+      "cv_macro_f1": 0.5684291587423637,
+      "cv_severe_recall": 0.4794520547945205,
+      "objective": 0.5239406067684421
+    },
+    {
+      "features": "combined",
+      "weights": {
+        "0": 1,
+        "1": 1,
+        "2": 4,
+        "3": 1
+      },
+      "cv_macro_f1": 0.6051617209182013,
+      "cv_severe_recall": 0.5205479452054794,
+      "objective": 0.5628548330618404
+    },
+    {
+      "features": "combined",
+      "weights": "balanced",
+      "cv_macro_f1": 0.6261611132764144,
+      "cv_severe_recall": 0.4794520547945205,
+      "objective": 0.5528065840354675
+    }
+  ],
+  "selected": {
+    "features": "mobile",
+    "weights": {
+      "0": 1,
+      "1": 1,
+      "2": 4,
+      "3": 1
+    },
+    "cv_macro_f1": 0.6173170905527554,
+    "cv_severe_recall": 0.6164383561643836,
+    "objective": 0.6168777233585695
+  },
+  "test_n": 280,
+  "accuracy": 0.6321428571428571,
+  "test_report": {
+    "0": {
+      "precision": 0.7422680412371134,
+      "recall": 0.7058823529411765,
+      "f1-score": 0.7236180904522613,
+      "support": 102.0
+    },
+    "1": {
+      "precision": 0.646551724137931,
+      "recall": 0.6410256410256411,
+      "f1-score": 0.6437768240343348,
+      "support": 117.0
+    },
+    "2": {
+      "precision": 0.34782608695652173,
+      "recall": 0.45714285714285713,
+      "f1-score": 0.3950617283950617,
+      "support": 35.0
+    },
+    "3": {
+      "precision": 0.6666666666666666,
+      "recall": 0.5384615384615384,
+      "f1-score": 0.5957446808510638,
+      "support": 26.0
+    },
+    "accuracy": 0.6321428571428571,
+    "macro avg": {
+      "precision": 0.6008281297495582,
+      "recall": 0.5856280973928033,
+      "f1-score": 0.5895503309331804,
+      "support": 280.0
+    },
+    "weighted avg": {
+      "precision": 0.6459469225254825,
+      "recall": 0.6321428571428571,
+      "f1-score": 0.6373123422646524,
+      "support": 280.0
+    }
+  },
+  "confusion": [
+    [
+      72,
+      27,
+      3,
+      0
+    ],
+    [
+      25,
+      75,
+      17,
+      0
+    ],
+    [
+      0,
+      12,
+      16,
+      7
+    ],
+    [
+      0,
+      2,
+      10,
+      14
+    ]
+  ]
+}

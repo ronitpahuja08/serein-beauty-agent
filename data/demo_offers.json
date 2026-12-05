@@ -1,0 +1,112 @@
+[
+ {
+  "product_id": "3337875597197",
+  "seller": "Demo Store A",
+  "price": 749,
+  "delivery": 49,
+  "stock": "In stock",
+  "currency": "INR",
+  "note": "Illustrative data, not a real offer",
+  "as_of": "fictional sample, written 2026-12-05"
+ },
+ {
+  "product_id": "3337875597197",
+  "seller": "Demo Store B",
+  "price": 789,
+  "delivery": 0,
+  "stock": "In stock",
+  "currency": "INR",
+  "note": "Illustrative data, not a real offer",
+  "as_of": "fictional sample, written 2026-12-05"
+ },
+ {
+  "product_id": "3337875784054",
+  "seller": "Demo Store A",
+  "price": 899,
+  "delivery": null,
+  "stock": "Unknown",
+  "currency": "INR",
+  "note": "Illustrative data, not a real offer",
+  "as_of": "fictional sample, written 2026-12-05"
+ },
+ {
+  "product_id": "3337875784054",
+  "seller": "Demo Store B",
+  "price": 949,
+  "delivery": 0,
+  "stock": "In stock",
+  "currency": "INR",
+  "note": "Illustrative data, not a real offer",
+  "as_of": "fictional sample, written 2026-12-05"
+ },
+ {
+  "product_id": "8906005274069",
+  "seller": "Demo Store A",
+  "price": 399,
+  "delivery": 40,
+  "stock": "In stock",
+  "currency": "INR",
+  "note": "Illustrative data, not a real offer",
+  "as_of": "fictional sample, written 2026-12-05"
+ },
+ {
+  "product_id": "8906005274069",
+  "seller": "Demo Store B",
+  "price": 429,
+  "delivery": 0,
+  "stock": "In stock",
+  "currency": "INR",
+  "note": "Illustrative data, not a real offer",
+  "as_of": "fictional sample, written 2026-12-05"
+ },
+ {
+  "product_id": "8906005274069",
+  "seller": "Demo Store C",
+  "price": 379,
+  "delivery": null,
+  "stock": "Unknown",
+  "currency": "INR",
+  "note": "Illustrative data, not a real offer",
+  "as_of": "fictional sample, written 2026-12-05"
+ },
+ {
+  "product_id": "8904417306521",
+  "seller": "Demo Store A",
+  "price": 499,
+  "delivery": 0,
+  "stock": "Out of stock",
+  "currency": "INR",
+  "note": "Illustrative data, not a real offer",
+  "as_of": "fictional sample, written 2026-12-05"
+ },
+ {
+  "product_id": "8904417306521",
+  "seller": "Demo Store C",
+  "price": 529,
+  "delivery": 49,
+  "stock": "In stock",
+  "currency": "INR",
+  "note": "Illustrative data, not a real offer",
+  "as_of": "fictional sample, written 2026-12-05"
+ },
+ {
+  "product_id": "8906087779032",
+  "seller": "Demo Store B",
+  "price": 249,
+  "delivery": 0,
+  "stock": "In stock",
+  "currency": "INR",
+  "note": "Illustrative data, not a real offer",
+  "as_of": "fictional sample, written 2026-12-05"
+ },
+ {
+  "product_id": "8906087779032",
+  "seller": "Demo Store C",
+  "price": 229,
+  "delivery": 40,
+  "stock": "In stock",
+  "currency": "INR",
+  "note": "Illustrative data, not a real offer",
+  "as_of": "fictional sample, written 2026-12-05"
+ }
+]
