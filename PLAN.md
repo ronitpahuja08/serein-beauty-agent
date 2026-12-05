@@ -2,6 +2,8 @@
 
 ## Current direction
 
+- Preserve the whole conversation flow during changes. Include test cases for casual openings, requests phrased in different ways, off-topic requests and unavailable sources alongside the existing guided journey and retailer tests.
+
 - Maintain the 1,200-record catalogue from the Open Beauty Facts export. Refresh in batches and use on-demand search for missing products and price changes. Record each source and keep uncertain variants separate.
 - Use the redesigned browser chat and Vercel Python function at [serein-beauty-agent.vercel.app](https://serein-beauty-agent.vercel.app). Both Gemini generation and hosted guidance embeddings run on the server. Run a separate evaluation for Gemini retrieval before comparing its scores with the original Ollama results.
 - Present product features on slide 7 as a photo-to-shortlist walkthrough. Keep measurements and external partnerships distinct from proposals.

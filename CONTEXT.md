@@ -2,6 +2,8 @@
 
 ## Current web release
 
+Conversation entry points handle greetings, thanks and general requests for help before loading the retrieval index. Off-topic instructions are redirected to skincare and beauty shopping before calling tools. If embeddings are unavailable, in-scope questions can use relevant curated excerpts. The web chat uses left-aligned Serein replies and right-aligned shopper messages.
+
 Production runs at [serein-beauty-agent.vercel.app](https://serein-beauty-agent.vercel.app). The deployed page and guided shopping API were verified on 5 December 2026. The Gemini key is stored in Vercel's Production secret environment.
 
 The Vercel entry point is the single-screen chat in `public/` backed by `api/chat.py`. Use `python serve_web.py` for the equivalent localhost preview. The original Streamlit launcher is a local fallback. The web API uses Gemini for answer generation and `gemini-embedding-001` for guidance retrieval. Its NumPy index only embeds guidance. Product records and retailer observations are used through structured lookup. Conversation state is signed and expires after one hour. Only age is sent from the onboarding profile to the API. Photo review is optional and sends the image to Gemini only with the shopper’s consent.

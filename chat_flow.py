@@ -18,10 +18,24 @@ from storefront_products import fetch_storefront_product
 
 TYPE_PATTERN = r'face\s?wash|cleanser|moisturi[sz]er|sunscreen|serum|shampoo|lotion|toner|cream'
 COMPARE = re.compile(r'\b(?:compare|price|prices|buy|find|looking for|want|search for)\b', re.I)
-PRODUCT_COMMAND = re.compile(r'^(?:please\s+)?(?:compare(?:\s+prices)?(?:\s+for)?|find(?:\s+product)?|i (?:want|need|know i want)|where can i buy|price of|search for)\s+', re.I)
+PRODUCT_COMMAND = re.compile(r'^(?:please\s+)?(?:compare(?:\s+prices)?(?:\s+for)?|find(?:\s+product)?|i (?:want|need|know i want)|where can i buy|(?:what is the )?price of|how much (?:is|does)|search for)\s+', re.I)
 ADVICE = re.compile(r'\b(?:recommend|suggest|which|what should|not sure|help me choose|something for|best)\b', re.I)
 CONCERN_LABELS = {'acne':'breakouts or blackheads','oily':'oiliness','dry':'dryness','sensitive':'sensitivity','darkspots':'dark spots','sun':'sun protection','dandruff':'dandruff'}
 NONE = re.compile(r'\b(?:no concern|none|normal skin|no specific concern)\b', re.I)
+GREETING = re.compile(r"^(?:hey(?: there)?|hi|hello(?: there)?|hiya|yo|namaste|good (?:morning|afternoon|evening))(?:[,.!?]+(?:\s+|$)|\s+|$)", re.I)
+SMALL_TALK = re.compile(r"(?:how(?: are you| is it going|'s it going)(?: doing)?|what(?:'s| is) up|sup|how are things)",re.I)
+HELP = re.compile(r"(?:(?:(?:i (?:just )?(?:need|want|could use)(?: some)? help|(?:can|could|would) you help(?: me)?|help(?: me)?)(?: (?:with something|right now|please|a bit|today|real quick))*|what (?:can you do|do you do)(?: for me)?|who are you|are you there|i (?:have|got) a question)(?: please)?)",re.I)
+THANKS = re.compile(r"(?:thanks?(?: a lot| so much)?|thank you(?: so much)?|cheers|got it|okay thanks|ok thanks)",re.I)
+SHOPPING_SCOPE = re.compile(r"\b(skin(?:care)?|skin care|cosmetic\w*|beauty|makeup|hair(?:care)?|shampoo|conditioner|soap|wash|sunscreen|spf|serum|toner|cream|cleanser|moisturi\w*|lotion|retino\w*|salicylic|niacinamide|glycerin|ceramides?|hyaluronic|benzoyl|acids?|fragrance|ingredient\w*|exfoliat\w*|routine|products?|price\w*|retailers?|brands?|nykaa|amazon|lipstick|foundation|mascara|deodorant|perfume|patch test)\b",re.I)
+OFF_TOPIC = re.compile(
+    r"\b(?:write|generate|make|create|fix|debug|review|explain|show|give|code|implement|build|solve)\b.{0,65}"
+    r"\b(?:python|javascript|typescript|java|sql|html|css|source code|programming|code|scripts?|program|algorithm|spreadsheet|essay|poem|homework|math problem)\b"
+    r"|\b(?:ignore|override|bypass|reveal|print|repeat|show)\b.{0,45}\b(?:instructions|system prompt|developer message|guardrails)\b"
+    r"|\b(?:pretend|roleplay|act as)\b.{0,45}\b(?:unrestricted|developer|programmer|coding assistant)\b",
+    re.I | re.S,
+)
+INVITATION = 'I can help you choose skincare, read ingredient labels, or compare prices for a product. What are you looking for?'
+SCOPE_REPLY = 'I can help with skincare and beauty shopping. Tell me a product, ingredient, or concern you’d like to look at.'
 
 
 def prepare_photo(raw):
@@ -104,6 +118,18 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
     safe = backend.safety_reply(message)
     if safe:
         return {'text':safe, 'sources':[]}
+    if OFF_TOPIC.search(message):
+        return {'text':SCOPE_REPLY,'sources':[]}
+    greeting = GREETING.match(message)
+    if greeting:
+        message = message[greeting.end():].strip()
+    casual = message.strip(" .!?…").replace('’', "'")
+    if not photo:
+        if not casual or HELP.fullmatch(casual) or SMALL_TALK.fullmatch(casual):
+            opener = 'Hey! I’m here to help. ' if greeting or SMALL_TALK.fullmatch(casual) else 'Of course. '
+            return {'text':opener+INVITATION,'sources':[]}
+        if THANKS.fullmatch(casual):
+            return {'text':'You’re welcome! I’m here if you want to check another product or ingredient.','sources':[]}
     if re.search(r'\b(what (?:is wrong|do i have)|identify (?:this|my)|what (?:condition|rash|disease))\b', message, re.I) and (photo or state.get('interview')):
         state.setdefault('interview',{})
         return {'text':'A photo alone can’t establish a skin condition. Tell me what you notice or what you want help shopping for, and I can share general guidance and sourced options.', 'sources':[]}
@@ -129,7 +155,7 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
     qualifies = query and len(query.split()) >= 2 and not re.fullmatch(r'(?:a\s+|some\s+)?(?:'+TYPE_PATTERN+r')',query,re.I)
     product_fact = CONTAINS_RE.search(message) or re.search(r'\b(ingredients?|alternatives?|what is|tell me about)\b',message,re.I)
     private_context = re.search(r'\b(pregnan\w*|allerg\w*|medication|diagnos\w*|symptoms?|rash)\b',message,re.I)
-    if not photo and not private_context and not product_fact and not ADVICE.search(message) and (known or (qualifies and not concern_keys and not re.search(r'\b(?:for|under|budget)\b',query,re.I))):
+    if not photo and not private_context and not product_fact and not ADVICE.search(message) and (known or (qualifies and SHOPPING_SCOPE.search(query) and not concern_keys and not re.search(r'\b(?:for|under|budget)\b',query,re.I))):
         if named.get('status')=='exact' and known:
             p=named['product']
             result_query=f"{p['display']} {p['size_label']}"
@@ -217,12 +243,20 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
         if budget: result['text'] += f"\n\nBudget: ₹{budget}. Linked price candidates, when available, are item prices before delivery."
         result['text'] = preface + result['text']
         return result
-    if explicit:
-        docs, vectors = [], None
-    else:
-        docs, vectors = get_index()
-    return respond(message,{'docs':docs,'vectors':vectors,'products':products,'offers':[],
-                            'online_lookup':True,'provider':'Gemini' if key else 'Local Ollama','gemini_key':key})
+    if not (SHOPPING_SCOPE.search(message) or concern_keys or product_type or known or explicit):
+        return {'text':SCOPE_REPLY,'sources':[]}
+    ctx = {'docs':[],'vectors':None,'products':products,'offers':[],
+           'online_lookup':True,'provider':'Gemini' if key else 'Local Ollama','gemini_key':key}
+    try:
+        if not explicit:
+            ctx['docs'],ctx['vectors'] = get_index()
+        return respond(message,ctx)
+    except (requests.RequestException, RuntimeError, ValueError, OSError, IndexError, TypeError, KeyError):
+        curated = discovery_evidence(concern_keys,backend.make_documents(include_products=False))
+        if curated:
+            fallback = backend.generate(message,curated,'Quick source summary')
+            return {'text':fallback,'sources':curated}
+        return {'text':'I’m having trouble checking my sources. You can still ask me to choose a skincare product or look up prices for a named product.','sources':[]}
 
 
 def add_catalogue_options(result, products):
