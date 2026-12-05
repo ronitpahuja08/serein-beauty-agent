@@ -242,7 +242,7 @@ async function build(applyThemePath) {
   s.addText('How we tested', { placeholder: 'title' });
   const tests = [
     [`${regPass}/${regTotal}`, 'journey cases', 'Products, offers, guidance, refusals and safety; expected results written before running'],
-    [`${retrieval.pass}/${retrieval.total}`, 'retrieval cases', 'Right source in the top six, or correctly nothing'],
+    [retrieval.hard_set.summary.hit_at_6, 'hard retrieval cases', 'Supported queries found; only 4/10 unsupported queries rejected'],
     [unitTests, 'unit tests', 'Matching, ranking, parsing, safety and label checks'],
   ];
   for (let i = 0; i < 3; i++) {
@@ -254,7 +254,7 @@ async function build(applyThemePath) {
   }
   s.addText('All test sets are written by the team. They check routing, honesty wording and citations; they do not establish clinical or commercial accuracy.', {
     x: 0.5, y: 4.05, w: 9, h: 0.7, fontSize: 14, italic: true, color: C.accent1, margin: 0, valign: 'top', isTextBox: true, objectName: 'Test caveat' });
-  s.addNotes('3:50–4:15. Name one real failure: dark spots were routed to acne because of the word “spots”; we fixed the pattern and added the case to the register.');
+  s.addNotes('3:50–4:15. Hard retrieval test: 17/20 supported sources found, 4/10 unsupported queries rejected. This measures retrieval, not the complete answer. The test is developer-written and small.');
 
   // 8. Image research
   pres.addSection({ title: 'Image research' });
@@ -278,11 +278,13 @@ async function build(applyThemePath) {
   await circleIcon(s, 'Boundary', fa.FaShieldAlt, 6.2, 1.4, 0.55, C.accent4);
   s.addText('Research only', { x: 6.9, y: 1.45, w: 2.5, h: 0.45, fontSize: 16, bold: true, color: C.text1, margin: 0, valign: 'middle', isTextBox: true, objectName: 'Boundary heading' });
   s.addText([
-    ...imageTasks.map((t) => ({ text: `${t.label.replace(/ \(.*\)/, '')}: ${t.acc}% (95% CI ${t.lo} to ${t.hi}%), ${t.n} images`, options: { bullet: { indent: 15 }, breakLine: true } })),
-    { text: 'No healthy-skin class; groups do not prove patient independence', options: { bullet: { indent: 15 }, breakLine: true } },
-    { text: 'Never sees user photos and never drives a recommendation', options: { bullet: { indent: 15 } } },
+    { text: 'Acne types: 66.4% CV (229)', options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: 'SCIN: 56.9% CV (294)', options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: 'Severity: 80.4% (225/280, reused test)', options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: 'Severe recall: 18/35; patient split unknown', options: { bullet: { indent: 15 }, breakLine: true } },
+    { text: 'Research only; no user recommendations', options: { bullet: { indent: 15 } } },
   ], { x: 6.2, y: 2.1, w: 3.1, h: 2.6, fontSize: 13, color: C.text2, paraSpaceAfter: 6, margin: 0, valign: 'top', isTextBox: true, objectName: 'Boundary points' });
-  s.addNotes('4:15–4:40. All models beat always guessing the most common label, but they are far from reliable. The wider tuning search only clearly helped on ACNE04 severity (64.2% to 71.9% on the same folds); on the two small datasets it did not beat our earlier setup, and we report that. Faces stay on our machine; nothing is packaged.');
+  s.addNotes('4:15–4:40. The chart shows earlier nested cross-validation results. Fine-tuned ConvNeXt scored 225/280 on a previously used ACNE04 test split, with 18/35 severe cases identified. Patient independence and skin-tone coverage are unknown. It is research only, not clinical validation.');
 
   // 9. Close
   pres.addSection({ title: 'Close' });
