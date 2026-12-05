@@ -60,7 +60,10 @@ def search_current_prices(query):
                 if delta >= -0.0833: observed, age = dt.isoformat(), max(delta, 0)
             except (ValueError, OverflowError, OSError): pass
         stock = item.get('outOfStock')
-        rows.append({'title':str(item.get('title') or 'Unnamed listing'), 'store':str(item.get('store') or 'Unknown'),
+        rows.append({'barcode':str(item.get('barcode') or item.get('gtin') or '')[:32],
+                     'sku':str(item.get('sku') or '')[:80],
+                     'delivery':item.get('deliveryFee') if type(item.get('deliveryFee')) in (int,float) else None,
+                     'title':str(item.get('title') or 'Unnamed listing'), 'store':str(item.get('store') or 'Unknown'),
                      'price':price, 'currency':item.get('currency'), 'observed_at':observed, 'age_hours':age,
                      'in_stock':not stock if type(stock) is bool else None, 'url':_https_url(item.get('productUrl')),
                      'source_url':_https_url(item.get('productPageUrl'))})

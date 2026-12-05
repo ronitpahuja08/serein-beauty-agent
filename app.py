@@ -26,6 +26,9 @@ st.markdown("""
 
 @st.cache_resource(show_spinner=False)
 def index():
+    if os.getenv('GEMINI_API_KEY','').strip() and backend.EMBED_PROVIDER=='gemini':
+        from api.chat import guidance_index
+        return guidance_index()
     return backend.build_index()
 
 @st.cache_data
@@ -90,7 +93,8 @@ with st.popover('Take a photo'):
         st.caption('Add a message below and send to include this photo.')
 if camera:
     st.caption('Camera photo ready to send.')
-share_photo = st.checkbox('Allow Gemini to review the attached photo', value=False) if key else False
+share_photo = st.checkbox('Allow Gemini to review a photo on this turn only', value=False,
+                          key=f'consent_{len(state.messages)}_{state.camera_version}') if key else False
 if key:
     st.caption('Gemini handles sourced answers and can review photos only when you allow it.')
 

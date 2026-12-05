@@ -200,8 +200,9 @@ el('composer').onsubmit = async event => {
     return;
   }
   // Unreviewed face images stay on the device. Only a shopping intent is sent.
+  const hadLocalPhoto = !!photo && !review;
   const body = {message:message || (review ? '' : 'Help me choose a skincare product'),
-    photo:review ? photo : '', review, profile:{age:profile.age}, token,
+    localPhoto:hadLocalPhoto, photo:review ? photo : '', review, profile:{age:profile.age}, token,
     mode:label ? (photo ? 'transcribe' : 'ingredient') : 'chat',
     ingredients:label && !photo ? confirmed : ''};
   const hadPhoto = !!photo;

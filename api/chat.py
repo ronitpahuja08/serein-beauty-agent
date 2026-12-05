@@ -97,6 +97,8 @@ def _answer(body):
     profile = body.get('profile')
     age = str(profile.get('age','')) if isinstance(profile,dict) else ''
     age = age if age.isascii() and age.isdigit() and 13 <= int(age) <= 99 else ''
+    if upload and body.get('review') is not True:
+        raise ValueError('Photo processing requires consent')
     photo = prepare_photo(base64.b64decode(upload,validate=True)) if upload else None
     key = os.getenv('GEMINI_API_KEY','').strip()
     mode = body.get('mode','chat')
@@ -126,6 +128,8 @@ def _answer(body):
             else:
                 result['text']='Confirmed label · '+backend.ingredient_check(label,term)
         return result
+    if body.get('localPhoto') is True and not photo:
+        state.setdefault('interview',{})
     reply = shopping_reply(message,photo,state,{'age':age},products(),guidance_index,key,body.get('review') is True)
     return {'text':reply['text'],'sources':reply.get('sources',[]),'token':encode_state(state,secret)}
 
