@@ -2,6 +2,8 @@
 
 Last updated: 5 December 2026. This file is a handoff for future development; factual performance claims should be checked against the linked result files.
 
+The project plan is `PLAN.md`; its current-status section supersedes the historical planning assumptions in the remainder of that file. The private GitHub repository is https://github.com/ronitpahuja08/serein-beauty-agent, with `main` as the primary branch.
+
 ## User's objective
 
 Build a polished, free-first, conversational Beauty & Personal Care shopping assistant for a five-person course group. The assistant should answer questions about skincare and product ingredients with sources, help users explore products and alternatives, compare prices from Nykaa and other Indian platforms where reliable data is available, and eventually explore image understanding for multiple skin concerns. The user wants autonomous progress without routine questions.
