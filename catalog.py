@@ -178,7 +178,7 @@ def enrich(products):
 
 def norm_brand(b):
     """'the derma co' and 'derma co' are the same brand."""
-    return re.sub(r'^the ', '', b or '').strip()
+    return re.sub(r'^the ', '', b or '').strip().replace(' and ', ' ')
 
 
 def known_brands(products):
@@ -194,7 +194,7 @@ def detect_brand(query, products):
     Exact match first; otherwise a close spelling (e.g. 'cetaphill', 'mamearth') of a brand of 5+ letters.
     'simple' and 'plum' are ordinary words, so they count only when capitalised in the query."""
     toks = tokens(query)
-    q = ' ' + ' '.join(toks) + ' '
+    q = ' ' + ' '.join(toks).replace(' and ', ' ') + ' '
     brands = {norm_brand(b) for b in known_brands(products)} - {''}
     found = []
     for b in brands:

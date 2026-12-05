@@ -14,13 +14,14 @@ GROUPS = [('matte','glossy','satin','sheer'),('red','pink','brown','berry','mauv
 
 def normalize(message):
     message=re.sub(r'(?<=\d),(?=\d{3}\b)','',message)
-    for pattern, word in [(r'\b(?:chahiye|chahie|batao|suggest karo|dikhao)\b','recommend'),
+    for pattern, word in [(r'\bsunscrn\b','sunscreen'),(r'\bacen\b','acne'),(r'\bsalicilic\b','salicylic'),
+                          (r'\btreatmnt\b','treatment'),(r'\b(?:chahiye|chahie|batao|suggest karo|dikhao)\b','recommend'),
                           (r'\b(?:muhase|pimples?|daane)\b','acne'), (r'\b(?:rukhi|sukhi) (?:skin|twacha)\b','dry skin'),
                           (r'\b(?:teliya skin|chipchipi skin|shiny by afternoon)\b','oily skin'),
                           (r'\b(?:baalon mein rusi|rusi|white flakes.*?hair)\b','dandruff'),
                           (r'\b(?:daag dhabbe|kaale daag)\b','dark spots')]:
         message=re.sub(pattern,word,message,flags=re.I)
-    if re.search(r'\b(?:ke liye|kya karu|kya karna|kaise)\b',message,re.I) and not re.search('recommend',message,re.I):
+    if re.search(r'\bke liye\b',message,re.I) and not re.search('recommend',message,re.I):
         message='recommend '+message
     return message
 
@@ -32,3 +33,27 @@ def preferences(old, new):
 
 def page_key(title):
     return ' '.join(sorted(re.findall(r'[a-z0-9]+',title.lower(),re.ASCII)))
+
+# Topic hints select a relevant source for an explicitly labelled fallback.
+# Never infer a condition from a symptom, or use the hint as a retrieval score.
+GUIDES = [
+    (r'uva|uvb|\bspf\b|sunscr(?:ee)?n', 'sunscreen-selection-aad'),
+    (r'unscented', 'sensitive'),
+    (r'patch test|small area', 'patch'),
+    (r'eczema', 'atopic-eczema-nhs'),
+    (r'earring|jewellery|contact dermatitis', 'contact-dermatitis-nhs'),
+    (r'rosacea|spicy food|facial redness', 'rosacea-nhs'),
+    (r'dandruff|flakes.*scalp|flaky scalp', 'dandruff-nhs'),
+    (r'dark spots|brown marks|pigmentation', 'dark-spots-darker-skin-aad'),
+    (r'oily skin|shiny t.zone|oil off|shine', 'oily-skin-aad'),
+    (r'dry skin|shower|flaky skin', 'dry-skin-relief-aad'),
+    (r'sensitive skin|skin sensitive', 'sensitive-skin-dermnet'),
+    (r'blackheads?|whiteheads?|acne|salicylic', 'acne-nhs'),
+]
+
+
+def guide_for(text):
+    for pattern, key in GUIDES:
+        if re.search(pattern,text,re.I):
+            return 'guide-'+key
+    return None

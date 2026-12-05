@@ -6,7 +6,7 @@ from current_prices import compare_selected
 from retailer_pages import product_page
 
 SIZE = re.compile(r'(?<![\d.])(\d+(?:\.\d+)?)\s*(ml|litres?|l|kg|gm|grams?|g)\b')
-KIT = re.compile(r'\b(?:bundle|combo|kit|duo|set|gift|refill)\b|[+&]|\band\b.+\b(?:lotion|serum|cream|wash|cleanser|conditioner|shampoo|mask|balm|toner|oil|sunscreen)\b')
+KIT = re.compile(r'\b(?:bundle|combo|kit|duo|set|gift|refill)\b|\b(?:wash|serum|cream|cleanser|lotion|shampoo|toner|gel|mask|sunscreen|oil)\b.*?(?:\s[+&]\s|\band\b).*?\b(?:lotion|serum|cream|wash|cleanser|conditioner|shampoo|mask|balm|toner|oil|sunscreen)\b')
 COLOUR = re.compile(r'\b(?:pink|red|brown|nude|berry|mauve|black|beige|coral|peach|rose|plum|ivory|tan)\b')
 SHADE = re.compile(r'\b(?:lipstick|foundation|concealer|lip liner|blush|lip gloss|shade)\b')
 

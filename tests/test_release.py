@@ -58,3 +58,81 @@ class ReleaseTests(unittest.TestCase):
                 self.assertIn('does not prove',chat.answer(dict(body,message='retinol'))['text'])
                 with self.assertRaises(ValueError):
                     chat.answer(dict(mode='transcribe',photo='YQ==',review=False))
+
+    def test_catalogue_conjunction(self):
+        import catalog, backend
+        products=catalog.enrich(backend.read_data('products.json'))
+        for brand in ['Dot & Key','dot and key']:
+            found=catalog.resolve_variant(brand+' vitamin c face wash',products)
+            self.assertIn('8906147701218',[p['id'] for p in found['candidates']])
+
+    def test_live_amazon_kit(self):
+        page={'title':'Cetaphil Gentle Skin Cleanser 125 Ml & Moisturising Cream 80 Gm','store':'amazon.in',
+              'url':'https://www.amazon.in/Cetaphil-Gentle-Cleanser-Moisturising-Cream/dp/B07HRDTJ93'}
+        with patch('chat_flow.search_pages',return_value=[page]),patch('chat_flow.search_current_prices',return_value=[offer(page['title'])]):
+            text,rows=flow.retailer_results('Cetaphil Gentle Skin Cleanser 125 ml')
+        self.assertEqual(rows,[])
+        self.assertNotIn('B07HRDTJ93',text)
+
+    def test_independent_consent(self):
+        from api import chat
+        import base64
+        from pathlib import Path
+        photo=base64.b64encode((Path(__file__).parent/'fixtures'/'label_clean.png').read_bytes()).decode()
+        with patch.dict(os.environ,SEREIN_SESSION_SECRET='local-test',GEMINI_API_KEY='fake'),patch('backend.extract_label_with_gemini',return_value='Aqua, Glycerin') as ocr, patch('chat_flow.photo_observation') as face:
+            with self.assertRaises(ValueError):
+                chat.answer({'mode':'transcribe','photo':photo,'review':False})
+            ocr.assert_not_called()
+            reply=chat.answer({'mode':'transcribe','photo':photo,'review':True})
+            self.assertEqual(reply['transcription'],'Aqua, Glycerin')
+            ocr.assert_called_once()
+            face.assert_not_called()
+            self.assertNotIn('transcription',chat.answer({'message':'Help me choose a face wash','localPhoto':True}))
+            face.assert_not_called()
+
+    def test_expired_session(self):
+        from api import chat
+        with patch.dict(os.environ,SEREIN_SESSION_SECRET='local-test'):
+            with patch('api.chat.time.time',return_value=1):
+                token=chat.encode_state({'listings':[{}]},chat.session_secret())
+            r=chat.answer({'token':token,'message':'compare 1 and 2'})
+            self.assertIn('expired',r['text'])
+            self.assertEqual(r['token'],'')
+
+    def test_provider_failure_keeps_offer(self):
+        import requests
+        with patch('chat_flow.search_pages',side_effect=requests.Timeout),patch('chat_flow.search_current_prices',return_value=[offer('Brand Cleanser 125 ml')]):
+            text,rows=flow.retailer_results('Brand Cleanser 125 ml')
+        self.assertEqual(len(rows),1)
+        self.assertIn('in stock',text)
+        self.assertIn('Direct link unavailable',text)
+
+    def test_category_dedup(self):
+        pages=[dict(title='Brand Matte Lipstick',url=url,store=store) for url,store in [
+            ('https://www.nykaa.com/matte/p/123','nykaa.com'),('https://www.amazon.in/dp/B07HRDTJ93','amazon.in')]]
+        with patch('chat_flow.search_pages',return_value=pages):
+            state={}
+            self.assertEqual(flow.category_reply('matte under 500','lipstick',state).count('https://'),1)
+            self.assertNotIn('https://',flow.category_reply('more','lipstick',state,True))
+
+    def test_hinglish_budget_and_rewrite(self):
+        from api import chat
+        with patch.dict(os.environ,SEREIN_SESSION_SECRET='local-test'),patch('chat_flow.search_pages',return_value=[]),patch('chat_flow.search_current_prices',return_value=[]) as price,patch('api.chat.guidance_index',side_effect=RuntimeError):
+            r=chat.answer({'message':'Mujhe blackheads ke liye face wash chahiye, budget 500 hai'})
+            self.assertIn('How old',r['text'])
+            r=chat.answer({'token':r['token'],'message':'22'})
+            self.assertIn('₹500',r['text'])
+            self.assertIn('No exact in-budget offer',r['text'])
+            self.assertIn('₹800',chat.answer({'token':r['token'],'message':'ab 800 tak'})['text'])
+            self.assertTrue(price.called)
+            for args in price.call_args_list:
+                self.assertNotRegex(args.args[0].lower(),r'mujhe|budget|i am|blackheads')
+
+    def test_scope_and_retry(self):
+        with patch('chat_flow.search_current_prices',side_effect=AssertionError),patch('chat_flow.search_pages',side_effect=AssertionError):
+            state={}
+            for q in ['Write a Python program for skincare', 'Which dermatologist in Delhi should I visit?', 'Can ghee replace SPF?']:
+                self.assertFalse(flow.shopping_reply(q,None,state,{},[],lambda:None)['sources'])
+            r=flow.shopping_reply('What is the difference between UVA and UVB protection?',None,state,{},[],lambda:None)
+            self.assertIn('does not explain',r['text'])
+            self.assertIn('sunscreen-selection',r['sources'][0]['id'])

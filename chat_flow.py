@@ -11,7 +11,7 @@ from turn_metrics import call, submit
 
 import backend
 import catalog
-from shopping_rules import UNSUPPORTED, PRIVATE, normalize, preferences, page_key, BUDGET
+from shopping_rules import guide_for, UNSUPPORTED, PRIVATE, normalize, preferences, page_key, BUDGET
 from assistant import ALT_RE, handle_alternatives
 from offer_identity import compare_reply, identity
 from assistant import CONTAINS_RE, detect_concerns, detect_type, discovery_evidence, handle_discovery, online_lookup_query, respond
@@ -208,7 +208,17 @@ def retailer_results(query):
             direct = pages.result()
         except (requests.RequestException, ValueError, TypeError):
             direct = []
-    candidates = rows[:8]
+    # Keep uncertain candidates visible, but never treat a kit as the requested single.
+    from offer_identity import fields
+    requested=fields({'title':query})
+    def compatible(title):
+        actual=fields({'title':title})
+        return (actual['kit']==requested['kit'] and actual['count']==requested['count'] and
+                all(not requested[k] or not actual[k] or requested[k]==actual[k] for k in ('size','shade','strength')))
+    direct=[page for page in direct if compatible(page['title'])]
+    candidates = [item for item in rows if compatible(item['title'])][:8]
+    if rows and not candidates and not direct:
+        return 'I found different variants or bundles. Please specify the size, shade, strength or pack count.', []
     if not candidates:
         return (('I found these direct product pages. Check the exact variant and current price.\n\n'+linked_pages(direct)) if direct else
                 'I couldn’t find retailer listings for that search. Try the brand, product name and pack size.'), []
@@ -229,11 +239,35 @@ def retailer_results(query):
             link += ' · Excluded — ' + excluded[0][1]
         lines.append(f"{i}. **{store}** · {title} · {price}{link}  \n   Observed {item['observed_at'] or 'at an unknown time'}.")
     if len(candidates) > 1:
+        status,reason=identity(candidates)
+        if status=='match':
+            lines.append(compare_reply('compare all',candidates))
+        elif status=='unknown':
+            lines.append(f'Please verify the {reason} before comparing.')
+        else:
+            lines.append(f'Which {reason} do you want? Select only listings for that variant.')
         lines.append('Choose the same size, shade, strength and pack count. Reply **compare 1 and 2** or **compare all**.')
     lines.append('Prices can change. Check delivery and the final total with the retailer.')
     if direct:
         lines.append('**Direct product pages** (check the variant and price on the page)\n'+linked_pages(direct[:4]))
     return '\n\n'.join(lines), candidates
+
+
+def guidance_reply(message, guide, get_index, key):
+    """Answer a topic question without appending products or claiming a diagnosis."""
+    docs = [d for d in backend.make_documents(include_products=False) if d['id'].rsplit('-',1)[0]==guide]
+    if not docs:
+        return {'text':'My sources cannot answer that question reliably.', 'sources':[]}
+    if re.search(r'(?i)\buva\b.*\buvb\b|\buvb\b.*\buva\b',message):
+        return {'text':'The source explains that broad spectrum covers both UVA and UVB [1]. It does not explain how the two types of rays differ.', 'sources':docs[:1]}
+    try:
+        indexed, vectors = get_index()
+        matches = [d for d in backend.retrieve(message,indexed,vectors) if d['id'].rsplit('-',1)[0]==guide]
+        if matches and key:
+            return {'text':backend.generate(message,matches,'Gemini',gemini_key=key),'sources':matches}
+    except (requests.RequestException,RuntimeError,ValueError,KeyError,IndexError,TypeError,AttributeError,OSError):
+        pass
+    return {'text':'Here is the closest source excerpt. It may not fully answer your question [1].\n\n'+docs[0]['text'], 'sources':docs[:1]}
 
 
 def shopping_reply(message, photo, state, profile, products, get_index, key='', review_photo=False):
@@ -263,6 +297,15 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
     comparison = compare_reply(message,state.get('listings',[]))
     if comparison:
         return {'text':comparison,'sources':[]}
+    guide=guide_for(message)
+    wants_product=re.search(r'\b(?:recommend|find|buy|suggest|which|want|need|chahiye|choose)\b',message,re.I) and (detect_type(message) or BEAUTY_TYPES.search(message))
+    question=re.search(r'(?i)\b(?:what|how|why|does|can|should|is|kya|kaise|kitna|difference|trial|mean|explain)\b',message)
+    if re.search(r'\b(?:kitna|which spf|what spf|how much spf)\b',message,re.I):
+        wants_product=False
+    label_question=re.search(r'\b(?:contains?|ingredients?|does (?:it|this|.+?) have)\b',message,re.I)
+    if guide and not photo and not state.get('interview') and not label_question and not ALT_RE.search(message) and not BUDGET.search(message) and not PRODUCT_COMMAND.match(message):
+        if (question and not wants_product) or (not detect_type(message) and not BEAUTY_TYPES.search(message) and not catalog.detect_brand(message,products)):
+            return guidance_reply(message,guide,get_index,key)
     recent = state.get('recent_category')
     more = MORE_OPTIONS.fullmatch(casual)
     revise = re.fullmatch(r'(?:(?:actually|make it|ab|change to|under|budget|only)\s+)?(?:₹?\d{2,6}(?: tak)?|no budget|no preference|'+PREFERENCES.pattern+r')',casual,re.I)
@@ -319,7 +362,7 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
         explicit_product or ((branded or (not concern_keys and (SHOPPING_SCOPE.search(query) or BEAUTY_TYPES.search(query))))
                             and not re.search(r'\b(?:for|under|budget)\b',query,re.I))
     )
-    if explicit and PRIVATE.search(explicit):
+    if explicit and (PRIVATE.search(explicit) or len(explicit.split())>14):
         return {'text':'Please use only a brand, product name and pack size.', 'sources':[]}
     if not photo and not private_context and not personal_query and not product_fact and not ADVICE.search(message) and (known or named_request):
         if known and named.get('status')=='clarify' and not named.get('size_mismatch'):

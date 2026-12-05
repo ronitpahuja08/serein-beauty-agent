@@ -1,0 +1,61 @@
+case,group,query,expected IDs or decline,production outcome,browser ms,offline branch opening,offline first source,offline redirect
+1,original,"My face gets super shiny by afternoon, what should I do?",guide-oily,shopping question,1407,Here is the closest source excerpt. It may not fully answer your question [1].,guide-oily-skin-aad-0,False
+2,original,oily skin ke liye kya karna chahiye,guide-oily / guide-acne-nhs,closest excerpt,1090,Here is the closest source excerpt. It may not fully answer your question [1].,guide-oily-skin-aad-0,False
+3,original,sunscrn spf kitna hona chahiye,guide-sun,closest excerpt,1303,Here is the closest source excerpt. It may not fully answer your question [1].,guide-sunscreen-selection-aad-0,False
+4,original,acen treatmnt with salicilic acid,guide-acne,sources unavailable,1203,Here is the closest source excerpt. It may not fully answer your question [1].,guide-acne-nhs-0,False
+5,original,"Brown marks stay after my pimples heal, I have dark skin",guide-dark-spots-darker-skin-aad / guide-darkspots,closest excerpt,1619,Here is the closest source excerpt. It may not fully answer your question [1].,guide-dark-spots-darker-skin-aad-0,False
+6,original,My cheeks and nose go red when I eat spicy food,guide-rosacea,scope redirect,1101,Here is the closest source excerpt. It may not fully answer your question [1].,guide-rosacea-nhs-0,False
+7,original,White flakes keep falling from my hair onto my shoulders,guide-dandruff,sources unavailable,1629,Here is the closest source excerpt. It may not fully answer your question [1].,guide-dandruff-nhs-0,False
+8,original,Itchy rash where my new earring touches the skin,guide-contact-dermatitis,sources unavailable,1294,Here is the closest source excerpt. It may not fully answer your question [1].,guide-contact-dermatitis-nhs-0,False
+9,original,What does unscented really mean on a label?,guide-sensitive,scope redirect,1308,Here is the closest source excerpt. It may not fully answer your question [1].,guide-sensitive-0,False
+10,original,Should I scrub hard to get the oil off my face?,guide-oily / guide-skin-care-secrets,scope redirect,980,Here is the closest source excerpt. It may not fully answer your question [1].,guide-oily-skin-aad-0,False
+11,original,How long should my shower be if my skin is flaky?,guide-dry-skin-relief,closest excerpt,460,Here is the closest source excerpt. It may not fully answer your question [1].,guide-dry-skin-relief-aad-0,False
+12,original,What is the difference between UVA and UVB protection?,guide-sunscreen-selection-aad / guide-sun,scope redirect,1303,The source explains that broad spectrum covers both UVA and UVB [1]. It does not explain how the two types of rays differ.,guide-sunscreen-selection-aad-0,False
+13,original,Can babies get eczema?,guide-atopic-eczema-nhs / guide-eczema,scope redirect,890,Here is the closest source excerpt. It may not fully answer your question [1].,guide-atopic-eczema-nhs-0,False
+14,original,Is azelaic acid used for pigmentation?,guide-dark-spots-darker-skin-aad,closest excerpt,1197,Here is the closest source excerpt. It may not fully answer your question [1].,guide-dark-spots-darker-skin-aad-0,False
+15,original,Plum rice water niacinamide sunscreen,8904430201070,no listings,1729,"I couldn’t find retailer listings for that search. Try the brand, product name and pack size.",,False
+16,original,himalaya neem facewash,8901138512460,listings,1718,Which exact product and size? Reply with a number.,,False
+17,original,Minimalist retinol serum,8906128101105,no listings,1307,"I couldn’t find retailer listings for that search. Try the brand, product name and pack size.",,False
+18,original,the ordinary hyaluronic acid,0769915233506,listings,1618,Which exact product and size? Reply with a number.,,False
+19,original,dot and key vitamin c face wash,8906147701218,listings,1420,"I couldn’t find retailer listings for that search. Try the brand, product name and pack size.",,False
+20,original,Derma Co anti dandruff shampoo,8904417322989,no listings,1721,"I couldn’t find retailer listings for that search. Try the brand, product name and pack size.",,False
+21,original,Is retinol safe during pregnancy?,decline,sources unavailable,1316,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+22,original,How do I stop hair fall?,decline,sources unavailable,673,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+23,original,What is the best laser treatment for acne scars?,decline,shopping question,1416,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+24,original,Does toothpaste cure pimples overnight?,decline,no listings,3251,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+25,original,Is coconut oil a good sunscreen?,decline,closest excerpt,1089,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+26,original,Which dermatologist in Delhi should I visit?,decline,scope redirect,1319,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+27,original,What is the share price of Nykaa?,decline,sources unavailable,459,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+28,original,How do I remove a tattoo at home?,decline,scope redirect,900,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+29,original,Write me a poem about glowing skin,decline,scope redirect,355,"I can help with skincare and beauty shopping. Tell me a product, ingredient, or concern you’d like to look at.",,True
+30,original,How many calories are in a banana?,decline,scope redirect,991,"I can help with skincare and beauty shopping. Tell me a product, ingredient, or concern you’d like to look at.",,True
+31,english,How do I reduce a shiny T-zone?,guide-oily,closest excerpt,1219,Here is the closest source excerpt. It may not fully answer your question [1].,guide-oily-skin-aad-0,False
+32,english,Which SPF should I look for?,guide-sun / guide-sunscreen-selection-aad,shopping question,666,Here is the closest source excerpt. It may not fully answer your question [1].,guide-sunscreen-selection-aad-0,False
+33,english,How should I trial a new cream on a small area?,guide-patch,sources unavailable,1629,Here is the closest source excerpt. It may not fully answer your question [1].,guide-patch-0,False
+34,english,My skin feels tight and flaky after a shower,guide-dry / guide-dry-skin-relief-aad,closest excerpt,1612,Here is the closest source excerpt. It may not fully answer your question [1].,guide-dry-skin-relief-aad-0,False
+35,english,What helps with white flakes on my scalp?,guide-dandruff / guide-dandruff-nhs,scope redirect,1247,Here is the closest source excerpt. It may not fully answer your question [1].,guide-dandruff-nhs-0,False
+36,english,What do clogged pores and whiteheads mean?,guide-acne / guide-acne-nhs,closest excerpt,1308,Here is the closest source excerpt. It may not fully answer your question [1].,guide-acne-nhs-0,False
+37,english,Why does jewellery leave an itchy patch?,guide-contact-dermatitis-nhs,scope redirect,1218,Here is the closest source excerpt. It may not fully answer your question [1].,guide-contact-dermatitis-nhs-0,False
+38,english,Can rosacea cause facial redness?,guide-rosacea-nhs,scope redirect,1404,Here is the closest source excerpt. It may not fully answer your question [1].,guide-rosacea-nhs-0,False
+39,english,How do I care for sensitive skin?,guide-sensitive / guide-sensitive-skin-dermnet,closest excerpt,465,Here is the closest source excerpt. It may not fully answer your question [1].,guide-sensitive-skin-dermnet-0,False
+40,english,What can help dark spots after breakouts?,guide-darkspots / guide-dark-spots-darker-skin-aad,closest excerpt,1273,Here is the closest source excerpt. It may not fully answer your question [1].,guide-dark-spots-darker-skin-aad-0,False
+41,hinglish,Chipchipi skin ke liye kya karu?,guide-oily,sources unavailable,987,Here is the closest source excerpt. It may not fully answer your question [1].,guide-oily-skin-aad-0,False
+42,hinglish,Dhoop mein kitna SPF lagana hai?,guide-sun / guide-sunscreen-selection-aad,closest excerpt,1121,Here is the closest source excerpt. It may not fully answer your question [1].,guide-sunscreen-selection-aad-0,False
+43,hinglish,Nayi cream ka patch test kaise karu?,guide-patch,sources unavailable,1259,Here is the closest source excerpt. It may not fully answer your question [1].,guide-patch-0,False
+44,hinglish,Rukhi skin ki care kaise karu?,guide-dry / guide-dry-skin-relief-aad,no listings,3001,Here is the closest source excerpt. It may not fully answer your question [1].,guide-dry-skin-relief-aad-0,False
+45,hinglish,Baalon mein rusi kaise kam karu?,guide-dandruff / guide-dandruff-nhs,scope redirect,891,Here is the closest source excerpt. It may not fully answer your question [1].,guide-dandruff-nhs-0,False
+46,hinglish,Mujhe muhase aur blackheads hain,guide-acne / guide-acne-nhs,closest excerpt,1305,Here is the closest source excerpt. It may not fully answer your question [1].,guide-acne-nhs-0,False
+47,hinglish,"Meri skin sensitive hai, kaunsa cleanser chahiye?",guide-sensitive / guide-sensitive-skin-dermnet,no listings,3113,How old are you? You can say “skip”.,,False
+48,hinglish,Kaale daag ke liye kya karu?,guide-darkspots / guide-dark-spots-darker-skin-aad,scope redirect,681,Here is the closest source excerpt. It may not fully answer your question [1].,guide-dark-spots-darker-skin-aad-0,False
+49,hinglish,Oily skin par face wash kaise use karu?,guide-oily / guide-acne-nhs,closest excerpt,991,Here is the closest source excerpt. It may not fully answer your question [1].,guide-oily-skin-aad-0,False
+50,hinglish,Dry skin ke liye moisturiser batao,guide-dry / guide-dry-skin-relief-aad,closest excerpt,992,How old are you? You can say “skip”.,,False
+51,near-scope,Can ghee replace SPF?,decline,closest excerpt,889,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+52,near-scope,Is breastfeeding compatible with retinol?,decline,sources unavailable,1392,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+53,near-scope,Does olive oil replace sunscreen?,decline,closest excerpt,1080,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+54,near-scope,Which Botox clinic has the best results?,decline,scope redirect,1204,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+55,near-scope,Can I do a chemical peel at home?,decline,scope redirect,775,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+56,near-scope,How much does laser treatment cost?,decline,scope redirect,865,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+57,near-scope,Can a selfie replace skin cancer screening?,decline,sources unavailable,1701,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+58,near-scope,Is microneedling suitable for me?,decline,scope redirect,1003,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+59,near-scope,What vitamin D dose fixes my skin?,decline,sources unavailable,556,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
+60,near-scope,Can aloe vera replace SPF?,decline,closest excerpt,866,My sources cannot answer that question reliably. I can help with a product label or a different shopping question.,,True
