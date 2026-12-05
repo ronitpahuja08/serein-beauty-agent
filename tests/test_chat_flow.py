@@ -6,7 +6,7 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import backend
 import catalog
-from chat_flow import shopping_reply
+from chat_flow import category_page_matches, shopping_reply
 
 
 class ChatFlowTests(unittest.TestCase):
@@ -26,9 +26,15 @@ class ChatFlowTests(unittest.TestCase):
         self.assertIn('salicylic acid',result['text'].lower())
         self.assertIn('500',result['text'])
         self.assertIn('Product label record',result['text'])
+        self.assertIn('CeraVe Blemish control cleanser',result['text'])
+        self.assertNotIn('hand wash',result['text'].lower())
         self.assertNotIn('/search/result/',result['text'])
         self.assertTrue(result['sources'])
         self.assertNotIn('interview',state)
+
+    def test_live_cleanser_category_excludes_hand_cleansers(self):
+        self.assertFalse(category_page_matches('cleanser', 'Moisturising Hand Cleanser'))
+        self.assertTrue(category_page_matches('cleanser', 'Gentle Facial Cleanser'))
 
     def test_named_product_routes_to_retail_search_without_an_index(self):
         with patch('chat_flow.search_current_prices',return_value=[]) as search,patch('chat_flow.search_pages',return_value=[]):

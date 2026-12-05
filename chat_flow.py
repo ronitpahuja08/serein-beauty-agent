@@ -67,6 +67,8 @@ def linked_pages(pages):
 
 
 def category_page_matches(category, title):
+    if category == 'cleanser' and re.search(catalog.HAND_WASH,title,re.I):
+        return False
     normal = re.sub(r'[^a-z]', '',title.lower())
     return any(term in normal for term in ({
         'exfoliator':('exfoliat','scrub','peeling'),

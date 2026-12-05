@@ -10,6 +10,8 @@ import difflib
 import re
 import unicodedata
 
+HAND_WASH = r'\bhand[\s-]*(?:wash(?:es|ing)?|soaps?|cleansers?)\b'
+
 # Order matters: the first matching rule wins ("cream-to-foam cleanser" is a cleanser).
 TYPE_RULES = [
     ('deodorant', r'deodor|d[ée]odorant|anti-?transpir|anti[- ]?perspirant|roll[- ]?on'),
@@ -20,6 +22,7 @@ TYPE_RULES = [
     ('oral care', r'toothpaste|dentifrice|mouthwash'),
     ('wipes', r'\bwipes?\b|lingettes'),
     ('sunscreen', r'sunscreen|\bspf\b|sun protect|zonnebrand|solaire|in-sun|sun ?block|\bsun\b'),
+    ('hand wash', HAND_WASH),
     ('hand cream', r'hand ?cream|handcreme|cr[èe]mes? (pour les )?mains|kremy do r|el & v'),
     ('foot cream', r'pieds|\bfoot\b'),
     ('body wash', r'body ?wash|shower|gels? douche|douchegel|\bbath\b|savons? liquides|liquid soap'),
