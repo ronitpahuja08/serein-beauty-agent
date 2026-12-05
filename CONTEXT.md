@@ -2,6 +2,8 @@
 
 ## Current web release
 
+Production runs at [serein-beauty-agent.vercel.app](https://serein-beauty-agent.vercel.app). The deployed page and guided shopping API were verified on 5 December 2026. The Gemini key is stored in Vercel's Production secret environment.
+
 The Vercel entry point is the single-screen chat in `public/` backed by `api/chat.py`. Use `python serve_web.py` for the equivalent localhost preview. The original Streamlit launcher is a local fallback. The web API uses Gemini for answer generation and `gemini-embedding-001` for guidance retrieval. Its NumPy index only embeds guidance. Product records and retailer observations are used through structured lookup. Conversation state is signed and expires after one hour. Only age is sent from the onboarding profile to the API. Photo review is optional and sends the image to Gemini only with the shopper’s consent.
 
 The local catalogue has 1,200 distinct barcode records. An official Open Beauty Facts TSV import added 993 records with ingredient text, preserving the existing snapshot. See `expand_catalogue.py` and `SOURCE_NOTES.md`. India tags are community data and availability must be checked separately. The app can also search Open Beauty Facts and PriceInIndia on demand and read specific Plum and Minimalist storefront links. The earlier test results and index size below refer to the original prototype.
