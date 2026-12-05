@@ -1,0 +1,43 @@
+"""Per-turn deadlines and aggregate counters only. Never log queries, images or keys."""
+import time
+from contextvars import ContextVar, copy_context
+from collections import Counter
+from threading import Lock
+from urllib.parse import urlsplit
+import requests
+
+_active = ContextVar('active_turn', default=None)
+
+
+class Turn:
+    def __init__(self, seconds=35):
+        self.start = time.monotonic()
+        self.end = self.start + seconds
+        self.counts = Counter()
+        self.lock = Lock()
+
+    def __enter__(self):
+        self.context = _active.set(self)
+        return self
+
+    def __exit__(self, *exc):
+        _active.reset(self.context)
+
+    def report(self):
+        return {'ms':round((time.monotonic()-self.start)*1000), 'requests':dict(self.counts)}
+
+
+def submit(pool, function, *args, **kwargs):
+    return pool.submit(copy_context().run, function, *args, **kwargs)
+
+
+def call(method, url, **kwargs):
+    turn = _active.get()
+    if turn:
+        left = turn.end - time.monotonic()
+        if left <= 0:
+            raise requests.Timeout('Turn deadline reached')
+        kwargs['timeout'] = min(kwargs.get('timeout',8), left, 14 if 'googleapis.com' in url else 6)
+        with turn.lock:
+            turn.counts[urlsplit(url).hostname] += 1
+    return method(url, **kwargs)

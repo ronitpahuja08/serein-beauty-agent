@@ -5,6 +5,7 @@ import unicodedata
 from urllib.parse import urlsplit, urlunsplit
 
 import requests
+from turn_metrics import call, submit
 
 HOST_PATHS = {
     'nykaa.com': r'/[^/]+/p/\d+/?',
@@ -71,7 +72,7 @@ def search_pages(query, *, exact=False):
         return []
     sites = ' OR '.join('site:'+name for name in ('nykaa.com','tirabeauty.com','myntra.com','amazon.in'))
     try:
-        response=requests.get('https://api.search.tinyfish.ai',params={'query':f'{query} ({sites})'},
+        response=call(requests.get, 'https://api.search.tinyfish.ai',params={'query':f'{query} ({sites})'},
                               headers={'X-API-Key':key},timeout=8)
         response.raise_for_status()
         data=response.json()

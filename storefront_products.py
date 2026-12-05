@@ -4,6 +4,7 @@ from urllib.parse import urlsplit
 import re
 
 import requests
+from turn_metrics import call, submit
 from online_products import ProductLookupError, clean
 
 STORES = {'plumgoodness.com', 'beminimalist.co'}
@@ -21,7 +22,7 @@ def fetch_storefront_product(url):
         raise ProductLookupError('Paste an HTTPS product link from Plum or Minimalist.')
     page = f'https://{host}/products/{path[1]}'
     try:
-        response = requests.get(page + '.js', timeout=8, allow_redirects=False,
+        response = call(requests.get, page + '.js', timeout=8, allow_redirects=False,
                                 headers={'User-Agent':'SereinStudentProject/1.0'})
         if response.status_code != 200:
             raise ProductLookupError('The storefront could not provide this product.')

@@ -24,13 +24,20 @@
   <div class="suggestions"><button type="button" data-prompt="Help me choose a face wash">Find a face wash</button><button type="button" data-prompt="Which lipstick should I buy?">Find a lipstick</button><button type="button" data-prompt="Compare prices for CeraVe Foaming Cleanser 236 ml">Compare a product</button></div></div>
   <div id="messages" role="log" aria-live="polite" aria-label="Conversation"></div>
   <div class="composer-wrap"><form id="composer" class="composer">
-    <div id="attachment" class="attachment" hidden><img id="preview" alt="Attached photo"><button type="button" id="remove" aria-label="Remove photo">Remove</button>
-    <label class="consent"><input id="consent" type="checkbox"> Allow Gemini to review the photo</label></div>
+    <div class="modes"><label for="purpose">Chat mode</label>
+<select id="purpose"><option value="chat">Shopping / face photo</option><option value="label">Product label</option></select></div>
+<div id="label-panel" hidden>
+<label for="ingredients">Paste or correct the ingredient list</label>
+<textarea id="ingredients" maxlength="12000" rows="3" placeholder="Paste ingredients or attach a label and press Send to transcribe."></textarea>
+<button type="button" id="confirm-label">Confirm text</button>
+<span role="status" id="label-status"></span></div>
+<div id="attachment" class="attachment" hidden><img id="preview" alt="Attached photo"><button type="button" id="remove" aria-label="Remove photo">Remove</button>
+    <label class="consent"><input id="consent" type="checkbox"> <span id="permission">Allow Gemini to review this face photo</span></label></div>
     <label class="sr-only" for="prompt">Message Serein</label><textarea id="prompt" placeholder="Ask about a product, concern or price…" maxlength="1000" rows="2"></textarea>
     <div class="actions"><div><button type="button" id="upload-btn">＋ Attach</button><button type="button" id="camera-btn">Take photo</button></div><button class="primary" id="send">Send ↑</button></div>
     <input type="file" id="upload" accept="image/jpeg,image/png,image/webp" hidden>
   </form><p class="hint">Serein offers shopping guidance. A photo can’t diagnose a skin condition.</p><p id="notice" role="status"></p></div>
 </section>
 </main>
-<dialog id="camera"><video id="viewfinder" autoplay playsinline muted></video><div class="actions"><button id="close-camera">Cancel</button><button class="primary" id="capture">Capture</button></div></dialog>
+<dialog id="camera" aria-label="Take a photo"><video id="viewfinder" autoplay playsinline muted></video><div class="actions"><button id="close-camera">Cancel</button><button class="primary" id="capture">Capture</button></div></dialog>
 </body></html>

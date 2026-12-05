@@ -4,6 +4,7 @@ from decimal import Decimal, InvalidOperation
 import math
 import re
 import requests
+from turn_metrics import call, submit
 from price_sources import PriceSourceError, _https_url
 
 ENDPOINT = 'https://mcp.priceinindia.website/mcp'
@@ -31,7 +32,7 @@ def search_current_prices(query):
     payload = {'jsonrpc':'2.0','id':1,'method':'tools/call',
                'params':{'name':'search_products','arguments':{'query':query,'per_page':20}}}
     try:
-        response = requests.post(ENDPOINT, json=payload, headers={'Accept':'application/json, text/event-stream'}, timeout=25)
+        response = call(requests.post, ENDPOINT, json=payload, headers={'Accept':'application/json, text/event-stream'}, timeout=25)
         response.raise_for_status()
         body = response.json()
     except (requests.RequestException, ValueError) as exc:
