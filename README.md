@@ -27,6 +27,12 @@ The default answer model is the free local Qwen 2.5 3B through Ollama. A source-
 7. **Named product** — structured record facts (size, type, listed actives, fragrance status, India tag, data caveats).
 8. **Everything else** — retrieval-augmented answer, or a refusal when nothing relevant is retrieved.
 
+## Find products beyond the saved catalogue
+
+The sidebar's **Search online for named products** option is on by default. In chat, use a product-specific request such as `Find product Bioderma Sensibio H2O` or `Find Cetaphil cleanser 125ml`. Serein sends that product query to Open Beauty Facts and PriceInIndia, then displays separate product-record candidates with ingredients and sources, and retailer-listing candidates with observed prices when returned. The records are not automatically merged into the local RAG index or verified as identical to retailer listings. A missing ingredient list remains unknown; check the original pack and retailer's final price. The providers receive the search query; turn off the option for local-only product records, and do not include health or personal information in product searches. The routing filter avoids common personal or health-history phrases but cannot guarantee detection of all sensitive text. This lookup does not require Ollama or Gemini, although other chat paths do.
+
+Search is limited to the external sources' actual coverage and availability. It is not a direct Nykaa scraper, does not promise all products or ingredient lists, and the user's selected retailer link may be an affiliate redirect. External data is community-contributed or third-party and may be outdated, incomplete or for a different market. Search results are candidates, not recommendations, medical advice, or a guarantee of product identity.
+
 ## Features and boundaries
 
 - RAG: 21 educational passages (12 full-page paraphrases of AAD, NHS and DermNet pages, checked 5 December 2026) plus product records are chunked (guidance: sentence-packed ≤700 characters with one-sentence overlap; products: 700/100 characters), embedded with local nomic-embed-text, stored in `data/index.npz` and retrieved by cosine similarity with a 0.65 floor, plus a small lexical rescue for rare exact terms such as “adapalene”. Local Qwen 2.5 3B generates answers from retrieved passages; answers without valid citation markers fall back to the source excerpt. Gemini is optional and has not been tested without a key.
@@ -52,7 +58,7 @@ The product-data source is Open Beauty Facts, © Open Beauty Facts contributors.
 
 Last run on 5 December 2026, on the final code:
 
-- 59 unit tests pass (no network).
+- 64 unit tests pass (no network).
 - Retrieval set: 28/28 at the app settings; lexical rescue raised hit@6 from 20/21 to 21/21 while keeping 7/7 unrelated questions rejected.
 - Journey register: 37/37 with Local Ollama (`TEST_REGISTER.md`).
 - Prompt experiment: answers that had to fall back to a source excerpt dropped from 6/10 (first prompt) to 1/10 (compact prompt with a worked example and the sentence-level support check).

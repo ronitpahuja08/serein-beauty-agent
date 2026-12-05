@@ -11,6 +11,9 @@ import re
 
 import catalog
 from backend import retrieve, generate, safety_reply, ingredient_check
+from online_products import search_products as search_online_products, ProductLookupError
+from current_prices import search_current_prices
+from price_sources import PriceSourceError
 
 PRICE_RE = re.compile(r'\b(price|prices|cost|costs|cheapest|cheaper|compare prices|offers?|deals?|buy|purchase|budget|rupees?|rs\.?|inr|in stock|availability|available)\b|₹|\b(under|below|less than)\s*(rs\.?\s*)?\d', re.I)
 ALT_RE = re.compile(r'\b(alternatives?|instead of|similar to|substitutes?|dupes?|replacement|swap|out of stock|unavailable|cheaper than)\b', re.I)
@@ -262,6 +265,49 @@ def handle_rag(query, ctx):
     answer = generate(query, evidence, ctx.get('provider', 'Quick source summary'), ctx.get('history'), ctx.get('gemini_key'))
     return {'text': answer, 'sources': evidence, 'intent': 'rag'}
 
+def online_lookup_query(query):
+    """Only send explicit product searches; never intentionally send skin-history text."""
+    if re.search(r'\b(my|i have|i am|i\x27m|pregnan\w*|breastfeed\w*|diagnos\w*|symptoms?|rash|pain|allerg\w*|prescription)\b', query, re.I):
+        return None
+    if detect_concerns(query): return None
+    q = re.sub(r'^(?:please\s+)?(?:find|search(?:\s+for)?|look\s+up|show\s+me|tell\s+me\s+about)\s+', '', query.strip(), flags=re.I)
+    if q == query.strip(): return None
+    explicit = bool(re.match(r'^(?:product|item)\s+', q, re.I))
+    q = re.sub(r'^(?:product|item)\s+', '', q, flags=re.I).strip(' .?!')
+    looks_like_product = bool(re.search(r'\b(cleanser|face\s?wash|serum|moisturi[sz]er|sunscreen|shampoo|lotion|lipstick|cream|toner|conditioner|gel|product)\b',q,re.I))
+    return q if (explicit or looks_like_product) and 3 <= len(q) <= 160 else None
+
+def handle_online_product(query):
+    """Return separate sourced candidate records; never assume variants are equal."""
+    errors=[]
+    try: products=search_online_products(query)
+    except ProductLookupError: products=[];errors.append('Product-label database unavailable')
+    try: listings=search_current_prices(query)
+    except PriceSourceError: listings=[];errors.append('Retailer listing search unavailable')
+    lines=['**Online product search** — these are possible matches, not verified identical variants. Check the name, size and formulation before using a result.']
+    sources=[]
+    if products:
+        lines.append('\n**Product records from Open Beauty Facts**')
+        for i,p in enumerate(products[:5],1):
+            ingredients=p['ingredients'] or 'Not available in this record.'
+            lines.append(f"\n{i}. **{p['brand']} — {p['name']}** · {p['size']} [{i}]  \nIngredients as recorded: {ingredients}")
+            sources.append({'title':f"{p['brand']} {p['name']} · {p['size']}",'url':p['source_url'],
+                            'text':f"Ingredients as recorded: {ingredients} · Retrieved {p['retrieved_at']}",'kind':'online_product','id':p['id']})
+        lines.append('\nThese are community-contributed label records, potentially incomplete, outdated or for another market. Verify the actual pack; missing ingredients do not mean absent.')
+    else:
+        lines.append('\nNo product-label records were returned. I cannot verify ingredients for this search.')
+    if listings:
+        lines.append('\n**Retailer listing candidates** (prices may be stale; variants may differ):')
+        for p in listings[:5]:
+            price=f"{p['currency'] or 'currency unknown'} {p['price']:.2f}" if p['price'] is not None else 'price unknown'
+            label=re.sub(r'[\[\]<>\r\n]', '', p['title'])[:180]
+            store=re.sub(r'[\[\]<>\r\n]', '', p['store'])[:80]
+            link=f"[open listing]({p['url']})" if p['url'] else 'listing link unavailable'
+            lines.append(f"- {store}: {label} — {price}; observed {p['observed_at'] or 'unknown'}; {link}")
+        lines.append('Item prices exclude delivery and may change. Check the exact pack and final total at the store.')
+    if errors: lines.append('\nSearch status: '+ '; '.join(errors)+'.')
+    return {'text':'\n'.join(lines),'sources':sources,'intent':'online_product'}
+
 
 HANDLERS = {'offers': handle_offers, 'alternatives': handle_alternatives, 'contains': handle_contains, 'product': handle_product}
 
@@ -286,6 +332,9 @@ def respond(query, ctx, pending=None):
     safe = safety_reply(query)
     if safe:
         return {'text': safe, 'sources': [], 'intent': 'safety'}
+    online_query = online_lookup_query(query) if ctx.get('online_lookup') else None
+    if online_query:
+        return handle_online_product(online_query)
     products = ctx['products']
     by_id = {p['id']: p for p in products}
 

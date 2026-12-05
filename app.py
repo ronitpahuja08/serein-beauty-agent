@@ -5,7 +5,7 @@ import requests
 from PIL import Image
 from backend import build_index, read_data, ingredient_check, extract_label_with_gemini, extract_label_local, image_quality, analyse_label, health_check
 import catalog
-from assistant import respond
+from assistant import respond, online_lookup_query
 from price_sources import sample_listings, search_listings, PriceSourceError
 
 st.set_page_config(page_title='Serein | Beauty, made clearer', page_icon='✳', layout='wide', initial_sidebar_state='expanded')
@@ -42,7 +42,9 @@ with st.sidebar:
         st.caption('Questions and retrieved text are sent to Google. A key and available quota are required.')
     elif provider=='Local Ollama': st.caption('Runs on this computer with Ollama. Responses may be slow on some computers.')
     else: st.caption('Fast local retrieval displays the closest matching source excerpt. Ollama provides embeddings.')
-    st.divider();st.caption(f"{len(products)} community-contributed product records ({sum(p['india_tagged'] for p in products)} tagged as sold in India) · no live pricing connected")
+    online_lookup=st.checkbox('Search online for named products',value=True,help='Product-search text is sent to Open Beauty Facts and PriceInIndia. Turn off for local-only product records.')
+    if online_lookup: st.caption('Named product searches are sent to Open Beauty Facts and PriceInIndia. Avoid personal or health details in those searches.')
+    st.divider();st.caption(f"{len(products)} community-contributed product records ({sum(p['india_tagged'] for p in products)} tagged as sold in India) · dated retailer-price search available")
     st.caption('General information only. This assistant cannot diagnose skin conditions.')
     with st.expander('System status'):
         hc=health()
@@ -63,7 +65,7 @@ if page=='Your assistant':
         if not sources: return
         with st.expander(f'Sources ({len(sources)})'):
             for i,s in enumerate(sources,1):
-                kind='Product record' if s.get('kind')=='product' else (s.get('publisher') or 'Guidance')
+                kind='Online product record' if s.get('kind')=='online_product' else ('Product record' if s.get('kind')=='product' else (s.get('publisher') or 'Guidance'))
                 st.markdown(f"**[{i}] [{s['title']}]({s['url']})** · {kind}  \n{s['text'][:420]}")
     HOW={'rag':'Answered from retrieved guidance and product passages by the selected model, then checked sentence-by-sentence against those passages.',
          'discovery':'Guidance passages for your stated concern, plus a label-based product shortlist built with fixed filters (no model chose the products).',
@@ -71,6 +73,7 @@ if page=='Your assistant':
          'alternatives':'Same product type, ranked by shared label-listed actives from the product records.',
          'contains':'Exact text check of the recorded ingredient list.',
          'product':'Structured product record (Open Beauty Facts snapshot).',
+         'online_product':'Live lookup of candidate Open Beauty Facts records and dated retailer search results. Check the exact variant and label.',
          'clarify':'Several variants matched, so the assistant asked before comparing.',
          'safety':'Fixed safety boundary; no model or retrieval was used.'}
     if not st.session_state.messages and 'pending_prompt' not in st.session_state:
@@ -88,6 +91,7 @@ if page=='Your assistant':
             if m.get('table'):
                 st.dataframe(m['table'],hide_index=True,width='stretch')
             show_sources(m.get('sources'))
+    st.caption('Find products beyond the library: try “Find product The Ordinary Glycolic Acid 7%”.')
     prompt=st.chat_input('Ask about a product, ingredient, concern or price…')
     prompt=prompt or st.session_state.pop('pending_prompt',None)
     if prompt:
@@ -96,9 +100,9 @@ if page=='Your assistant':
         with st.chat_message('assistant'):
             try:
                 with st.spinner('Looking through the sources…'):
-                    docs,vectors=index()
+                    docs,vectors=([],None) if online_lookup and online_lookup_query(prompt) else index()
                     ctx={'docs':docs,'vectors':vectors,'products':products,'offers':offers,'provider':provider,'history':history,
-                         'gemini_key':gemini_key,'focus':st.session_state.get('focus')}
+                         'gemini_key':gemini_key,'focus':st.session_state.get('focus'),'online_lookup':online_lookup}
                     result=respond(prompt,ctx,st.session_state.get('clarify'))
                 st.session_state.clarify=result.get('pending')
                 if result.get('focus') or result.get('intent') in ('offers','alternatives','contains'):
