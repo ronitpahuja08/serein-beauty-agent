@@ -198,7 +198,7 @@ elif page=='Compare offers':
                 else: st.info('A delivery fee is unknown, so the lowest delivered total cannot be determined.')
 
     elif mode=='Recent retailer search':
-        from current_prices import search_current_prices, compare_selected
+        from current_prices import search_current_prices, compare_selected, variant_warnings
         st.info('Free search via independent provider PriceInIndia. Your search is sent to the provider. Its prices are observations, not live checkout quotes; links may be affiliate links.')
         st.caption('The provider says it refreshes prices hourly. Delivery, PIN-specific availability, coupons and bank offers are not included. Verify each size, pack and retailer price before buying.')
         current_query=st.text_input('Search products and retailers',placeholder='e.g. Cetaphil gentle cleanser 125 ml')
@@ -226,6 +226,7 @@ elif page=='Compare offers':
         if selected_current:
             st.markdown('**Compare selected listings**')
             st.caption('First open the listings and check the exact size, formulation, shade and pack count. The provider does not verify product equivalence.')
+            for warning in variant_warnings(selected_current): st.warning(warning)
             confirmed=st.checkbox('I checked that these listings are for the same exact product and pack',key=f"price_confirm_{st.session_state.get('current_price_generation',0)}")
             if confirmed and len(selected_current)>=2:
                 ranked,excluded=compare_selected(selected_current)

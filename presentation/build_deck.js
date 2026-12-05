@@ -31,7 +31,7 @@ const cmp = retrieval.settings_comparison;
 const baseRow = cmp.find((r) => r.threshold === 0.65 && r.guidance_boost === 0.03 && r.lexical_rescue === false);
 const appRow = cmp.find((r) => r.threshold === 0.65 && r.guidance_boost === 0.03 && r.lexical_rescue === true);
 const nDocs = retrieval.app_setting.documents;
-const unitTests = process.env.UNIT_TESTS || '51';
+const unitTests = process.env.UNIT_TESTS || '59';
 
 const pct = (x) => (x * 100).toFixed(1);
 const imageTasks = [];
@@ -142,7 +142,7 @@ async function build(applyThemePath) {
     [String(nProducts), 'product records', `Open Beauty Facts labels; ${nIndia} tagged as sold in India`],
     [String(nGuidance), 'guidance passages', 'Paraphrased from AAD, NHS and DermNet pages, checked 5 Dec 2026'],
     [String(nDocs), 'indexed chunks', 'Embedded locally with nomic‑embed‑text'],
-    [String(nOffers), 'demo offers', 'Fictional and dated; never presented as live prices'],
+    [String(nOffers), 'demo offers', 'Demo offers; dated retailer search also available'],
   ];
   for (let i = 0; i < 4; i++) {
     const x = 0.5 + (i % 2) * 4.6, y = 1.25 + Math.floor(i / 2) * 1.85;
@@ -289,8 +289,8 @@ async function build(applyThemePath) {
   s = pres.addSlide({ masterName: 'Closing dark', sectionTitle: 'Close' });
   s.addText('Limits and next steps', { placeholder: 'title' });
   const cols = [
-    ['Limits today', C.accent3, ['No live prices, stock or checkout', 'Small corpus and team-written tests', 'Local 3B model is slow on a laptop CPU', 'Image models are research only']],
-    ['Next steps', HEX.accent2, ['Licensed merchant feeds with timestamps', 'Independent evaluation with real shoppers', 'Wider, regularly re-checked guidance', 'Label OCR tested on more packs']],
+    ['Limits today', C.accent3, ['Dated prices; verify stock and checkout', 'Small corpus and team-written tests', 'Local 3B model is slow on a laptop CPU', 'Image models are research only']],
+    ['Next steps', HEX.accent2, ['Verify product variants and final prices', 'Independent evaluation with real shoppers', 'Wider, regularly re-checked guidance', 'Label OCR tested on more packs']],
   ];
   for (let i = 0; i < 2; i++) {
     const x = 0.5 + i * 4.6;
@@ -298,7 +298,7 @@ async function build(applyThemePath) {
     s.addText(cols[i][2].map((t, j) => ({ text: t, options: { bullet: { indent: 15 }, breakLine: j < cols[i][2].length - 1 } })),
       { x, y: 1.9, w: 4.2, h: 2.4, fontSize: 16, color: C.background1, paraSpaceAfter: 10, margin: 0, valign: 'top', isTextBox: true, objectName: `${cols[i][0]} list` });
   }
-  s.addText('Recommendation: keep the assistant grounded and narrow, and confirm data access before adding live commerce.', {
+  s.addText('Confirm variants and final prices on retailer sites. No checkout integration.', {
     x: 0.5, y: 4.5, w: 9, h: 0.5, fontSize: 14, italic: true, color: C.accent3, margin: 0, isTextBox: true, objectName: 'Recommendation' });
   s.addNotes('4:40–5:00. Close with the recommendation and invite questions.');
 

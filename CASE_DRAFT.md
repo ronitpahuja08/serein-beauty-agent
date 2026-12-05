@@ -44,7 +44,7 @@ These changes demonstrate actual implementation iterations; they are not a claim
 
 ## Testing and limitations
 
-- **Unit tests:** 58 passing tests cover chunking, retrieval, catalogue matching (including typos), routing, offers, safety replies, citation normalisation and the price adapters, all without a network. A separate interface smoke test covers explicit variant confirmation and observed-price ordering.
+- **Unit tests:** 59 passing tests cover chunking, retrieval, catalogue matching (including typos), routing, offers, safety replies, citation normalisation and the price adapters, all without a network. A separate interface smoke test covers explicit variant confirmation and observed-price ordering.
 - **Retrieval set:** 28 developer-written cases (21 answerable, 7 unrelated), 28/28 at the app settings. Adding lexical rescue raised hit@6 from 20/21 to 21/21 and mean reciprocal rank from 0.952 to 1.000, while keeping 7/7 unrelated questions rejected at the 0.65 floor (`data/retrieval_evaluation.json`).
 - **Journey register:** 37/37 end-to-end cases through the real router and local model, with expected behaviour written before running (`TEST_REGISTER.md`).
 - **UI smoke tests:** Streamlit AppTest checks of the chat, library, offers and label pages.
@@ -53,4 +53,4 @@ All test sets are written by the team. They check routing, honesty wording, sour
 
 ## Final recommendation
 
-Demonstrate a sourced question, an unsupported question, a product record, and the comparison screen while identifying demo offers and dated third-party observations accurately. Confirm exact variants and final prices at the retailer. Present the image experiments as limited research rather than medical diagnosis. Confirm submission format and deadline with faculty before finalising this draft. The existing presentation deck predates the recent price feature and needs its no-live-prices wording and test count updated before presenting.
+Demonstrate a sourced question, an unsupported question, a product record, and the comparison screen while identifying demo offers and dated third-party observations accurately. Confirm exact variants and final prices at the retailer. Present the image experiments as limited research rather than medical diagnosis. Confirm submission format and deadline with faculty before finalising this draft. The presentation was updated to describe dated prices and the current unit-test count; visually rehearse it before presenting.

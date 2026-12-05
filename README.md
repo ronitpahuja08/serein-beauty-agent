@@ -52,7 +52,7 @@ The product-data source is Open Beauty Facts, © Open Beauty Facts contributors.
 
 Last run on 5 December 2026, on the final code:
 
-- 58 unit tests pass (no network).
+- 59 unit tests pass (no network).
 - Retrieval set: 28/28 at the app settings; lexical rescue raised hit@6 from 20/21 to 21/21 while keeping 7/7 unrelated questions rejected.
 - Journey register: 37/37 with Local Ollama (`TEST_REGISTER.md`).
 - Prompt experiment: answers that had to fall back to a source excerpt dropped from 6/10 (first prompt) to 1/10 (compact prompt with a worked example and the sentence-level support check).

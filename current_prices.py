@@ -2,10 +2,27 @@
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 import math
+import re
 import requests
 from price_sources import PriceSourceError, _https_url
 
 ENDPOINT = 'https://mcp.priceinindia.website/mcp'
+
+def variant_warnings(items):
+    """Flag visible conflicts; incomplete provider titles cannot establish identity."""
+    quantities, strengths = set(), set()
+    for item in items:
+        title = item.get('title') or ''
+        for value, unit in re.findall(r'(?i)\b(\d+(?:\.\d+)?)\s*(ml|g|gm|grams?)\b', title):
+            quantities.add((Decimal(value), 'ml' if unit.lower() == 'ml' else 'g'))
+        for value in re.findall(r'(?<!\d)(\d+(?:\.\d+)?)\s*%', title):
+            strengths.add(Decimal(value))
+    warnings = []
+    if len(quantities) > 1: warnings.append('Selected listing titles contain different quantities or units; check pack sizes carefully.')
+    if len(strengths) > 1: warnings.append('Selected listing titles contain different percentages; check formulations carefully.')
+    if any(re.search(r'(?i)\b(?:bundle|combo|pack of\s*[2-9]|set of\s*[2-9])\b', item.get('title') or '') for item in items):
+        warnings.append('A selected title may be a bundle or multipack; check each listing carefully.')
+    return warnings
 
 def search_current_prices(query):
     query = query.strip()

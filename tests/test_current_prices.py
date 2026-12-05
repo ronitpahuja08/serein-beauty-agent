@@ -6,7 +6,7 @@ from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from current_prices import search_current_prices, compare_selected
+from current_prices import search_current_prices, compare_selected, variant_warnings
 from price_sources import PriceSourceError
 
 class Response:
@@ -59,5 +59,10 @@ class CurrentPricesTests(unittest.TestCase):
                                               {'price':Decimal('1'),'currency':'INR','in_stock':True}])
         self.assertEqual(ranked,[])
         self.assertEqual(len(excluded),2)
+
+    def test_visible_variant_conflicts_are_warned(self):
+        warnings = variant_warnings([{'title':'Serum 5% 30 ml'}, {'title':'Serum 10% 50ml pack of 2'}])
+        self.assertEqual(len(warnings), 3)
+        self.assertEqual(variant_warnings([{'title':'Cleanser 125 ml'},{'title':'Cleanser 125ml'}]), [])
 
 if __name__ == '__main__': unittest.main()
