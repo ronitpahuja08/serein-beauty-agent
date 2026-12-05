@@ -216,6 +216,8 @@ def handle_discovery(query, concerns, ctx):
     if 'sensitive' in concerns:
         exfoliants = {'salicylic acid','glycolic acid','lactic acid'}
         pool = [p for p in pool if not set(p['actives']) & exfoliants]
+    if ptype == 'serum':
+        pool = [p for p in pool if re.search(r'\bserums?\b',catalog.fold(p['name']))]
     if ptype == 'exfoliator':
         pool = [p for p in pool if p['brand'] != 'Unknown'
                 and re.search(r'\b(?:facial|face|cleanser)\b',p['name'],re.I)
