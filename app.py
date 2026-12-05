@@ -198,7 +198,7 @@ elif page=='Compare offers':
                 else: st.info('A delivery fee is unknown, so the lowest delivered total cannot be determined.')
 
     elif mode=='Recent retailer search':
-        from current_prices import search_current_prices
+        from current_prices import search_current_prices, compare_selected
         st.info('Free search via independent provider PriceInIndia. Your search is sent to the provider. Its prices are observations, not live checkout quotes; links may be affiliate links.')
         st.caption('The provider says it refreshes prices hourly. Delivery, PIN-specific availability, coupons and bank offers are not included. Verify each size, pack and retailer price before buying.')
         current_query=st.text_input('Search products and retailers',placeholder='e.g. Cetaphil gentle cleanser 125 ml')
@@ -207,11 +207,13 @@ elif page=='Compare offers':
                 with st.spinner('Searching retailer listings…'):
                     st.session_state.current_price_rows=search_current_prices(current_query)
                 st.session_state.current_price_searched=True;st.session_state.current_price_query=current_query.strip()
+                st.session_state.current_price_generation=st.session_state.get('current_price_generation',0)+1
             except PriceSourceError as exc:
                 st.error(str(exc));st.session_state.current_price_rows=[];st.session_state.current_price_searched=False
         if st.session_state.get('current_price_searched'):
             st.caption('Results for: ' + st.session_state.get('current_price_query',''))
-        for item in st.session_state.get('current_price_rows',[]):
+        selected_current=[]
+        for index,item in enumerate(st.session_state.get('current_price_rows',[])):
             with st.expander(f"{item['store']} · {item['title']}"):
                 st.write('**Item price:**', f"{item['currency'] or 'currency unknown'} {item['price']:.2f}" if item['price'] is not None else 'Unknown')
                 st.write('**Last observed (UTC):**',item['observed_at'] or 'Unknown', ' · **Stock:**', 'Available at observation' if item['in_stock'] is True else ('Out of stock at observation' if item['in_stock'] is False else 'Unknown'))
@@ -219,6 +221,21 @@ elif page=='Compare offers':
                 st.caption('Shipping and final total are unknown. This listing may be a different size, formulation or bundle from other results.')
                 if item['url']: st.link_button('Open offer',item['url'])
                 if item['source_url']: st.link_button('Provider listing details',item['source_url'])
+                if st.checkbox('Select this listing to compare',key=f"price_select_{st.session_state.get('current_price_generation',0)}_{index}"):
+                    selected_current.append(item)
+        if selected_current:
+            st.markdown('**Compare selected listings**')
+            st.caption('First open the listings and check the exact size, formulation, shade and pack count. The provider does not verify product equivalence.')
+            confirmed=st.checkbox('I checked that these listings are for the same exact product and pack',key=f"price_confirm_{st.session_state.get('current_price_generation',0)}")
+            if confirmed and len(selected_current)>=2:
+                ranked,excluded=compare_selected(selected_current)
+                if len(ranked)>=2:
+                    st.dataframe([{'Store':x['store'],'Listing':x['title'],'Item price (₹)':f"{x['price']:.2f}",'Observed (UTC)':x['observed_at']} for x in ranked],hide_index=True,width='stretch')
+                    st.caption('Sorted by observed item price only. Delivery, coupons and final checkout totals are unknown; verify availability and price at each store.')
+                else: st.info('At least two selected listings need a recent INR price and known in-stock status to compare.')
+                for item,reason in excluded:
+                    st.caption(f"Excluded {item['store']} · {item['title']}: {reason}.")
+            elif confirmed: st.info('Select at least two listings to compare.')
         if st.session_state.get('current_price_searched') and not st.session_state.get('current_price_rows'):
             st.info('No listings returned for this search.')
 

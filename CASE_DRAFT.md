@@ -10,7 +10,7 @@ People shopping for beauty and personal-care products may need to compare varian
 
 **Guidance.** 21 passages paraphrased from American Academy of Dermatology, NHS and DermNet pages (acne, sunscreen, oily, dry and sensitive skin, dark spots on darker skin, rosacea, atopic eczema, contact dermatitis, dandruff), each with its URL, publisher and the date checked (5 December 2026).
 
-**Offers.** 11 clearly fictional demo offers with an "as of" date. No live merchant prices are used or claimed.
+**Offers.** 11 clearly fictional demo offers with an "as of" date. A separate free PriceInIndia search retrieves third-party dated retailer observations. Users can select listings and confirm they are the same variant before item prices are sorted. Delivery is unknown and prices can change; these are not guaranteed live checkout prices. Rewalto key-backed search has not been tested.
 
 Sources: https://github.com/openfoodfacts/openbeautyfacts ; https://www.aad.org ; https://www.nhs.uk ; https://dermnetnz.org
 
@@ -18,7 +18,7 @@ Sources: https://github.com/openfoodfacts/openbeautyfacts ; https://www.aad.org 
 
 We chose a local-first RAG system to meet the brief and avoid a paid API dependency. Guidance text is split into sentence-packed chunks of up to 700 characters with one sentence of overlap; product records use 700-character chunks with 100 characters of overlap (330 chunks in total). Chunks are embedded locally with `nomic-embed-text`, stored as normalised vectors, and retrieved by cosine similarity (top 6, floor 0.65). A rare exact term such as "adapalene" can rescue a passage slightly below the floor. The local model (Qwen 2.5 3B) writes 2–4 sentences from numbered sources, and a claim-level check removes any sentence whose content words cannot be matched to a cited passage. The 0.65 cutoff and the rescue rule are prototype settings tuned on a small developer-written set; they are not a calibrated safety guarantee. Gemini is an optional, separately configured provider.
 
-Before any model runs, a deterministic router handles safety referrals, size clarification, offers, concern discovery and named products from structured data. Exact ingredient matching is a text search and does not prove absence. Alternatives list stated differences; they are not proven substitutes. Offer comparison uses fictional demo data only.
+Before any model runs, a deterministic router handles safety referrals, size clarification, offers, concern discovery and named products from structured data. Exact ingredient matching is a text search and does not prove absence. Alternatives list stated differences; they are not proven substitutes. The chat's offer route uses demo data; the separate comparison page can also search third-party observations.
 
 ## Prompt iteration and changes
 
@@ -44,7 +44,7 @@ These changes demonstrate actual implementation iterations; they are not a claim
 
 ## Testing and limitations
 
-- **Unit tests:** 53 passing tests cover chunking, retrieval, catalogue matching (including typos), routing, offers, safety replies, citation normalisation and the price adapter, all without a network.
+- **Unit tests:** 58 passing tests cover chunking, retrieval, catalogue matching (including typos), routing, offers, safety replies, citation normalisation and the price adapters, all without a network. A separate interface smoke test covers explicit variant confirmation and observed-price ordering.
 - **Retrieval set:** 28 developer-written cases (21 answerable, 7 unrelated), 28/28 at the app settings. Adding lexical rescue raised hit@6 from 20/21 to 21/21 and mean reciprocal rank from 0.952 to 1.000, while keeping 7/7 unrelated questions rejected at the 0.65 floor (`data/retrieval_evaluation.json`).
 - **Journey register:** 37/37 end-to-end cases through the real router and local model, with expected behaviour written before running (`TEST_REGISTER.md`).
 - **UI smoke tests:** Streamlit AppTest checks of the chat, library, offers and label pages.
@@ -53,4 +53,4 @@ All test sets are written by the team. They check routing, honesty wording, sour
 
 ## Final recommendation
 
-Demonstrate a sourced question, an unsupported question, a product record, and the comparison screen while explicitly identifying fictional or manually entered offers. Present the image experiments as limited research rather than medical diagnosis. Confirm submission format and deadline with faculty before finalising this draft.
+Demonstrate a sourced question, an unsupported question, a product record, and the comparison screen while identifying demo offers and dated third-party observations accurately. Confirm exact variants and final prices at the retailer. Present the image experiments as limited research rather than medical diagnosis. Confirm submission format and deadline with faculty before finalising this draft. The existing presentation deck predates the recent price feature and needs its no-live-prices wording and test count updated before presenting.

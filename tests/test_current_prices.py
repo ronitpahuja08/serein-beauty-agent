@@ -2,10 +2,11 @@ import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+from decimal import Decimal
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from current_prices import search_current_prices
+from current_prices import search_current_prices, compare_selected
 from price_sources import PriceSourceError
 
 class Response:
@@ -41,5 +42,22 @@ class CurrentPricesTests(unittest.TestCase):
     def test_provider_error_is_not_empty_success(self):
         with patch('current_prices.requests.post', return_value=Response({'error':{'message':'fail'}})):
             with self.assertRaises(PriceSourceError): search_current_prices('test')
+
+    def test_compare_excludes_stale_unknown_stock_and_currency(self):
+        now = datetime(2026, 12, 5, tzinfo=timezone.utc)
+        def item(price, age, stock=True, currency='INR'):
+            return {'price':Decimal(price),'currency':currency,'in_stock':stock,'observed_at':(now-timedelta(hours=age)).isoformat()}
+        a, b = item('300',2), item('200',4)
+        old, no_stock, foreign, future = item('10',49), item('20',1,None), item('30',1,True,'USD'), item('40',-1)
+        ranked, excluded = compare_selected([a,old,no_stock,b,foreign,future], now)
+        self.assertEqual(ranked,[b,a])
+        self.assertEqual(len(excluded),4)
+        self.assertIn('Observation old or unknown',[reason for _,reason in excluded])
+
+    def test_compare_rejects_nonfinite_and_missing_timestamp(self):
+        ranked, excluded = compare_selected([{'price':Decimal('NaN'),'currency':'INR','in_stock':True},
+                                              {'price':Decimal('1'),'currency':'INR','in_stock':True}])
+        self.assertEqual(ranked,[])
+        self.assertEqual(len(excluded),2)
 
 if __name__ == '__main__': unittest.main()

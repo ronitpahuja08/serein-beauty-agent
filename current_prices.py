@@ -47,3 +47,32 @@ def search_current_prices(query):
                      'in_stock':not stock if type(stock) is bool else None, 'url':_https_url(item.get('productUrl')),
                      'source_url':_https_url(item.get('productPageUrl'))})
     return rows
+
+def compare_selected(items, now=None):
+    """Sort explicitly selected observations, excluding unusable prices.
+
+    The caller must establish variant identity. This ranks item prices only;
+    it cannot establish a cheapest delivered or current checkout price.
+    """
+    now = now or datetime.now(timezone.utc)
+    eligible, excluded = [], []
+    for item in items:
+        reason = None
+        price = item.get('price')
+        if not isinstance(price, Decimal) or not price.is_finite() or price <= 0:
+            reason = 'Price unknown'
+        elif item.get('currency') != 'INR':
+            reason = 'Currency unknown or not INR'
+        elif item.get('in_stock') is not True:
+            reason = 'Stock unknown or unavailable'
+        else:
+            try:
+                observed = datetime.fromisoformat(item.get('observed_at') or '')
+                if observed.tzinfo is None: raise ValueError('missing timezone')
+                age = (now - observed).total_seconds()
+                if age < -300 or age > 48 * 3600: reason = 'Observation old or unknown'
+            except (ValueError, TypeError, OverflowError):
+                reason = 'Observation old or unknown'
+        if reason: excluded.append((item, reason))
+        else: eligible.append(item)
+    return sorted(eligible, key=lambda x: x['price']), excluded

@@ -31,7 +31,7 @@ The default answer model is the free local Qwen 2.5 3B through Ollama. A source-
 
 - RAG: 21 educational passages (12 full-page paraphrases of AAD, NHS and DermNet pages, checked 5 December 2026) plus product records are chunked (guidance: sentence-packed ≤700 characters with one-sentence overlap; products: 700/100 characters), embedded with local nomic-embed-text, stored in `data/index.npz` and retrieved by cosine similarity with a 0.65 floor, plus a small lexical rescue for rare exact terms such as “adapalene”. Local Qwen 2.5 3B generates answers from retrieved passages; answers without valid citation markers fall back to the source excerpt. Gemini is optional and has not been tested without a key.
 - Product library: real snapshot data from Open Beauty Facts, with source links, filters for type, listed active, India tag and fragrance. Product type, size and listed actives are derived deterministically in `catalog.py`. Not independently validated for Indian availability. Run `python fetch_products.py` to refresh; the next chat question rebuilds the index.
-- Offer comparison: **fictional sample prices and retailers** (`data/demo_offers.json`, each row stamped “fictional sample”), user-entered prices, recent PriceInIndia search results, or dated Rewalto observations (key-backed search untested). PriceInIndia search needs no key and returns dated observations across retailers including Nykaa; the provider says it refreshes hourly. Results can be different variants or bundles, exclude delivery and discounts, and may change before checkout. Its links may be affiliate links. Serein does not automatically determine matching variants or the cheapest final total. No checkout is connected.
+- Offer comparison: **fictional sample prices and retailers** (`data/demo_offers.json`, each row stamped “fictional sample”), user-entered prices, recent PriceInIndia search results, or dated Rewalto observations (key-backed search untested). PriceInIndia search needs no key and returns dated observations across retailers including Nykaa; the provider says it refreshes hourly. Users can select listings and explicitly confirm that the exact product and pack match; the app then sorts eligible, in-stock INR item prices observed within 48 hours. It excludes unknown, stale and unavailable observations and never claims a lowest delivered total. Results can be different variants or bundles, exclude delivery and discounts, and may change before checkout. Its links may be affiliate links. No checkout is connected.
 - Ingredient checker: exact text matching; failure to match is not proof an ingredient is absent. Optional Gemini image transcription must be checked against the original label.
 - Medical: educational information only; not diagnosis or personalised treatment. Experimental image models are not connected to the assistant.
 
@@ -43,7 +43,7 @@ From this folder, with dependencies installed:
 - `python tests/prompt_experiment.py` — compares three answer prompts on ten questions → `data/prompt_experiment.json` (slow on CPU).
 - `python tests/evaluate_retrieval.py` — retrieval smoke set plus a threshold / boost / lexical-rescue comparison → `data/retrieval_evaluation.json`.
 - `python tests/evaluate_journeys.py "Local Ollama"` — 37-case end-to-end journey register through the real router and model → `data/test_register.json` and `TEST_REGISTER.md`.
-- From the parent `tell-m` folder: `python outputs/beauty-agent/tests/ui_smoke.py` (also `chat_smoke.py`, `offers_smoke.py`, `price_ui_smoke.py`) — Streamlit AppTest smoke tests.
+- From the parent `tell-m` folder: `python outputs/beauty-agent/tests/ui_smoke.py` (also `chat_smoke.py`, `offers_smoke.py`, `price_ui_smoke.py`, `current_price_ui_smoke.py`) — Streamlit AppTest smoke tests.
 
 The product-data source is Open Beauty Facts, © Open Beauty Facts contributors. Its database is available under ODbL; review https://world.openbeautyfacts.org/terms-of-use and applicable share-alike/attribution obligations before reuse. Individual images have separate terms.
 
@@ -52,7 +52,7 @@ The product-data source is Open Beauty Facts, © Open Beauty Facts contributors.
 
 Last run on 5 December 2026, on the final code:
 
-- 53 unit tests pass (no network).
+- 58 unit tests pass (no network).
 - Retrieval set: 28/28 at the app settings; lexical rescue raised hit@6 from 20/21 to 21/21 while keeping 7/7 unrelated questions rejected.
 - Journey register: 37/37 with Local Ollama (`TEST_REGISTER.md`).
 - Prompt experiment: answers that had to fall back to a source excerpt dropped from 6/10 (first prompt) to 1/10 (compact prompt with a worked example and the sentence-level support check).
