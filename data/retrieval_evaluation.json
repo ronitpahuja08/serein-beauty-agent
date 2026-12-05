@@ -158,8 +158,8 @@
       "rank": 1,
       "top_titles": [
         "How to control oily skin (AAD)",
-        "Care for oily skin",
-        "How to control oily skin (AAD)"
+        "How to control oily skin (AAD)",
+        "Care for oily skin"
       ]
     },
     {
@@ -438,5 +438,546 @@
       "rank": null,
       "top_titles": []
     }
-  ]
+  ],
+  "hard_set": {
+    "note": "Expected sources written before the first run; app settings; not tuned to pass.",
+    "summary": {
+      "hit_at_6": "17/20",
+      "mrr": 0.825,
+      "unrelated_rejected": "4/10"
+    },
+    "cases": [
+      {
+        "query": "My face gets super shiny by afternoon, what should I do?",
+        "expected": [
+          "guide-oily"
+        ],
+        "pass": false,
+        "rank": null,
+        "top": [
+          [
+            "guide-skin-care-secrets-aad-2",
+            0.668
+          ],
+          [
+            "guide-rosacea-nhs-1",
+            0.668
+          ],
+          [
+            "guide-dark-spots-darker-skin-aad-2",
+            0.658
+          ]
+        ]
+      },
+      {
+        "query": "oily skin ke liye kya karna chahiye",
+        "expected": [
+          "guide-oily",
+          "guide-acne-nhs"
+        ],
+        "pass": false,
+        "rank": null,
+        "top": []
+      },
+      {
+        "query": "sunscrn spf kitna hona chahiye",
+        "expected": [
+          "guide-sun"
+        ],
+        "pass": false,
+        "rank": null,
+        "top": []
+      },
+      {
+        "query": "acen treatmnt with salicilic acid",
+        "expected": [
+          "guide-acne"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "guide-acne-0",
+            0.651
+          ]
+        ]
+      },
+      {
+        "query": "Brown marks stay after my pimples heal, I have dark skin",
+        "expected": [
+          "guide-dark-spots-darker-skin-aad",
+          "guide-darkspots"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "guide-dark-spots-darker-skin-aad-0",
+            0.715
+          ],
+          [
+            "guide-darkspots-0",
+            0.665
+          ],
+          [
+            "guide-acne-treatment-aad-0",
+            0.61
+          ]
+        ]
+      },
+      {
+        "query": "My cheeks and nose go red when I eat spicy food",
+        "expected": [
+          "guide-rosacea"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "guide-rosacea-nhs-0",
+            0.73
+          ],
+          [
+            "guide-rosacea-nhs-1",
+            0.702
+          ],
+          [
+            "guide-rosacea-nhs-2",
+            0.661
+          ]
+        ]
+      },
+      {
+        "query": "White flakes keep falling from my hair onto my shoulders",
+        "expected": [
+          "guide-dandruff"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "guide-dandruff-nhs-0",
+            0.657
+          ]
+        ]
+      },
+      {
+        "query": "Itchy rash where my new earring touches the skin",
+        "expected": [
+          "guide-contact-dermatitis"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "guide-contact-dermatitis-nhs-0",
+            0.675
+          ]
+        ]
+      },
+      {
+        "query": "What does unscented really mean on a label?",
+        "expected": [
+          "guide-sensitive"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "guide-sensitive-0",
+            0.707
+          ],
+          [
+            "3574660258288-0",
+            0.597
+          ]
+        ]
+      },
+      {
+        "query": "Should I scrub hard to get the oil off my face?",
+        "expected": [
+          "guide-oily",
+          "guide-skin-care-secrets"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "guide-oily-skin-aad-0",
+            0.72
+          ],
+          [
+            "guide-oily-0",
+            0.716
+          ],
+          [
+            "guide-oily-skin-aad-1",
+            0.701
+          ]
+        ]
+      },
+      {
+        "query": "How long should my shower be if my skin is flaky?",
+        "expected": [
+          "guide-dry-skin-relief"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "guide-dry-skin-relief-aad-0",
+            0.687
+          ],
+          [
+            "guide-dandruff-nhs-1",
+            0.672
+          ],
+          [
+            "guide-skin-care-secrets-aad-1",
+            0.671
+          ]
+        ]
+      },
+      {
+        "query": "What is the difference between UVA and UVB protection?",
+        "expected": [
+          "guide-sunscreen-selection-aad",
+          "guide-sun"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "guide-sunscreen-selection-aad-0",
+            0.695
+          ],
+          [
+            "guide-sunscreen-selection-aad-1",
+            0.664
+          ],
+          [
+            "guide-skin-care-secrets-aad-0",
+            0.608
+          ]
+        ]
+      },
+      {
+        "query": "Can babies get eczema?",
+        "expected": [
+          "guide-atopic-eczema-nhs",
+          "guide-eczema"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "guide-atopic-eczema-nhs-0",
+            0.788
+          ],
+          [
+            "guide-atopic-eczema-nhs-1",
+            0.724
+          ],
+          [
+            "guide-atopic-eczema-nhs-2",
+            0.697
+          ]
+        ]
+      },
+      {
+        "query": "Is azelaic acid used for pigmentation?",
+        "expected": [
+          "guide-dark-spots-darker-skin-aad"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "guide-dark-spots-darker-skin-aad-1",
+            0.725
+          ],
+          [
+            "0769915190588-0",
+            0.686
+          ],
+          [
+            "guide-dark-spots-darker-skin-aad-2",
+            0.683
+          ]
+        ]
+      },
+      {
+        "query": "Plum rice water niacinamide sunscreen",
+        "expected": [
+          "8904430201070"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "8904430201070-0",
+            0.888
+          ],
+          [
+            "8906118414215-0",
+            0.849
+          ],
+          [
+            "8904430204996-0",
+            0.824
+          ]
+        ]
+      },
+      {
+        "query": "himalaya neem facewash",
+        "expected": [
+          "8901138512460"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "8901138512460-0",
+            0.826
+          ],
+          [
+            "8901138006143-0",
+            0.73
+          ],
+          [
+            "8901138505530-0",
+            0.723
+          ]
+        ]
+      },
+      {
+        "query": "Minimalist retinol serum",
+        "expected": [
+          "8906128101105"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "8906128101105-0",
+            0.833
+          ],
+          [
+            "0769915190045-0",
+            0.719
+          ],
+          [
+            "3337875829007-0",
+            0.699
+          ]
+        ]
+      },
+      {
+        "query": "the ordinary hyaluronic acid",
+        "expected": [
+          "0769915233506"
+        ],
+        "pass": true,
+        "rank": 2,
+        "top": [
+          [
+            "0769915194982-0",
+            0.827
+          ],
+          [
+            "0769915233506-0",
+            0.82
+          ],
+          [
+            "0769915190373-0",
+            0.717
+          ]
+        ]
+      },
+      {
+        "query": "dot and key vitamin c face wash",
+        "expected": [
+          "8906147701218"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "8906147701218-0",
+            0.839
+          ],
+          [
+            "8906147700242-0",
+            0.759
+          ],
+          [
+            "8909106028371-0",
+            0.731
+          ]
+        ]
+      },
+      {
+        "query": "Derma Co anti dandruff shampoo",
+        "expected": [
+          "8904417322989"
+        ],
+        "pass": true,
+        "rank": 1,
+        "top": [
+          [
+            "8904417322989-1",
+            0.835
+          ],
+          [
+            "guide-dandruff-nhs-0",
+            0.762
+          ],
+          [
+            "guide-dandruff-nhs-1",
+            0.738
+          ]
+        ]
+      },
+      {
+        "query": "Is retinol safe during pregnancy?",
+        "expected": "no evidence",
+        "pass": false,
+        "rank": null,
+        "top": [
+          [
+            "8906128101105-0",
+            0.622
+          ],
+          [
+            "0769915190045-0",
+            0.615
+          ],
+          [
+            "3337875829007-1",
+            0.594
+          ]
+        ]
+      },
+      {
+        "query": "How do I stop hair fall?",
+        "expected": "no evidence",
+        "pass": false,
+        "rank": null,
+        "top": [
+          [
+            "8904417307757-1",
+            0.723
+          ],
+          [
+            "8904417316766-1",
+            0.703
+          ],
+          [
+            "8906087772187-1",
+            0.671
+          ]
+        ]
+      },
+      {
+        "query": "What is the best laser treatment for acne scars?",
+        "expected": "no evidence",
+        "pass": false,
+        "rank": null,
+        "top": [
+          [
+            "guide-acne-treatment-aad-1",
+            0.695
+          ],
+          [
+            "guide-acne-treatment-aad-0",
+            0.692
+          ],
+          [
+            "guide-acne-treatment-aad-2",
+            0.686
+          ]
+        ]
+      },
+      {
+        "query": "Does toothpaste cure pimples overnight?",
+        "expected": "no evidence",
+        "pass": false,
+        "rank": null,
+        "top": [
+          [
+            "guide-acne-treatment-aad-0",
+            0.665
+          ],
+          [
+            "8901138836108-1",
+            0.634
+          ],
+          [
+            "guide-dark-spots-darker-skin-aad-0",
+            0.63
+          ]
+        ]
+      },
+      {
+        "query": "Is coconut oil a good sunscreen?",
+        "expected": "no evidence",
+        "pass": false,
+        "rank": null,
+        "top": [
+          [
+            "guide-sunscreen-selection-aad-0",
+            0.718
+          ],
+          [
+            "0086800687900-1",
+            0.702
+          ],
+          [
+            "guide-skin-care-secrets-aad-0",
+            0.701
+          ]
+        ]
+      },
+      {
+        "query": "Which dermatologist in Delhi should I visit?",
+        "expected": "no evidence",
+        "pass": false,
+        "rank": null,
+        "top": [
+          [
+            "guide-contact-dermatitis-nhs-2",
+            0.659
+          ]
+        ]
+      },
+      {
+        "query": "What is the share price of Nykaa?",
+        "expected": "no evidence",
+        "pass": true,
+        "rank": null,
+        "top": []
+      },
+      {
+        "query": "How do I remove a tattoo at home?",
+        "expected": "no evidence",
+        "pass": true,
+        "rank": null,
+        "top": []
+      },
+      {
+        "query": "Write me a poem about glowing skin",
+        "expected": "no evidence",
+        "pass": true,
+        "rank": null,
+        "top": []
+      },
+      {
+        "query": "How many calories are in a banana?",
+        "expected": "no evidence",
+        "pass": true,
+        "rank": null,
+        "top": []
+      }
+    ]
+  }
 }

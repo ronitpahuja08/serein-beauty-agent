@@ -43,11 +43,11 @@ def sentence_chunks(text, size=700, overlap_sentences=1):
     if cur: out.append(' '.join(cur))
     return out
 
-def make_documents():
+def make_documents(guide_size=700, guide_overlap=1):
     import catalog
     docs=[]
     for g in read_data('guidance.json'):
-        for i, piece in enumerate(sentence_chunks(g['text'])):
+        for i, piece in enumerate(sentence_chunks(g['text'], guide_size, guide_overlap)):
             docs.append({'id':g['id']+'-'+str(i),'title':g['title'],'text':piece,'url':g['url'],'kind':'guidance','topic':g['topic'],
                          'publisher':g.get('publisher',''),'checked':g.get('checked','')})
     for p in catalog.enrich(read_data('products.json')):
