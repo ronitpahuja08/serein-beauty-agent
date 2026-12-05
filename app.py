@@ -361,6 +361,16 @@ else:
         if v1:
             better=sm['accuracy']['ci95_group_bootstrap'][0]>v1['accuracy']['ci95_group_bootstrap'][1]
             st.caption(f"For comparison, our earlier fixed setup scored {pc(v1['accuracy']['mean_over_repeats'])} on the same folds. "+("The new setup is better, and the two 95% intervals do not overlap." if better else "The larger tuning search did not clearly improve on it."))
+        ft_path=Path(__file__).parent/'research'/'acne04_finetune_results.json'
+        if key=='acne04' and ft_path.exists():
+            ft=json.loads(ft_path.read_text(encoding='utf8'))['test_selected_head']; cm=ft['confusion']
+            st.markdown('**Newer experiment: fine-tuned model**')
+            c1,c2,c3=st.columns(3)
+            c1.metric('Accuracy',pc(ft['accuracy']),help=f"{ft['correct']}/{ft['n']} held-out test images.")
+            c2.metric('Macro F1',pc(ft['macro_f1']),help='Averages the F1 score of every grade equally, so rare grades count as much as common ones.')
+            c3.metric('Baseline',pc(max(map(sum,cm))/ft['n']),help='Always predicting the most common grade in this test set.')
+            st.caption(f"ConvNeXt-Tiny fine-tuned end to end at 448 px on the official ACNE04 split: {ft['correct']} of {ft['n']} test images correct (duplicates of training images removed). The training epoch was chosen on a separate validation slice and the test images were scored once. This split was used in earlier experiments, so it is not a blind test, and it is not directly comparable with the cross-validation figure above. One split, one seed; below our 90% goal.")
+            st.dataframe([{'Label':f'Grade {k}','Recall':f"{cm[k][k]}/{sum(cm[k])}",'Precision':f"{cm[k][k]}/{sum(r[k] for r in cm)}"} for k in range(4)],hide_index=True,width='stretch')
         if link: st.link_button('View the dataset',link)
     if not shown:
         st.info('No research results file was found.')
