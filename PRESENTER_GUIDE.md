@@ -1,6 +1,6 @@
 # Serein: five-minute presenter guide
 
-Use `Serein_Business_Technical_Deck.pptx`. Slides 1–10 are the main presentation; slides 11–17 are technical backup for faculty questions. The figures describe this prototype and its developer-written tests, not business traction or clinical validation. The deck passed structural and geometry checks, but a visual render was unavailable here: open it on the presentation computer and check every slide before presenting.
+Use the nine-slide `Serein_Final_Presentation.pptx`. The figures come from the prototype's developer-written tests. Open the deck on the presentation computer and rehearse the camera flow once.
 
 ## Suggested five-minute delivery
 
@@ -9,10 +9,9 @@ Use `Serein_Business_Technical_Deck.pptx`. Slides 1–10 are the main presentati
 | 0:00–0:35 | 1–2 | Introduce an Indian beauty shopper and the discovery, comparison and trust problems. State that the problem is a hypothesis, not a measured study result. |
 | 0:35–1:05 | 3–4 | Explain the product concept, potential business model and three data categories. Distinguish hypothetical affiliate revenue from existing provider affiliate links. |
 | 1:05–2:05 | 5–6 | Trace the system from Streamlit through routing, chunks, nomic embeddings, the NumPy index, retrieval and grounded generation. Explain why the index is rebuilt when the data changes. |
-| 2:05–2:30 | 7 | Address the 207-product limitation clearly. The separate retailer search can return other listings but does not bring verified product-label evidence into the RAG corpus. |
-| 2:30–3:40 | 8 | Demonstrate a sourced answer and an unsupported question, then retailer search and explicit variant confirmation. Use screenshots if the network is unavailable. |
-| 3:40–4:30 | 9 | Explain the harder retrieval set and a failure. Note the image model is research only, its test is reused and severe recall is 18/35. |
-| 4:30–5:00 | 10 | Close with catalogue expansion, price verification and customer validation as next steps. |
+| 2:05–3:40 | 7 | Show a cited chat answer. Open Photo shopping guide and have a teammate take a picture or upload their backup photo. Select Dry skin and show the sourced moisturiser shortlist. The photo checks quality and the selected concern drives the options. Then show retailer search and explain variant verification. |
+| 3:40–4:30 | 8 | Explain a harder retrieval failure and the separate image research results. Severe recall was 18/35 on the reused test set. |
+| 4:30–5:00 | 9 | Close with catalogue expansion, price verification and customer validation as next steps. |
 
 ## Important technical explanations
 

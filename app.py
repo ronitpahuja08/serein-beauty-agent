@@ -3,9 +3,11 @@ from urllib.parse import quote_plus
 import streamlit as st
 import requests
 from PIL import Image
-from backend import build_index, read_data, ingredient_check, extract_label_with_gemini, extract_label_local, image_quality, analyse_label, health_check
+from backend import build_index, make_documents, read_data, ingredient_check, extract_label_with_gemini, extract_label_local, image_quality, analyse_label, health_check
 import catalog
-from assistant import respond, online_lookup_query
+from assistant import respond, online_lookup_query, handle_discovery
+from online_products import ProductLookupError
+from storefront_products import fetch_storefront_product
 from price_sources import sample_listings, search_listings, PriceSourceError
 
 st.set_page_config(page_title='Serein | Beauty, made clearer', page_icon='✳', layout='wide', initial_sidebar_state='expanded')
@@ -32,7 +34,7 @@ def health(): return health_check()
 with st.sidebar:
     st.markdown('<div class="eyebrow">✳ &nbsp; SEREIN</div>',unsafe_allow_html=True)
     st.caption('A little more clarity for your routine.')
-    page=st.radio('Explore', ['Your assistant','Product library','Compare offers','Ingredient check','Image research'],label_visibility='collapsed')
+    page=st.radio('Explore', ['Your assistant','Photo shopping guide','Product library','Compare offers','Ingredient check','Image research'],label_visibility='collapsed')
     st.divider()
     st.markdown('**Your assistant**')
     provider=st.selectbox('Answer model',['Local Ollama','Quick source summary','Gemini'],help='Local Ollama uses models installed on this computer. Gemini requires GEMINI_API_KEY.')
@@ -120,9 +122,55 @@ if page=='Your assistant':
     if st.session_state.messages and st.button('Start a new conversation'):
         st.session_state.messages=[];st.session_state.clarify=None;st.session_state.focus=None;st.rerun()
 
+elif page=='Photo shopping guide':
+    st.title('Photo shopping guide')
+    st.write('Take a photo or upload one, then tell Serein what you want help shopping for. The photo is checked for basic quality on this app’s server. Your selected concern and the product labels determine the shortlist.')
+    st.caption('Skin conditions and product suitability cannot be determined by this photo check. Photos stay in the app session and are never sent to a model or retailer.')
+    method = st.radio('Photo source', ['Camera', 'Upload'], horizontal=True)
+    photo = st.camera_input('Take a photo') if method == 'Camera' else st.file_uploader('Upload a photo', type=['jpg','jpeg','png'])
+    concern, concern_key, product_type = st.selectbox('What would you like help with?', [
+        ('Dry skin', 'dry', 'moisturiser'), ('Oily skin', 'oily', 'cleanser'),
+        ('Sensitive skin', 'sensitive', 'moisturiser'), ('Breakouts or blackheads', 'acne', 'cleanser'),
+    ], format_func=lambda choice: choice[0])
+    usable = False
+    if photo is not None:
+        try:
+            if photo.size > 5_000_000:
+                raise ValueError('Choose a picture smaller than 5 MB.')
+            with Image.open(io.BytesIO(photo.getvalue())) as preview:
+                if preview.width * preview.height > 16_000_000:
+                    raise ValueError('Choose a picture under 16 megapixels.')
+            quality = image_quality(photo.getvalue())
+            usable = quality['status'] != 'unreadable'
+            if not usable: st.warning('The image has too little detail or contrast. Try again in better light.')
+            elif quality['status'] == 'blurry': st.info('Photo received. It looks soft or blurry.')
+            else: st.success('Photo received and basic quality checked.')
+        except (OSError, ValueError, Image.DecompressionBombError) as exc:
+            st.warning(f'Could not use this photo. {exc}' if isinstance(exc, ValueError) else 'Could not read this photo. Try a JPEG or PNG.')
+    if st.button('Show sourced product options', disabled=not usable):
+        result = handle_discovery(f'{product_type} for {concern.lower()}', [concern_key],
+                                  {'docs':make_documents(), 'products':products, 'provider':'Quick source summary'})
+        st.markdown(result['text'])
+        for number, source in enumerate(result['sources'], 1):
+            st.markdown(f"[{number}. {source['title']}]({source['url']})")
+
 elif page=='Product library':
     st.markdown('<div class="eyebrow">The product library</div>',unsafe_allow_html=True); st.title('Read beyond the front label.')
     st.write('Explore community-contributed product records. Product type, size and the listed actives are derived automatically from each record; details can be incomplete or differ from the product sold in your market—check the packaging before buying.')
+    with st.expander('Look up a Plum or Minimalist product link'):
+        with st.form('brand_product'):
+            product_url = st.text_input('Brand product link')
+            submitted = st.form_submit_button('Read brand listing')
+        if submitted:
+            try:
+                record = fetch_storefront_product(product_url)
+                st.write(record['title'], record['brand'])
+                st.link_button('Open original brand listing', record['url'])
+                if record['variants']: st.dataframe(record['variants'], hide_index=True)
+                else: st.info('The brand did not supply variant details.')
+                st.caption(f"Checked {record['checked']}. See the brand page for ingredients, prices and delivery.")
+            except ProductLookupError as exc:
+                st.warning(str(exc))
     f1,f2,f3=st.columns([2,1,1])
     query=f1.text_input('Search product or brand',placeholder='Try CeraVe, Mamaearth or cleanser')
     types=['All types']+sorted({p['type'] for p in products})
