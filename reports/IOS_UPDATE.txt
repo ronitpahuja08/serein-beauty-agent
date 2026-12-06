@@ -1,0 +1,20 @@
+Serein iPhone update — 6 December 2026
+
+Replaced the obsolete /chat native client with a persistent WKWebView presenting
+this repository's current interface and /api/chat pipeline. No API keys embedded.
+Required profile, 30-day memory, source citations, spelling corrections, consent
+flows, label confirmation, comparisons and image enlargement are shared with web.
+Existing bundle identifier retained. Existing original Xcode project updated too.
+
+Simulator default http://127.0.0.1:8502. On physical devices, configure the latest
+saksham HTTPS deployment, or trusted-LAN rehearsal address; no production URL is
+silently assumed current. Local server gained opt-in --host for LAN rehearsal;
+default remains loopback. External retailer links open in the system browser.
+
+Validation: xcodebuild Debug iphonesimulator: BUILD SUCCEEDED.
+xcodebuild Debug iphoneos CODE_SIGNING_ALLOWED=NO: BUILD SUCCEEDED.
+Installed/launched in booted iPhone simulator; onboarding rendered; native
+Connection settings inspected. Website thumbnail enlargement/reload checked in
+previous change. Actual iPhone provisioning, camera hardware, live hosted Gemini
+and a newly deployed preview have not been verified. This is a web-backed app,
+not an offline/on-device RAG engine. See ios/README.md for device instructions.

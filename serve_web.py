@@ -1,4 +1,5 @@
 """Serve the production frontend and API on localhost for rehearsal."""
+import argparse
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
@@ -25,7 +26,10 @@ class LocalHandler(handler,SimpleHTTPRequestHandler):
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--host', default='127.0.0.1', help='Use 0.0.0.0 only for a trusted Wi-Fi iPhone rehearsal.')
+    args = parser.parse_args()
     root = Path(__file__).with_name('public')
-    with ThreadingHTTPServer(('127.0.0.1',8502),partial(LocalHandler,directory=str(root))) as server:
+    with ThreadingHTTPServer((args.host,8502),partial(LocalHandler,directory=str(root))) as server:
         print('Serein web preview: http://127.0.0.1:8502/',flush=True)
         server.serve_forever()

@@ -10,3 +10,8 @@ data/index.npz
 
 .serein/
 data/guidance-index.npz
+
+# Xcode per-user state and generated build output
+xcuserdata/
+*.xcuserstate
+DerivedData/
