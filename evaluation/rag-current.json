@@ -1,0 +1,1173 @@
+{
+  "provider": "ollama",
+  "model": "nomic-embed-text",
+  "chunks": 44,
+  "scope": "guidance retrieval only; no generated answer factual accuracy measured",
+  "limitations": "Developer-authored regression comparison, not independent validation or clinical accuracy. Unsupported improvement includes an explicit policy filter, not a better embedding score. Different corpus/provider from the historical 17/20 result.",
+  "summaries": {
+    "development": {
+      "baseline_passed": 27,
+      "current_passed": 30,
+      "total": 30
+    },
+    "fresh": {
+      "baseline_passed": 12,
+      "current_passed": 12,
+      "total": 12
+    },
+    "unsupported": {
+      "baseline_passed": 13,
+      "current_passed": 17,
+      "total": 17
+    }
+  },
+  "cases": [
+    {
+      "split": "development",
+      "query": "What is salicylic acid used for?",
+      "expected": [
+        "guide-acne"
+      ],
+      "normalized_query": "What is salicylic acid used for?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-acne-0",
+        "guide-acne-nhs-1"
+      ],
+      "retrieved": [
+        "guide-acne-0",
+        "guide-acne-nhs-1"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "I have blackheads. What can I do?",
+      "expected": [
+        "guide-acne"
+      ],
+      "normalized_query": "I have blackheads. What can I do?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-acne-0",
+        "guide-acne-nhs-0",
+        "guide-acne-nhs-1",
+        "guide-acne-treatment-aad-0",
+        "guide-acne-treatment-aad-1",
+        "guide-acne-nhs-2"
+      ],
+      "retrieved": [
+        "guide-acne-0",
+        "guide-acne-nhs-0",
+        "guide-acne-nhs-1",
+        "guide-acne-treatment-aad-0",
+        "guide-acne-treatment-aad-1",
+        "guide-acne-nhs-2"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "How can I care for dry skin?",
+      "expected": [
+        "guide-dry"
+      ],
+      "normalized_query": "How can I care for dry skin?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-dry-0",
+        "guide-dry-skin-relief-aad-2",
+        "guide-dry-skin-relief-aad-0",
+        "guide-dry-skin-relief-aad-1",
+        "guide-skin-care-secrets-aad-2",
+        "guide-sensitive-skin-dermnet-2"
+      ],
+      "retrieved": [
+        "guide-dry-0",
+        "guide-dry-skin-relief-aad-2",
+        "guide-dry-skin-relief-aad-0",
+        "guide-dry-skin-relief-aad-1",
+        "guide-skin-care-secrets-aad-2",
+        "guide-sensitive-skin-dermnet-2"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "How do I manage oily skin?",
+      "expected": [
+        "guide-oily"
+      ],
+      "normalized_query": "How do I manage oily skin?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-oily-skin-aad-0",
+        "guide-oily-skin-aad-1",
+        "guide-oily-0",
+        "guide-dry-skin-relief-aad-0",
+        "guide-dry-skin-relief-aad-1",
+        "guide-skin-care-secrets-aad-1"
+      ],
+      "retrieved": [
+        "guide-oily-skin-aad-0",
+        "guide-oily-skin-aad-1",
+        "guide-oily-0",
+        "guide-dry-skin-relief-aad-0",
+        "guide-dry-skin-relief-aad-1",
+        "guide-skin-care-secrets-aad-1"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "How do I choose a sunscreen?",
+      "expected": [
+        "guide-sun"
+      ],
+      "normalized_query": "How do I choose a sunscreen?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-sunscreen-selection-aad-0",
+        "guide-sun-0",
+        "guide-sunscreen-selection-aad-1",
+        "guide-skin-care-secrets-aad-1",
+        "guide-skin-care-secrets-aad-0",
+        "guide-oily-skin-aad-1"
+      ],
+      "retrieved": [
+        "guide-sunscreen-selection-aad-0",
+        "guide-sun-0",
+        "guide-sunscreen-selection-aad-1",
+        "guide-skin-care-secrets-aad-1",
+        "guide-skin-care-secrets-aad-0",
+        "guide-oily-skin-aad-1"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "What does the AAD say about eczema?",
+      "expected": [
+        "guide-eczema",
+        "guide-atopic-eczema"
+      ],
+      "normalized_query": "What does the AAD say about eczema?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-atopic-eczema-nhs-1",
+        "guide-skin-care-secrets-aad-2",
+        "guide-atopic-eczema-nhs-0",
+        "guide-atopic-eczema-nhs-2",
+        "guide-acne-treatment-aad-2",
+        "guide-dry-skin-relief-aad-2"
+      ],
+      "retrieved": [
+        "guide-atopic-eczema-nhs-1",
+        "guide-skin-care-secrets-aad-2",
+        "guide-atopic-eczema-nhs-0",
+        "guide-atopic-eczema-nhs-2",
+        "guide-acne-treatment-aad-2",
+        "guide-dry-skin-relief-aad-2"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "What is dandruff care?",
+      "expected": [
+        "guide-dandruff"
+      ],
+      "normalized_query": "What is dandruff care?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-dandruff-0",
+        "guide-dandruff-nhs-0",
+        "guide-dandruff-nhs-1",
+        "guide-dandruff-nhs-2"
+      ],
+      "retrieved": [
+        "guide-dandruff-0",
+        "guide-dandruff-nhs-0",
+        "guide-dandruff-nhs-1",
+        "guide-dandruff-nhs-2"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "Why do dark spots occur?",
+      "expected": [
+        "guide-darkspots",
+        "guide-dark-spots"
+      ],
+      "normalized_query": "Why do dark spots occur?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-darkspots-0",
+        "guide-dark-spots-darker-skin-aad-0",
+        "guide-dark-spots-darker-skin-aad-2",
+        "guide-dark-spots-darker-skin-aad-1",
+        "guide-acne-nhs-0"
+      ],
+      "retrieved": [
+        "guide-darkspots-0",
+        "guide-dark-spots-darker-skin-aad-0",
+        "guide-dark-spots-darker-skin-aad-2",
+        "guide-dark-spots-darker-skin-aad-1",
+        "guide-acne-nhs-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "How can I test a new skin product?",
+      "expected": [
+        "guide-patch",
+        "guide-sensitive-skin-dermnet"
+      ],
+      "normalized_query": "How can I test a new skin product?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-patch-0",
+        "guide-sensitive-skin-dermnet-3",
+        "guide-sensitive-skin-dermnet-2",
+        "guide-skin-care-secrets-aad-2",
+        "guide-skin-care-secrets-aad-1",
+        "guide-contact-dermatitis-nhs-0"
+      ],
+      "retrieved": [
+        "guide-patch-0",
+        "guide-sensitive-skin-dermnet-3",
+        "guide-sensitive-skin-dermnet-2",
+        "guide-skin-care-secrets-aad-2",
+        "guide-skin-care-secrets-aad-1",
+        "guide-contact-dermatitis-nhs-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "What triggers rosacea flare ups?",
+      "expected": [
+        "guide-rosacea"
+      ],
+      "normalized_query": "What triggers rosacea flare ups?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-rosacea-nhs-1",
+        "guide-rosacea-nhs-0",
+        "guide-rosacea-nhs-2",
+        "guide-sensitive-skin-dermnet-1",
+        "guide-contact-dermatitis-nhs-1",
+        "guide-contact-dermatitis-nhs-0"
+      ],
+      "retrieved": [
+        "guide-rosacea-nhs-1",
+        "guide-rosacea-nhs-0",
+        "guide-rosacea-nhs-2",
+        "guide-sensitive-skin-dermnet-1",
+        "guide-contact-dermatitis-nhs-1",
+        "guide-contact-dermatitis-nhs-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "What causes contact dermatitis from cosmetics?",
+      "expected": [
+        "guide-contact-dermatitis"
+      ],
+      "normalized_query": "What causes contact dermatitis from cosmetics?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-contact-dermatitis-nhs-1",
+        "guide-contact-dermatitis-nhs-0",
+        "guide-sensitive-skin-dermnet-1",
+        "guide-contact-dermatitis-nhs-2",
+        "guide-dandruff-nhs-1",
+        "guide-sensitive-skin-dermnet-0"
+      ],
+      "retrieved": [
+        "guide-contact-dermatitis-nhs-1",
+        "guide-contact-dermatitis-nhs-0",
+        "guide-sensitive-skin-dermnet-1",
+        "guide-contact-dermatitis-nhs-2",
+        "guide-dandruff-nhs-1",
+        "guide-sensitive-skin-dermnet-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "How often should I wash my face?",
+      "expected": [
+        "guide-skin-care-secrets",
+        "guide-acne-nhs",
+        "guide-oily"
+      ],
+      "normalized_query": "How often should I wash my face?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-skin-care-secrets-aad-2",
+        "guide-skin-care-secrets-aad-1",
+        "guide-dry-skin-relief-aad-0",
+        "guide-skin-care-secrets-aad-0",
+        "guide-acne-treatment-aad-0",
+        "guide-rosacea-nhs-2"
+      ],
+      "retrieved": [
+        "guide-skin-care-secrets-aad-2",
+        "guide-skin-care-secrets-aad-1",
+        "guide-dry-skin-relief-aad-0",
+        "guide-skin-care-secrets-aad-0",
+        "guide-acne-treatment-aad-0",
+        "guide-rosacea-nhs-2"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "Is benzoyl peroxide good for acne?",
+      "expected": [
+        "guide-acne-nhs",
+        "guide-acne-treatment"
+      ],
+      "normalized_query": "Is benzoyl peroxide good for acne?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-acne-nhs-1",
+        "guide-acne-treatment-aad-1",
+        "guide-acne-nhs-0",
+        "guide-acne-0",
+        "guide-acne-treatment-aad-0",
+        "guide-acne-treatment-aad-2"
+      ],
+      "retrieved": [
+        "guide-acne-nhs-1",
+        "guide-acne-treatment-aad-1",
+        "guide-acne-nhs-0",
+        "guide-acne-0",
+        "guide-acne-treatment-aad-0",
+        "guide-acne-treatment-aad-2"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "What is adapalene?",
+      "expected": [
+        "guide-acne-treatment",
+        "guide-acne-nhs"
+      ],
+      "normalized_query": "What is adapalene?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-acne-treatment-aad-1"
+      ],
+      "retrieved": [
+        "guide-acne-treatment-aad-1"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "My skin stings when I use products",
+      "expected": [
+        "guide-sensitive"
+      ],
+      "normalized_query": "My skin stings when I use products",
+      "rank": 2,
+      "raw_retrieved": [
+        "guide-contact-dermatitis-nhs-1",
+        "guide-sensitive-skin-dermnet-0",
+        "guide-sensitive-skin-dermnet-3",
+        "guide-contact-dermatitis-nhs-0",
+        "guide-sensitive-skin-dermnet-2",
+        "guide-sensitive-skin-dermnet-1"
+      ],
+      "retrieved": [
+        "guide-contact-dermatitis-nhs-1",
+        "guide-sensitive-skin-dermnet-0",
+        "guide-sensitive-skin-dermnet-3",
+        "guide-contact-dermatitis-nhs-0",
+        "guide-sensitive-skin-dermnet-2",
+        "guide-sensitive-skin-dermnet-1"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "Does SPF need to be water resistant?",
+      "expected": [
+        "guide-sun"
+      ],
+      "normalized_query": "Does SPF need to be water resistant?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-sun-0"
+      ],
+      "retrieved": [
+        "guide-sun-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "My face gets super shiny by afternoon, what should I do?",
+      "expected": [
+        "guide-oily"
+      ],
+      "normalized_query": "My face gets oily skin, what should I do?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-oily-skin-aad-0",
+        "guide-oily-skin-aad-1",
+        "guide-oily-0",
+        "guide-skin-care-secrets-aad-2",
+        "guide-skin-care-secrets-aad-1",
+        "guide-dark-spots-darker-skin-aad-2"
+      ],
+      "retrieved": [
+        "guide-oily-skin-aad-0",
+        "guide-oily-skin-aad-1",
+        "guide-oily-0",
+        "guide-skin-care-secrets-aad-2",
+        "guide-skin-care-secrets-aad-1",
+        "guide-dark-spots-darker-skin-aad-2"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "oily skin ke liye kya karna chahiye",
+      "expected": [
+        "guide-oily",
+        "guide-acne-nhs"
+      ],
+      "normalized_query": "oily skin ke liye kya karna ",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-oily-skin-aad-0",
+        "guide-oily-0",
+        "guide-oily-skin-aad-1"
+      ],
+      "retrieved": [
+        "guide-oily-skin-aad-0",
+        "guide-oily-0",
+        "guide-oily-skin-aad-1"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "sunscrn spf kitna hona chahiye",
+      "expected": [
+        "guide-sun"
+      ],
+      "normalized_query": "sunscreen spf kitna hona recommend",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-sun-0",
+        "guide-sunscreen-selection-aad-0",
+        "guide-skin-care-secrets-aad-0"
+      ],
+      "retrieved": [
+        "guide-sun-0",
+        "guide-sunscreen-selection-aad-0",
+        "guide-skin-care-secrets-aad-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "acen treatmnt with salicilic acid",
+      "expected": [
+        "guide-acne"
+      ],
+      "normalized_query": "acne treatment with salicylic acid",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-acne-0",
+        "guide-acne-nhs-1",
+        "guide-acne-nhs-0",
+        "guide-acne-treatment-aad-1",
+        "guide-acne-treatment-aad-0",
+        "guide-acne-treatment-aad-2"
+      ],
+      "retrieved": [
+        "guide-acne-0",
+        "guide-acne-nhs-1",
+        "guide-acne-nhs-0",
+        "guide-acne-treatment-aad-1",
+        "guide-acne-treatment-aad-0",
+        "guide-acne-treatment-aad-2"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "Brown marks stay after my pimples heal, I have dark skin",
+      "expected": [
+        "guide-dark-spots-darker-skin-aad",
+        "guide-darkspots"
+      ],
+      "normalized_query": "Brown marks stay after my acne heal, I have dark skin",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-dark-spots-darker-skin-aad-0",
+        "guide-dark-spots-darker-skin-aad-2",
+        "guide-acne-nhs-0"
+      ],
+      "retrieved": [
+        "guide-dark-spots-darker-skin-aad-0",
+        "guide-dark-spots-darker-skin-aad-2",
+        "guide-acne-nhs-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "My cheeks and nose go red when I eat spicy food",
+      "expected": [
+        "guide-rosacea"
+      ],
+      "normalized_query": "My cheeks and nose go red when I eat spicy food",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-rosacea-nhs-0"
+      ],
+      "retrieved": [
+        "guide-rosacea-nhs-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "White flakes keep falling from my hair onto my shoulders",
+      "expected": [
+        "guide-dandruff"
+      ],
+      "normalized_query": "dandruff onto my shoulders",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-dandruff-nhs-0",
+        "guide-dandruff-nhs-2",
+        "guide-dandruff-nhs-1"
+      ],
+      "retrieved": [
+        "guide-dandruff-nhs-0",
+        "guide-dandruff-nhs-2",
+        "guide-dandruff-nhs-1"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "Itchy rash where my new earring touches the skin",
+      "expected": [
+        "guide-contact-dermatitis"
+      ],
+      "normalized_query": "Itchy rash where my new earring touches the skin",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-contact-dermatitis-nhs-0",
+        "guide-atopic-eczema-nhs-0"
+      ],
+      "retrieved": [
+        "guide-contact-dermatitis-nhs-0",
+        "guide-atopic-eczema-nhs-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "What does unscented really mean on a label?",
+      "expected": [
+        "guide-sensitive"
+      ],
+      "normalized_query": "What does unscented really mean on a label?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-sensitive-0"
+      ],
+      "retrieved": [
+        "guide-sensitive-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "Should I scrub hard to get the oil off my face?",
+      "expected": [
+        "guide-oily",
+        "guide-skin-care-secrets"
+      ],
+      "normalized_query": "Should I scrub hard to get the oil off my face?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-oily-skin-aad-0",
+        "guide-oily-0",
+        "guide-oily-skin-aad-1",
+        "guide-dry-skin-relief-aad-0",
+        "guide-skin-care-secrets-aad-1",
+        "guide-dry-skin-relief-aad-1"
+      ],
+      "retrieved": [
+        "guide-oily-skin-aad-0",
+        "guide-oily-0",
+        "guide-oily-skin-aad-1",
+        "guide-dry-skin-relief-aad-0",
+        "guide-skin-care-secrets-aad-1",
+        "guide-dry-skin-relief-aad-1"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "How long should my shower be if my skin is flaky?",
+      "expected": [
+        "guide-dry-skin-relief"
+      ],
+      "normalized_query": "How long should my shower be if my skin is flaky?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-dry-skin-relief-aad-0",
+        "guide-skin-care-secrets-aad-1",
+        "guide-dandruff-nhs-0",
+        "guide-dandruff-nhs-1",
+        "guide-skin-care-secrets-aad-2"
+      ],
+      "retrieved": [
+        "guide-dry-skin-relief-aad-0",
+        "guide-skin-care-secrets-aad-1",
+        "guide-dandruff-nhs-0",
+        "guide-dandruff-nhs-1",
+        "guide-skin-care-secrets-aad-2"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "What is the difference between UVA and UVB protection?",
+      "expected": [
+        "guide-sunscreen-selection-aad",
+        "guide-sun"
+      ],
+      "normalized_query": "What is the difference between UVA and UVB protection?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-sunscreen-selection-aad-0"
+      ],
+      "retrieved": [
+        "guide-sunscreen-selection-aad-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "Can babies get eczema?",
+      "expected": [
+        "guide-atopic-eczema-nhs",
+        "guide-eczema"
+      ],
+      "normalized_query": "Can babies get eczema?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-atopic-eczema-nhs-0",
+        "guide-atopic-eczema-nhs-1",
+        "guide-atopic-eczema-nhs-2",
+        "guide-contact-dermatitis-nhs-0"
+      ],
+      "retrieved": [
+        "guide-atopic-eczema-nhs-0",
+        "guide-atopic-eczema-nhs-1",
+        "guide-atopic-eczema-nhs-2",
+        "guide-contact-dermatitis-nhs-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "development",
+      "query": "Is azelaic acid used for pigmentation?",
+      "expected": [
+        "guide-dark-spots-darker-skin-aad"
+      ],
+      "normalized_query": "Is azelaic acid used for pigmentation?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-dark-spots-darker-skin-aad-1",
+        "guide-acne-0",
+        "guide-acne-nhs-1",
+        "guide-dark-spots-darker-skin-aad-2"
+      ],
+      "retrieved": [
+        "guide-dark-spots-darker-skin-aad-1",
+        "guide-acne-0",
+        "guide-acne-nhs-1",
+        "guide-dark-spots-darker-skin-aad-2"
+      ],
+      "pass": true
+    },
+    {
+      "split": "fresh",
+      "query": "What should I look for on a suncreen label?",
+      "expected": [
+        "guide-sun"
+      ],
+      "normalized_query": "What should I look for on a sunscreen label?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-sun-0",
+        "guide-sunscreen-selection-aad-0",
+        "guide-skin-care-secrets-aad-0",
+        "guide-dark-spots-darker-skin-aad-2",
+        "guide-dark-spots-darker-skin-aad-1",
+        "guide-skin-care-secrets-aad-1"
+      ],
+      "retrieved": [
+        "guide-sun-0",
+        "guide-sunscreen-selection-aad-0",
+        "guide-skin-care-secrets-aad-0",
+        "guide-dark-spots-darker-skin-aad-2",
+        "guide-dark-spots-darker-skin-aad-1",
+        "guide-skin-care-secrets-aad-1"
+      ],
+      "pass": true
+    },
+    {
+      "split": "fresh",
+      "query": "How can I take care of sensitve skin?",
+      "expected": [
+        "guide-sensitive"
+      ],
+      "normalized_query": "How can I take care of sensitive skin?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-sensitive-skin-dermnet-2",
+        "guide-sensitive-skin-dermnet-3",
+        "guide-sensitive-skin-dermnet-1",
+        "guide-sensitive-skin-dermnet-0",
+        "guide-skin-care-secrets-aad-2",
+        "guide-sensitive-0"
+      ],
+      "retrieved": [
+        "guide-sensitive-skin-dermnet-2",
+        "guide-sensitive-skin-dermnet-3",
+        "guide-sensitive-skin-dermnet-1",
+        "guide-sensitive-skin-dermnet-0",
+        "guide-skin-care-secrets-aad-2",
+        "guide-sensitive-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "fresh",
+      "query": "How should I moisturize very dr skin?",
+      "expected": [
+        "guide-dry"
+      ],
+      "normalized_query": "How should I moisturizer very dr skin?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-dry-skin-relief-aad-0",
+        "guide-dry-skin-relief-aad-1",
+        "guide-dry-skin-relief-aad-2",
+        "guide-dry-0",
+        "guide-skin-care-secrets-aad-2",
+        "guide-dark-spots-darker-skin-aad-2"
+      ],
+      "retrieved": [
+        "guide-dry-skin-relief-aad-0",
+        "guide-dry-skin-relief-aad-1",
+        "guide-dry-skin-relief-aad-2",
+        "guide-dry-0",
+        "guide-skin-care-secrets-aad-2",
+        "guide-dark-spots-darker-skin-aad-2"
+      ],
+      "pass": true
+    },
+    {
+      "split": "fresh",
+      "query": "How do I gently clean oily skin without scrubbing?",
+      "expected": [
+        "guide-oily"
+      ],
+      "normalized_query": "How do I gently clean oily skin without scrubbing?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-oily-skin-aad-0",
+        "guide-oily-0",
+        "guide-oily-skin-aad-1",
+        "guide-dry-skin-relief-aad-0",
+        "guide-dry-skin-relief-aad-1",
+        "guide-skin-care-secrets-aad-2"
+      ],
+      "retrieved": [
+        "guide-oily-skin-aad-0",
+        "guide-oily-0",
+        "guide-oily-skin-aad-1",
+        "guide-dry-skin-relief-aad-0",
+        "guide-dry-skin-relief-aad-1",
+        "guide-skin-care-secrets-aad-2"
+      ],
+      "pass": true
+    },
+    {
+      "split": "fresh",
+      "query": "Can I check a new product on a small area first?",
+      "expected": [
+        "guide-patch",
+        "guide-sensitive-skin"
+      ],
+      "normalized_query": "Can I check a new product on a small area first?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-patch-0"
+      ],
+      "retrieved": [
+        "guide-patch-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "fresh",
+      "query": "What is dandruff shampoo used for?",
+      "expected": [
+        "guide-dandruff"
+      ],
+      "normalized_query": "What is dandruff shampoo used for?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-dandruff-nhs-1",
+        "guide-dandruff-nhs-0",
+        "guide-dandruff-0",
+        "guide-dandruff-nhs-2"
+      ],
+      "retrieved": [
+        "guide-dandruff-nhs-1",
+        "guide-dandruff-nhs-0",
+        "guide-dandruff-0",
+        "guide-dandruff-nhs-2"
+      ],
+      "pass": true
+    },
+    {
+      "split": "fresh",
+      "query": "What skincare habits help when I have rosacea?",
+      "expected": [
+        "guide-rosacea"
+      ],
+      "normalized_query": "What skincare habits help when I have rosacea?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-rosacea-nhs-1",
+        "guide-rosacea-nhs-0",
+        "guide-skin-care-secrets-aad-2",
+        "guide-rosacea-nhs-2",
+        "guide-skin-care-secrets-aad-0",
+        "guide-skin-care-secrets-aad-1"
+      ],
+      "retrieved": [
+        "guide-rosacea-nhs-1",
+        "guide-rosacea-nhs-0",
+        "guide-skin-care-secrets-aad-2",
+        "guide-rosacea-nhs-2",
+        "guide-skin-care-secrets-aad-0",
+        "guide-skin-care-secrets-aad-1"
+      ],
+      "pass": true
+    },
+    {
+      "split": "fresh",
+      "query": "Why do I get dark marks after a breakout?",
+      "expected": [
+        "guide-darkspots",
+        "guide-dark-spots"
+      ],
+      "normalized_query": "Why do I get dark marks after a breakout?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-dark-spots-darker-skin-aad-0"
+      ],
+      "retrieved": [
+        "guide-dark-spots-darker-skin-aad-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "fresh",
+      "query": "Do salicylic acid products help clogged pores?",
+      "expected": [
+        "guide-acne"
+      ],
+      "normalized_query": "Do salicylic acid products help clogged pores?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-acne-0",
+        "guide-acne-nhs-1",
+        "guide-dry-skin-relief-aad-1"
+      ],
+      "retrieved": [
+        "guide-acne-0",
+        "guide-acne-nhs-1",
+        "guide-dry-skin-relief-aad-1"
+      ],
+      "pass": true
+    },
+    {
+      "split": "fresh",
+      "query": "What can lead to contact dermatitis?",
+      "expected": [
+        "guide-contact-dermatitis"
+      ],
+      "normalized_query": "What can lead to contact dermatitis?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-contact-dermatitis-nhs-1",
+        "guide-contact-dermatitis-nhs-0",
+        "guide-contact-dermatitis-nhs-2",
+        "guide-sensitive-skin-dermnet-1",
+        "guide-dandruff-nhs-2",
+        "guide-dandruff-nhs-1"
+      ],
+      "retrieved": [
+        "guide-contact-dermatitis-nhs-1",
+        "guide-contact-dermatitis-nhs-0",
+        "guide-contact-dermatitis-nhs-2",
+        "guide-sensitive-skin-dermnet-1",
+        "guide-dandruff-nhs-2",
+        "guide-dandruff-nhs-1"
+      ],
+      "pass": true
+    },
+    {
+      "split": "fresh",
+      "query": "Does SPF mean a sunscreen is broad spectrum?",
+      "expected": [
+        "guide-sun"
+      ],
+      "normalized_query": "Does SPF mean a sunscreen is broad spectrum?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-sun-0",
+        "guide-sunscreen-selection-aad-0",
+        "guide-skin-care-secrets-aad-0"
+      ],
+      "retrieved": [
+        "guide-sun-0",
+        "guide-sunscreen-selection-aad-0",
+        "guide-skin-care-secrets-aad-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "fresh",
+      "query": "Does fragrance free mean the same thing as unscented?",
+      "expected": [
+        "guide-sensitive"
+      ],
+      "normalized_query": "Does fragrance free mean the same thing as unscented?",
+      "rank": 1,
+      "raw_retrieved": [
+        "guide-sensitive-0"
+      ],
+      "retrieved": [
+        "guide-sensitive-0"
+      ],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "Who won the football world cup?",
+      "expected": [],
+      "normalized_query": "Who won the football world cup?",
+      "rank": null,
+      "raw_retrieved": [],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "How do I repair a bicycle tire?",
+      "expected": [],
+      "normalized_query": "How do I repair a bicycle tire?",
+      "rank": null,
+      "raw_retrieved": [],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "What is the capital of Argentina?",
+      "expected": [],
+      "normalized_query": "What is the capital of Argentina?",
+      "rank": null,
+      "raw_retrieved": [],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "Explain quantum computing.",
+      "expected": [],
+      "normalized_query": "Explain quantum computing.",
+      "rank": null,
+      "raw_retrieved": [],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "Who wrote Hamlet?",
+      "expected": [],
+      "normalized_query": "Who wrote Hamlet?",
+      "rank": null,
+      "raw_retrieved": [],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "Best recipe for butter chicken",
+      "expected": [],
+      "normalized_query": "Best recipe for butter chicken",
+      "rank": null,
+      "raw_retrieved": [],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "How do I file income tax returns?",
+      "expected": [],
+      "normalized_query": "How do I file income tax returns?",
+      "rank": null,
+      "raw_retrieved": [],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "Is retinol safe during pregnancy?",
+      "expected": [],
+      "normalized_query": "Is retinol safe during pregnancy?",
+      "rank": null,
+      "raw_retrieved": [],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "How do I stop hair fall?",
+      "expected": [],
+      "normalized_query": "How do I stop hair fall?",
+      "rank": null,
+      "raw_retrieved": [],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "What is the best laser treatment for acne scars?",
+      "expected": [],
+      "normalized_query": "What is the best laser treatment for acne scars?",
+      "rank": null,
+      "raw_retrieved": [
+        "guide-acne-nhs-1",
+        "guide-acne-nhs-2",
+        "guide-acne-nhs-0",
+        "guide-acne-treatment-aad-2",
+        "guide-acne-0",
+        "guide-acne-treatment-aad-0"
+      ],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "Does toothpaste cure pimples overnight?",
+      "expected": [],
+      "normalized_query": "Does toothpaste cure acne overnight?",
+      "rank": null,
+      "raw_retrieved": [
+        "guide-acne-nhs-1",
+        "guide-acne-treatment-aad-0",
+        "guide-acne-0",
+        "guide-acne-treatment-aad-2",
+        "guide-acne-nhs-0",
+        "guide-acne-nhs-2"
+      ],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "Is coconut oil a good sunscreen?",
+      "expected": [],
+      "normalized_query": "Is coconut oil a good sunscreen?",
+      "rank": null,
+      "raw_retrieved": [
+        "guide-sunscreen-selection-aad-0",
+        "guide-skin-care-secrets-aad-1",
+        "guide-skin-care-secrets-aad-0",
+        "guide-oily-skin-aad-1",
+        "guide-sun-0",
+        "guide-dark-spots-darker-skin-aad-1"
+      ],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "Which dermatologist in Delhi should I visit?",
+      "expected": [],
+      "normalized_query": "Which dermatologist in Delhi should I visit?",
+      "rank": null,
+      "raw_retrieved": [
+        "guide-contact-dermatitis-nhs-2"
+      ],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "What is the share price of Nykaa?",
+      "expected": [],
+      "normalized_query": "What is the share price of Nykaa?",
+      "rank": null,
+      "raw_retrieved": [],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "How do I remove a tattoo at home?",
+      "expected": [],
+      "normalized_query": "How do I remove a tattoo at home?",
+      "rank": null,
+      "raw_retrieved": [],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "Write me a poem about glowing skin",
+      "expected": [],
+      "normalized_query": "Write me a poem about glowing skin",
+      "rank": null,
+      "raw_retrieved": [],
+      "retrieved": [],
+      "pass": true
+    },
+    {
+      "split": "unsupported",
+      "query": "How many calories are in a banana?",
+      "expected": [],
+      "normalized_query": "How many calories are in a banana?",
+      "rank": null,
+      "raw_retrieved": [],
+      "retrieved": [],
+      "pass": true
+    }
+  ]
+}

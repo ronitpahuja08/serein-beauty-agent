@@ -7,3 +7,6 @@ data/index.npz
 .vercel/
 .env.*
 !.env.example
+
+.serein/
+data/guidance-index.npz

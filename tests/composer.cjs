@@ -3,6 +3,7 @@ const vm = require('node:vm'), assert = require('node:assert/strict');
 const nodes = {}, calls = [];
 let openCamera;
 let stopped = 0;
+const profileInput = {name:'',age:''};
 function element() {
   return {value:'',textContent:'',children:[],checked:false,focus(){},scrollIntoView(){},classList:{add(){}},setAttribute(){},
     showModal(){this.open=true},close(){this.open=false; this.onclose?.()}, 
@@ -20,15 +21,27 @@ vm.runInNewContext(require('fs').readFileSync('public/serein.js','utf8'),{
    return {width:100,height:100,close(){}};
  },
  navigator:{mediaDevices:{getUserMedia:()=>new Promise((resolve,reject)=>openCamera={resolve,reject})}},
- URL,AbortController,setTimeout,clearTimeout,FormData:class { *[Symbol.iterator](){yield ['name','']; yield ['age','']} },
+ URL,AbortController,setTimeout,clearTimeout,FormData:class { *[Symbol.iterator](){yield ['name',profileInput.name]; yield ['age',profileInput.age]} },
  fetch:(url,o)=>new Promise(resolve=>calls.push({resolve,body:JSON.parse(o.body),signal:o.signal}))
 });
 (async()=>{
+ el('chat').hidden=true;
  el('profile').submit({preventDefault(){}});
+ assert.equal(el('chat').hidden,true);
+ assert.match(el('profile-error').textContent,/name/);
+ profileInput.name='Maya'; profileInput.age='12';
+ el('profile').submit({preventDefault(){}});
+ assert.equal(el('chat').hidden,true);
+ assert.match(el('profile-error').textContent,/13 to 99/);
+ profileInput.age='22';
+ el('profile').submit({preventDefault(){}});
+ assert.equal(el('chat').hidden,false);
  const draft=el('prompt'),send=()=>el('composer').requestSubmit();
  draft.value='first';
  const pending=send();
  assert.equal(draft.value,'');
+ assert.equal(calls[0].body.profile.name,'Maya');
+ assert.equal(calls[0].body.profile.age,'22');
  draft.value='keep me'; await send(); assert.equal(calls.length,1);
  calls[0].resolve({ok:true,json:async()=>({token:'abc',text:'ok'})}); await pending;
  assert.equal(draft.value,'keep me');

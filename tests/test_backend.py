@@ -66,12 +66,12 @@ class BackendTests(unittest.TestCase):
   ev=[{'title':'Washing','text':'Wash your face with warm water and a mild cleanser, then rinse and pat dry.'}]
   text,info=backend.support_check('Wash your face with warm water and a mild cleanser, then rinse and pat dry [1, 2].',ev)
   self.assertEqual(info['supported'],1);self.assertNotIn('[1, 2]',text);self.assertNotIn('[2]',text)
- def test_not_covered_reply_with_citations_returns_excerpt(self):
+ def test_not_covered_reply_is_preserved_as_refusal(self):
   ev=[{'title':'Dry skin','text':'Stop using products that contain retinoids if your skin is very dry.','kind':'guidance'}]
   class Response:
    def raise_for_status(self):pass
    def json(self):return {'message':{'content':'The sources do not cover this [1], [2], [3].'}}
   with patch('backend.requests.post',return_value=Response()):
    out=backend.generate('Is retinol bad for very dry skin?',ev,provider='Local Ollama')
-  self.assertIn('do not answer that question directly',out);self.assertIn('retinoids',out)
+  self.assertIn('do not answer that question directly',out);self.assertNotIn('retinoids',out)
 if __name__=='__main__':unittest.main()

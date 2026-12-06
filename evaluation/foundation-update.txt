@@ -1,0 +1,28 @@
+SEREIN FOUNDATION UPDATE — 6 December 2026
+
+Implemented locally on saksham. No changes pushed to main or deployed.
+
+MEMORY
+Required name and age. Same-browser profile, last 60 completed text messages with sources, draft, and signed shopping context persist for 30 days. New chat keeps profile; Clear memory removes browser data. No photo or confirmed label input persistence. Not authenticated or cross-device memory. Browser privacy/storage restrictions can prevent saving, which is disclosed in the UI.
+
+Browser checked: enter synthetic Maya/22, ask name, reload, see transcript restored, ask age and get 22, ask misspelled sunscreen question and get cited answer, clear synthetic memory, reload and return to required onboarding. The reference-only overview has been removed.
+
+RAG
+Normalization now precedes routing and retrieval. Quantity/shade/product IDs remain unchanged. Unsupported requests are filtered before embedding. Topic hints no longer discard the best retrieved source. Explicit model refusals are preserved; lexical checker rejects simple negation reversals and undocumented numbers. Local web preview now uses nomic embeddings and Qwen 2.5 3B end to end, with a cached 44-chunk guidance index. No model weights were trained.
+
+MEASUREMENT
+Supported development hit@6: 27/30 -> 30/30 (90% -> 100% on this set).
+Additional supported set: 12/12 -> 12/12 (unchanged).
+Unsupported requests returning no evidence: 13/17 -> 17/17 (includes added policy filter).
+124 Python unit tests passed.
+Node memory, composer and classroom regression checks passed.
+8/8 live local API behaviour checks passed (citations/refusals, not a human factual audit).
+
+These are developer-authored local regression results, not independent general chatbot accuracy, hosted Gemini validation or clinical accuracy. The old 17/20 and 4/10 results used a different historical configuration and must not be compared as a like-for-like current accuracy score. No defensible overall factual-accuracy percentage has been established.
+
+RUN
+From /Users/sakshamjain/Desktop/Serein/saksham, use the existing virtual environment:
+/Users/sakshamjain/Desktop/Serein/work/.venv/bin/python serve_web.py
+Open http://127.0.0.1:8502/. Ollama must have nomic-embed-text and qwen2.5:3b installed. The local preview is currently running.
+
+Vercel and any other device need their own stable provider/signing configuration. This local change is not a production deployment. Streamlit remains available for the coursework rubric; same-browser reload persistence applies to the web frontend.

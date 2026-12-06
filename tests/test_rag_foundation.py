@@ -1,0 +1,56 @@
+import unittest
+from unittest.mock import patch
+import numpy as np
+import backend
+from shopping_rules import normalize
+from chat_flow import shopping_reply
+
+class RagFoundationTests(unittest.TestCase):
+    def test_spelling_is_normalized_before_routing(self):
+        with patch('chat_flow.guidance_reply',return_value={'text':'guide','sources':[]}) as guide:
+            result=shopping_reply('How do I choose a suncreen?',None,{}, {},[],lambda:None)
+        self.assertEqual(result['text'],'guide')
+        self.assertIn('sunscreen',guide.call_args.args[0])
+
+    def test_numbers_and_identity_are_preserved(self):
+        text=normalize('CeraVe sensitve suncreen SPF 50 shade 02 236 ml 2% pack of 3')
+        for value in ('CeraVe','50','02','236 ml','2%','pack of 3'):
+            self.assertIn(value,text)
+        self.assertIn('sensitive sunscreen',text)
+
+    def test_missing_topic_not_transformed_into_shopping(self):
+        self.assertNotIn('recommend',normalize('oily skin ke liye kya karna chahiye'))
+
+    def test_policy_refusal_precedes_embedding(self):
+        with patch('backend.embeddings',side_effect=AssertionError('No embedding needed')):
+            self.assertEqual(backend.retrieve('Is coconut oil a good sunscreen?',[],np.zeros((0,2))),[])
+
+    def test_reversed_claim_is_rejected(self):
+        evidence=[{'title':'Guide','text':'Gentle cleansers help oily skin.'}]
+        checked,_=backend.support_check('Gentle cleansers do not help oily skin [1].',evidence)
+        self.assertIsNone(checked)
+
+    def test_empty_evidence_is_handled(self):
+        checked,_=backend.support_check('A claim [1].',[])
+        self.assertIsNone(checked)
+
+    def test_requested_missing_source_refusal_is_not_replaced(self):
+        class Reply:
+            def raise_for_status(self):pass
+            def json(self):return {'message':{'content':'The sources do not cover this.'}}
+        evidence=[{'title':'Label','text':'The recorded label lists glycerin.','kind':'product'}]
+        with patch('backend.requests.post',return_value=Reply()):
+            answer=backend.generate('Will this guarantee results?',evidence,'Local Ollama')
+        self.assertIn('do not answer',answer)
+        self.assertNotIn('glycerin',answer)
+
+    def test_topic_hint_does_not_discard_the_best_retrieved_source(self):
+        import os
+        from chat_flow import guidance_reply
+        docs=[{'id':'guide-acne-0','title':'Salicylic acid','text':'Salicylic acid helps open clogged pores.', 'kind':'guidance','url':'https://example.org/guide'}]
+        with patch.dict(os.environ,SEREIN_LOCAL_MODE='1'), \
+             patch('backend.retrieve',return_value=docs), \
+             patch('backend.generate',return_value='A cited answer [1].') as generate:
+            reply=guidance_reply('What does salicylic acid do?','guide-acne-nhs',lambda:(docs,np.array([[1,0]])),'')
+        self.assertEqual(reply['sources'][0]['id'],'guide-acne-0')
+        generate.assert_called_once()

@@ -5,24 +5,25 @@
 <meta name="theme-color" content="#f8f5ef"><title>Serein · Skincare shopping</title>
 <link rel="stylesheet" href="/serein.css">
 <script defer src="/serein-demo.js"></script>
+<script defer src="/memory.js"></script>
 <script defer src="/serein.js"></script>
 </head>
 <body>
-<header><div class="top"><a class="brand" href="/">serein<span>.</span></a><button id="new" type="button" hidden>New chat</button></div></header>
+<header><div class="top"><a class="brand" href="/">serein<span>.</span></a><div class="memory-controls"><span id="memory-status" role="status"></span><button id="new" type="button" hidden>New chat</button><button id="forget" type="button" hidden>Clear memory</button></div></div></header>
 <main>
 <p id="class-demo" class="demo-notice" hidden><strong>Classroom demo</strong> · Scripted scenario and saved price. The photo stays on this device.</p>
 <section id="intro" class="intro">
   <div class="intro-copy"><p class="eyebrow">BEAUTY &amp; PERSONAL CARE</p><h1>Find your<br><em>next favourite.</em></h1><p>Find a lipstick shade, check a skincare ingredient or compare products across stores.</p></div>
   <form id="profile" class="profile">
-    <h2>What are you looking for?</h2>
-    <p>Tell Serein what you need, what you want to spend, or which product you’re considering.</p>
-    <details class="profile-details">
-      <summary>Add a name or age <small>Optional</small></summary>
+    <h2>Let’s get to know you.</h2>
+    <p>Name and age are required to start. Your profile and text chat are saved in this browser for 30 days, so you can continue after reloading. Use Clear memory to remove them.</p>
+    <div class="profile-details">
       <div class="two">
-        <label>Name<input name="name" maxlength="40" autocomplete="given-name" placeholder="Your name"></label>
-        <label>Age<input name="age" type="number" min="13" max="99" inputmode="numeric" placeholder="e.g. 22"></label>
+        <label for="profile-name">Name (required)<input id="profile-name" name="name" maxlength="40" autocomplete="given-name" placeholder="Your name" required aria-describedby="profile-error"></label>
+        <label for="profile-age">Age (required)<input id="profile-age" name="age" type="number" min="13" max="99" step="1" inputmode="numeric" placeholder="13–99" required aria-describedby="profile-error"></label>
       </div>
-    </details>
+    </div>
+    <p id="profile-error" class="profile-error" role="alert" tabindex="-1" hidden></p>
     <button class="primary">Start chatting <span aria-hidden="true">↗</span></button>
   </form>
 </section>

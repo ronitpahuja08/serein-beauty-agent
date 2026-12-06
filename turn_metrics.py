@@ -37,7 +37,9 @@ def call(method, url, **kwargs):
         left = turn.end - time.monotonic()
         if left <= 0:
             raise requests.Timeout('Turn deadline reached')
-        kwargs['timeout'] = min(kwargs.get('timeout',8), left, 14 if 'googleapis.com' in url else 6)
+        host = urlsplit(url).hostname
+        provider_limit = 25 if host in ('127.0.0.1','localhost','::1') else 14 if 'googleapis.com' in url else 6
+        kwargs['timeout'] = min(kwargs.get('timeout',8), left, provider_limit)
         with turn.lock:
             turn.counts[urlsplit(url).hostname] += 1
     return method(url, **kwargs)

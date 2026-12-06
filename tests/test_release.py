@@ -11,6 +11,11 @@ def offer(title, price=500, **extra):
                 observed_at=datetime.now(timezone.utc).isoformat(), in_stock=True, **extra)
 
 
+def profiled_answer(body):
+    from api import chat
+    return chat.answer({'profile':{'name':'Test Shopper','age':'22'}, **body})
+
+
 class ReleaseTests(unittest.TestCase):
     def test_kit_even_with_confirmation(self):
         rows=[offer('Gentle Skin Cleanser by Cetaphil'),offer('Gentle Skin Cleanser and Moisturising Lotion by Cetaphil')]
@@ -54,10 +59,10 @@ class ReleaseTests(unittest.TestCase):
             from api import chat
             body=dict(mode='ingredient',ingredients='Aqua, Glycerin',message='Does it contain glycerin?')
             with patch('requests.post',side_effect=AssertionError):
-                self.assertIn('appears',chat.answer(body)['text'])
-                self.assertIn('does not prove',chat.answer(dict(body,message='retinol'))['text'])
+                self.assertIn('appears',profiled_answer(body)['text'])
+                self.assertIn('does not prove',profiled_answer(dict(body,message='retinol'))['text'])
                 with self.assertRaises(ValueError):
-                    chat.answer(dict(mode='transcribe',photo='YQ==',review=False))
+                    profiled_answer(dict(mode='transcribe',photo='YQ==',review=False))
 
     def test_catalogue_conjunction(self):
         import catalog, backend
@@ -81,13 +86,13 @@ class ReleaseTests(unittest.TestCase):
         photo=base64.b64encode((Path(__file__).parent/'fixtures'/'label_clean.png').read_bytes()).decode()
         with patch.dict(os.environ,SEREIN_SESSION_SECRET='local-test',GEMINI_API_KEY='fake'),patch('backend.extract_label_with_gemini',return_value='Aqua, Glycerin') as ocr, patch('chat_flow.photo_observation') as face:
             with self.assertRaises(ValueError):
-                chat.answer({'mode':'transcribe','photo':photo,'review':False})
+                profiled_answer({'mode':'transcribe','photo':photo,'review':False})
             ocr.assert_not_called()
-            reply=chat.answer({'mode':'transcribe','photo':photo,'review':True})
+            reply=profiled_answer({'mode':'transcribe','photo':photo,'review':True})
             self.assertEqual(reply['transcription'],'Aqua, Glycerin')
             ocr.assert_called_once()
             face.assert_not_called()
-            self.assertNotIn('transcription',chat.answer({'message':'Help me choose a face wash','localPhoto':True}))
+            self.assertNotIn('transcription',profiled_answer({'message':'Help me choose a face wash','localPhoto':True}))
             face.assert_not_called()
 
     def test_expired_session(self):
@@ -95,7 +100,7 @@ class ReleaseTests(unittest.TestCase):
         with patch.dict(os.environ,SEREIN_SESSION_SECRET='local-test'):
             with patch('api.chat.time.time',return_value=1):
                 token=chat.encode_state({'listings':[{}]},chat.session_secret())
-            r=chat.answer({'token':token,'message':'compare 1 and 2'})
+            r=profiled_answer({'token':token,'message':'compare 1 and 2'})
             self.assertIn('expired',r['text'])
             self.assertEqual(r['token'],'')
 
@@ -119,12 +124,11 @@ class ReleaseTests(unittest.TestCase):
     def test_hinglish_budget_and_rewrite(self):
         from api import chat
         with patch.dict(os.environ,SEREIN_SESSION_SECRET='local-test'),patch('chat_flow.search_pages',return_value=[]),patch('chat_flow.search_current_prices',return_value=[]) as price,patch('api.chat.guidance_index',side_effect=RuntimeError):
-            r=chat.answer({'message':'Mujhe blackheads ke liye face wash chahiye, budget 500 hai'})
-            self.assertIn('How old',r['text'])
-            r=chat.answer({'token':r['token'],'message':'22'})
+            r=profiled_answer({'message':'Mujhe blackheads ke liye face wash chahiye, budget 500 hai'})
+            self.assertIn('₹500',r['text'])
             self.assertIn('₹500',r['text'])
             self.assertIn('No exact in-budget offer',r['text'])
-            self.assertIn('₹800',chat.answer({'token':r['token'],'message':'ab 800 tak'})['text'])
+            self.assertIn('₹800',profiled_answer({'token':r['token'],'message':'ab 800 tak'})['text'])
             self.assertTrue(price.called)
             for args in price.call_args_list:
                 self.assertNotRegex(args.args[0].lower(),r'mujhe|budget|i am|blackheads')
@@ -179,13 +183,13 @@ class ReleaseTests(unittest.TestCase):
         photo = base64.b64encode((Path(__file__).parent / 'fixtures' / 'label_clean.png').read_bytes()).decode()
         with patch.dict(os.environ, SEREIN_SESSION_SECRET='local-test', GEMINI_API_KEY='fake'), \
              patch('backend.extract_label_with_gemini', return_value='Aqua, [unreadable], Glycerin') as ocr:
-            result = chat.answer({'mode':'transcribe','photo':photo,'review':True})
+            result = profiled_answer({'mode':'transcribe','photo':photo,'review':True})
             self.assertEqual(result['ocr_status'], 'partial')
             self.assertEqual(result['transcription'], 'Aqua, [unreadable], Glycerin')
             with self.assertRaises(ValueError):
-                chat.answer({'mode':'ingredient','message':'glycerin','ingredients':result['transcription']})
+                profiled_answer({'mode':'ingredient','message':'glycerin','ingredients':result['transcription']})
             ocr.return_value = '[unreadable]'
-            self.assertEqual(chat.answer({'mode':'transcribe','photo':photo,'review':True})['transcription'], '')
+            self.assertEqual(profiled_answer({'mode':'transcribe','photo':photo,'review':True})['transcription'], '')
 
     def test_unsupported_numbers_in_generated_sentence_are_removed(self):
         from backend import support_check

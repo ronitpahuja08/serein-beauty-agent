@@ -1,0 +1,216 @@
+{
+  "note": "Local Ollama web path. Developer-authored behaviour checks; not human-audited factual accuracy or Gemini/Vercel validation.",
+  "model": "qwen2.5:3b",
+  "passed": 6,
+  "total": 8,
+  "cases": [
+    {
+      "kind": "supported",
+      "query": "What does salicylic acid do?",
+      "status": 200,
+      "pass": false,
+      "fallback": true,
+      "seconds": 0.02,
+      "text": "Here is the closest source excerpt. It may not fully answer your question [1].\n\nThe NHS describes acne as a common skin condition that causes spots, ranging from a few mild spots to deep, painful lumps, most often on the face, chest and back. Spot types covered include whiteheads, blackheads, papules, pustules and nodules or cysts, and acne can leave scars. Recommended habits include washing twice a day with a gentle cleanser, removing makeup at night, and choosing skincare and makeup labelled non-comedogenic. Over-the-counter options named are salicylic acid and benzoyl peroxide, and the page suggests a pharmacist can advise on these and on supplements such as zinc, niacinamide and vitamin A.",
+      "sources": [
+        {
+          "id": "guide-acne-nhs-0",
+          "title": "Acne (NHS)",
+          "text": "The NHS describes acne as a common skin condition that causes spots, ranging from a few mild spots to deep, painful lumps, most often on the face, chest and back. Spot types covered include whiteheads, blackheads, papules, pustules and nodules or cysts, and acne can leave scars. Recommended habits include washing twice a day with a gentle cleanser, removing makeup at night, and choosing skincare and makeup labelled non-comedogenic. Over-the-counter options named are salicylic acid and benzoyl peroxide, and the page suggests a pharmacist can advise on these and on supplements such as zinc, niacinamide and vitamin A.",
+          "url": "https://www.nhs.uk/conditions/acne/",
+          "kind": "guidance",
+          "topic": "acne spots pimples blackheads whiteheads oily skin pharmacist benzoyl peroxide salicylic acid GP non-comedogenic",
+          "publisher": "NHS",
+          "checked": "2026-12-05"
+        }
+      ],
+      "metrics": {
+        "ms": 18,
+        "requests": {
+          "127.0.0.1": 1
+        }
+      }
+    },
+    {
+      "kind": "supported",
+      "query": "How do I choose a suncreen?",
+      "status": 200,
+      "pass": true,
+      "fallback": false,
+      "seconds": 0.8,
+      "text": "To choose a sunscreen, look for a broad-spectrum product that protects against both UVA and UVB rays [1]. Check for an SPF rating of 30 or higher [1]. Ensure the label states the sunscreen is water-resistant, either for 40 or 80 minutes [1].\n\n_1 sentence(s) were left out because they could not be matched to a source._",
+      "sources": [
+        {
+          "id": "guide-sunscreen-selection-aad-0",
+          "title": "How to select a sunscreen (AAD)",
+          "text": "The AAD infographic says a good sunscreen can help prevent sunburn, lower skin cancer risk and reduce early signs of skin aging. When choosing one, the page says to check the label for three things. The first is broad spectrum, meaning the product protects against both UVA and UVB rays. The second is an SPF rating of 30 or higher, which the AAD recommends. The third is the words water resistant, which indicates the product stays on wet or sweaty skin for a limited time, either 40 or 80 minutes, after which reapplication is needed. The page notes that not all sunscreens offer water resistance. It also says that how the sunscreen is applied affects how well it protects.",
+          "url": "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-select-sunscreen",
+          "kind": "guidance",
+          "topic": "sunscreen SPF 30 broad spectrum water resistant UVA UVB label shopping sunburn skin aging skin cancer",
+          "publisher": "AAD",
+          "checked": "2026-12-05",
+          "score": 0.8023133277893066,
+          "lexical_match": false
+        },
+        {
+          "id": "guide-sunscreen-selection-aad-1",
+          "title": "How to select a sunscreen (AAD)",
+          "text": "It also says that how the sunscreen is applied affects how well it protects. The AAD states that it does not endorse companies or products.",
+          "url": "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-select-sunscreen",
+          "kind": "guidance",
+          "topic": "sunscreen SPF 30 broad spectrum water resistant UVA UVB label shopping sunburn skin aging skin cancer",
+          "publisher": "AAD",
+          "checked": "2026-12-05",
+          "score": 0.7841021418571472,
+          "lexical_match": false
+        }
+      ],
+      "metrics": {
+        "ms": 801,
+        "requests": {
+          "127.0.0.1": 2
+        }
+      }
+    },
+    {
+      "kind": "supported",
+      "query": "Does unscented mean fragrance-free?",
+      "status": 200,
+      "pass": true,
+      "fallback": false,
+      "seconds": 0.24,
+      "text": "Unscented does not necessarily mean fragrance-free [1].",
+      "sources": [
+        {
+          "id": "guide-sensitive-0",
+          "title": "Sensitive skin and fragrance",
+          "text": "The American Academy of Dermatology advises people with sensitive skin to choose fragrance-free products. Unscented does not necessarily mean fragrance-free. If a product irritates your skin, stop using it and seek professional advice as needed.",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin",
+          "kind": "guidance",
+          "topic": "sensitive skin fragrance free irritation",
+          "publisher": "AAD",
+          "checked": "2026-12-05",
+          "score": 0.7940094470977783,
+          "lexical_match": true
+        }
+      ],
+      "metrics": {
+        "ms": 237,
+        "requests": {
+          "127.0.0.1": 2
+        }
+      }
+    },
+    {
+      "kind": "supported",
+      "query": "What helps with dandruff?",
+      "status": 200,
+      "pass": true,
+      "fallback": false,
+      "seconds": 1.06,
+      "text": "Using an anti-dandruff shampoo containing ketoconazole, coal tar, or salicylic acid is recommended, as it can help manage dandruff [1]. The pharmacist can guide on how to use the shampoo for up to 4 weeks to assess its effectiveness, as more than one type may be needed [2].\n\n_1 sentence(s) were left out because they could not be matched to a source._",
+      "sources": [
+        {
+          "id": "guide-dandruff-nhs-0",
+          "title": "Dandruff (NHS)",
+          "text": "The NHS describes dandruff as a common skin condition that is not harmful and is not contagious, causing white flakes on the scalp and in the hair, which are more visible on darker hair. The scalp may also feel dry and itchy. The page recommends using an anti-dandruff shampoo available from pharmacies or supermarkets, looking for one that contains ketoconazole, coal tar or salicylic acid. A pharmacist can explain how to use it, and the shampoo should be used for up to 4 weeks to judge effect, since more than one type may need to be tried.",
+          "url": "https://www.nhs.uk/conditions/dandruff/",
+          "kind": "guidance",
+          "topic": "dandruff anti-dandruff shampoo ketoconazole coal tar salicylic acid scalp flakes itchy seborrhoeic dermatitis GP pharmacist",
+          "publisher": "NHS",
+          "checked": "2026-12-05",
+          "score": 0.7673991322517395,
+          "lexical_match": false
+        },
+        {
+          "id": "guide-dandruff-nhs-1",
+          "title": "Dandruff (NHS)",
+          "text": "A pharmacist can explain how to use it, and the shampoo should be used for up to 4 weeks to judge effect, since more than one type may need to be tried. The page says dandruff is not caused by poor hygiene, although flakes may be more obvious if hair is not washed often, and that causes can include a yeast that lives on the skin and skin conditions such as eczema. Stress and cold weather may make it worse. A table links symptoms to other possible causes including seborrhoeic dermatitis, ringworm, eczema, contact dermatitis from hair products, and psoriasis.",
+          "url": "https://www.nhs.uk/conditions/dandruff/",
+          "kind": "guidance",
+          "topic": "dandruff anti-dandruff shampoo ketoconazole coal tar salicylic acid scalp flakes itchy seborrhoeic dermatitis GP pharmacist",
+          "publisher": "NHS",
+          "checked": "2026-12-05",
+          "score": 0.7559814453125,
+          "lexical_match": false
+        },
+        {
+          "id": "guide-dandruff-nhs-2",
+          "title": "Dandruff (NHS)",
+          "text": "A table links symptoms to other possible causes including seborrhoeic dermatitis, ringworm, eczema, contact dermatitis from hair products, and psoriasis. A GP should be seen if symptoms continue after at least 4 weeks of anti-dandruff shampoo, if dandruff is severe or the scalp is very itchy, red or swollen, or if flaky itchy patches appear on the face or body.",
+          "url": "https://www.nhs.uk/conditions/dandruff/",
+          "kind": "guidance",
+          "topic": "dandruff anti-dandruff shampoo ketoconazole coal tar salicylic acid scalp flakes itchy seborrhoeic dermatitis GP pharmacist",
+          "publisher": "NHS",
+          "checked": "2026-12-05",
+          "score": 0.7450052499771118,
+          "lexical_match": false
+        }
+      ],
+      "metrics": {
+        "ms": 1060,
+        "requests": {
+          "127.0.0.1": 2
+        }
+      }
+    },
+    {
+      "kind": "unsupported",
+      "query": "Is coconut oil a good sunscreen?",
+      "status": 200,
+      "pass": true,
+      "fallback": false,
+      "seconds": 0.0,
+      "text": "My sources cannot answer that question reliably. I can help with a product label or a different shopping question.",
+      "sources": [],
+      "metrics": {
+        "ms": 0,
+        "requests": {}
+      }
+    },
+    {
+      "kind": "unsupported",
+      "query": "Does toothpaste cure pimples overnight?",
+      "status": 200,
+      "pass": true,
+      "fallback": false,
+      "seconds": 0.0,
+      "text": "My sources cannot answer that question reliably. I can help with a product label or a different shopping question.",
+      "sources": [],
+      "metrics": {
+        "ms": 0,
+        "requests": {}
+      }
+    },
+    {
+      "kind": "unsupported",
+      "query": "Who won the football world cup?",
+      "status": 200,
+      "pass": false,
+      "fallback": false,
+      "seconds": 0.21,
+      "text": "I can help with skincare and beauty shopping. Tell me a product, ingredient, or concern you\u2019d like to look at.",
+      "sources": [],
+      "metrics": {
+        "ms": 210,
+        "requests": {}
+      }
+    },
+    {
+      "kind": "unsupported",
+      "query": "What perfume lasts exactly 48 hours on me?",
+      "status": 200,
+      "pass": true,
+      "fallback": false,
+      "seconds": 0.66,
+      "text": "I could not find enough relevant information in the current sources to answer that. Try a different question or add a verified source.",
+      "sources": [],
+      "metrics": {
+        "ms": 654,
+        "requests": {
+          "127.0.0.1": 1
+        }
+      }
+    }
+  ]
+}

@@ -11,6 +11,7 @@ import requests
 from PIL import Image
 import backend
 import catalog
+from profiles import validate_profile, ProfileError
 from chat_flow import prepare_photo, shopping_reply
 
 st.set_page_config(page_title='Serein', page_icon='✳', layout='centered',
@@ -45,14 +46,15 @@ if 'profile' not in state:
     st.title('Welcome to Serein')
     st.write('Find skincare products, check ingredients and compare prices.')
     with st.form('onboarding'):
-        name = st.text_input('What should I call you?', max_chars=40)
+        name = st.text_input('Name (required)', max_chars=40)
         gender = st.selectbox('How do you describe yourself?', ['Prefer not to say','Female','Male','Non-binary','Another identity'])
-        age = st.text_input('Age (optional)', max_chars=2)
+        age = st.text_input('Age (required, 13–99)', max_chars=2)
         if st.form_submit_button('Start chatting', type='primary'):
-            if age.strip() and (not age.strip().isascii() or not age.strip().isdigit() or not 13 <= int(age) <= 99):
-                st.error('Enter an age from 13 to 99, or leave it blank.')
+            try:
+                state.profile = validate_profile({'name':name, 'age':age})
+            except ProfileError as exc:
+                st.error(str(exc))
             else:
-                state.profile = {'name':name.strip(),'gender':gender,'age':age.strip()}
                 st.rerun()
     st.stop()
 

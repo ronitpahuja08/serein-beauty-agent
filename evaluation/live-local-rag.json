@@ -1,0 +1,302 @@
+{
+  "note": "Local Ollama web path. Developer-authored behaviour checks; not human-audited factual accuracy or Gemini/Vercel validation.",
+  "model": "qwen2.5:3b",
+  "passed": 8,
+  "total": 8,
+  "cases": [
+    {
+      "kind": "supported",
+      "query": "What does salicylic acid do?",
+      "status": 200,
+      "pass": true,
+      "fallback": false,
+      "seconds": 0.51,
+      "text": "Salicylic acid helps open clogged pores and exfoliates skin, as described by the American Academy of Dermatology [1].",
+      "sources": [
+        {
+          "id": "guide-acne-0",
+          "title": "Acne treatment: ingredients",
+          "text": "The American Academy of Dermatology describes salicylic acid as an acne treatment that helps open clogged pores and exfoliate skin. Treatment choices depend on the person and condition. Persistent, severe, painful or scarring acne warrants professional advice.",
+          "url": "https://www.aad.org/public/diseases/acne/derm-treat/treat",
+          "kind": "guidance",
+          "topic": "acne blackheads clogged pores salicylic acid",
+          "publisher": "AAD",
+          "checked": "2026-12-05",
+          "score": 0.7284640073776245,
+          "lexical_match": false
+        }
+      ],
+      "metrics": {
+        "ms": 501,
+        "requests": {
+          "127.0.0.1": 2
+        }
+      }
+    },
+    {
+      "kind": "supported",
+      "query": "How do I choose a suncreen?",
+      "status": 200,
+      "pass": true,
+      "fallback": false,
+      "seconds": 1.56,
+      "text": "To choose a sunscreen, look for broad-spectrum protection, an SPF rating of 30 or higher, and the words water resistant [3]. Ensure the product is water-resistant, with claims of 40 or 80 minutes of protection after sweating or swimming, after which reapplication is necessary [1]. Choose a product suited to your skin type, whether oily, dry, normal, combination, or sensitive, or addressing a specific skin condition [5].\n\n_2 sentence(s) were left out because they could not be matched to a source._",
+      "sources": [
+        {
+          "id": "guide-sunscreen-selection-aad-0",
+          "title": "How to select a sunscreen (AAD)",
+          "text": "The AAD infographic says a good sunscreen can help prevent sunburn, lower skin cancer risk and reduce early signs of skin aging. When choosing one, the page says to check the label for three things. The first is broad spectrum, meaning the product protects against both UVA and UVB rays. The second is an SPF rating of 30 or higher, which the AAD recommends. The third is the words water resistant, which indicates the product stays on wet or sweaty skin for a limited time, either 40 or 80 minutes, after which reapplication is needed. The page notes that not all sunscreens offer water resistance. It also says that how the sunscreen is applied affects how well it protects.",
+          "url": "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-select-sunscreen",
+          "kind": "guidance",
+          "topic": "sunscreen SPF 30 broad spectrum water resistant UVA UVB label shopping sunburn skin aging skin cancer",
+          "publisher": "AAD",
+          "checked": "2026-12-05",
+          "score": 0.8023133277893066,
+          "lexical_match": false
+        },
+        {
+          "id": "guide-sunscreen-selection-aad-1",
+          "title": "How to select a sunscreen (AAD)",
+          "text": "It also says that how the sunscreen is applied affects how well it protects. The AAD states that it does not endorse companies or products.",
+          "url": "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-select-sunscreen",
+          "kind": "guidance",
+          "topic": "sunscreen SPF 30 broad spectrum water resistant UVA UVB label shopping sunburn skin aging skin cancer",
+          "publisher": "AAD",
+          "checked": "2026-12-05",
+          "score": 0.7841021418571472,
+          "lexical_match": false
+        },
+        {
+          "id": "guide-sun-0",
+          "title": "Choosing sunscreen",
+          "text": "The American Academy of Dermatology recommends choosing broad-spectrum, water-resistant sunscreen with SPF 30 or higher. Product labels must be checked for the exact claims.",
+          "url": "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-select-sunscreen",
+          "kind": "guidance",
+          "topic": "sunscreen sun protection spf broad spectrum",
+          "publisher": "AAD",
+          "checked": "2026-12-05",
+          "score": 0.7801894545555115,
+          "lexical_match": false
+        },
+        {
+          "id": "guide-skin-care-secrets-aad-0",
+          "title": "10 skin care secrets for healthier-looking skin (AAD)",
+          "text": "The AAD's list of ten everyday skin tips begins by advising daily sunscreen before going outside, with broad-spectrum protection, SPF 30 or higher, and water resistance. The page advises against smoking, which it says speeds skin aging and worsens conditions such as psoriasis and hidradenitis suppurativa, and recommends monthly self-checks for skin cancer, with a dermatologist visit for any spot that changes, itches or bleeds. It notes that sunscreen is recommended for children from 6 months onward, and that tanning, including with self-tanner, ages skin, so sun protection is still advised.",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-basics/care/skin-care-tips-dermatologists-use",
+          "kind": "guidance",
+          "topic": "skin care routine daily sunscreen gentle cleanser face washing scrubbing skin type oily dry sensitive smoking stress dermatologist self-tanner",
+          "publisher": "AAD",
+          "checked": "2026-12-05",
+          "score": 0.7335718870162964,
+          "lexical_match": false
+        },
+        {
+          "id": "guide-skin-care-secrets-aad-1",
+          "title": "10 skin care secrets for healthier-looking skin (AAD)",
+          "text": "It notes that sunscreen is recommended for children from 6 months onward, and that tanning, including with self-tanner, ages skin, so sun protection is still advised. Readers are encouraged to choose products suited to their skin type, whether oily, dry, normal, combination or sensitive, or a skin condition. Scrubbing is discouraged, even after heavy sweating or an acne flare, because it can worsen skin problems including acne. The page recommends washing the face on waking, before bed and after sweating, using warm water and a mild cleanser applied with fingertips in circles, then rinsing and patting dry.",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-basics/care/skin-care-tips-dermatologists-use",
+          "kind": "guidance",
+          "topic": "skin care routine daily sunscreen gentle cleanser face washing scrubbing skin type oily dry sensitive smoking stress dermatologist self-tanner",
+          "publisher": "AAD",
+          "checked": "2026-12-05",
+          "score": 0.7209295630455017,
+          "lexical_match": false
+        },
+        {
+          "id": "guide-skin-care-secrets-aad-2",
+          "title": "10 skin care secrets for healthier-looking skin (AAD)",
+          "text": "The page recommends washing the face on waking, before bed and after sweating, using warm water and a mild cleanser applied with fingertips in circles, then rinsing and patting dry. It also links stress to flares of acne, eczema, psoriasis and rosacea, and suggests seeing a board-certified dermatologist for concerns about the skin.",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-basics/care/skin-care-tips-dermatologists-use",
+          "kind": "guidance",
+          "topic": "skin care routine daily sunscreen gentle cleanser face washing scrubbing skin type oily dry sensitive smoking stress dermatologist self-tanner",
+          "publisher": "AAD",
+          "checked": "2026-12-05",
+          "score": 0.7007366418838501,
+          "lexical_match": false
+        }
+      ],
+      "metrics": {
+        "ms": 1556,
+        "requests": {
+          "127.0.0.1": 2
+        }
+      }
+    },
+    {
+      "kind": "supported",
+      "query": "Does unscented mean fragrance-free?",
+      "status": 200,
+      "pass": true,
+      "fallback": false,
+      "seconds": 0.19,
+      "text": "Unscented does not necessarily mean fragrance-free [1].",
+      "sources": [
+        {
+          "id": "guide-sensitive-0",
+          "title": "Sensitive skin and fragrance",
+          "text": "The American Academy of Dermatology advises people with sensitive skin to choose fragrance-free products. Unscented does not necessarily mean fragrance-free. If a product irritates your skin, stop using it and seek professional advice as needed.",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin",
+          "kind": "guidance",
+          "topic": "sensitive skin fragrance free irritation",
+          "publisher": "AAD",
+          "checked": "2026-12-05",
+          "score": 0.7940094470977783,
+          "lexical_match": true
+        }
+      ],
+      "metrics": {
+        "ms": 190,
+        "requests": {
+          "127.0.0.1": 2
+        }
+      }
+    },
+    {
+      "kind": "supported",
+      "query": "What helps with dandruff?",
+      "status": 200,
+      "pass": true,
+      "fallback": false,
+      "seconds": 0.91,
+      "text": "Using an anti-dandruff shampoo containing ketoconazole, coal tar, or salicylic acid helps with dandruff [1]. Follow the instructions on the product label and consult a dermatologist if persistent [3].\n\n_1 sentence(s) were left out because they could not be matched to a source._",
+      "sources": [
+        {
+          "id": "guide-dandruff-nhs-0",
+          "title": "Dandruff (NHS)",
+          "text": "The NHS describes dandruff as a common skin condition that is not harmful and is not contagious, causing white flakes on the scalp and in the hair, which are more visible on darker hair. The scalp may also feel dry and itchy. The page recommends using an anti-dandruff shampoo available from pharmacies or supermarkets, looking for one that contains ketoconazole, coal tar or salicylic acid. A pharmacist can explain how to use it, and the shampoo should be used for up to 4 weeks to judge effect, since more than one type may need to be tried.",
+          "url": "https://www.nhs.uk/conditions/dandruff/",
+          "kind": "guidance",
+          "topic": "dandruff anti-dandruff shampoo ketoconazole coal tar salicylic acid scalp flakes itchy seborrhoeic dermatitis GP pharmacist",
+          "publisher": "NHS",
+          "checked": "2026-12-05",
+          "score": 0.7673991322517395,
+          "lexical_match": false
+        },
+        {
+          "id": "guide-dandruff-nhs-1",
+          "title": "Dandruff (NHS)",
+          "text": "A pharmacist can explain how to use it, and the shampoo should be used for up to 4 weeks to judge effect, since more than one type may need to be tried. The page says dandruff is not caused by poor hygiene, although flakes may be more obvious if hair is not washed often, and that causes can include a yeast that lives on the skin and skin conditions such as eczema. Stress and cold weather may make it worse. A table links symptoms to other possible causes including seborrhoeic dermatitis, ringworm, eczema, contact dermatitis from hair products, and psoriasis.",
+          "url": "https://www.nhs.uk/conditions/dandruff/",
+          "kind": "guidance",
+          "topic": "dandruff anti-dandruff shampoo ketoconazole coal tar salicylic acid scalp flakes itchy seborrhoeic dermatitis GP pharmacist",
+          "publisher": "NHS",
+          "checked": "2026-12-05",
+          "score": 0.7559814453125,
+          "lexical_match": false
+        },
+        {
+          "id": "guide-dandruff-0",
+          "title": "Dandruff care",
+          "text": "The American Academy of Dermatology says dandruff shampoos have different active ingredients and advises following the instructions on the product label. A dermatologist can help when a scalp concern persists.",
+          "url": "https://www.aad.org/news/how-to-treat-dandruff",
+          "kind": "guidance",
+          "topic": "dandruff scalp shampoo flaking",
+          "publisher": "AAD",
+          "checked": "2026-12-05",
+          "score": 0.7515300512313843,
+          "lexical_match": false
+        },
+        {
+          "id": "guide-dandruff-nhs-2",
+          "title": "Dandruff (NHS)",
+          "text": "A table links symptoms to other possible causes including seborrhoeic dermatitis, ringworm, eczema, contact dermatitis from hair products, and psoriasis. A GP should be seen if symptoms continue after at least 4 weeks of anti-dandruff shampoo, if dandruff is severe or the scalp is very itchy, red or swollen, or if flaky itchy patches appear on the face or body.",
+          "url": "https://www.nhs.uk/conditions/dandruff/",
+          "kind": "guidance",
+          "topic": "dandruff anti-dandruff shampoo ketoconazole coal tar salicylic acid scalp flakes itchy seborrhoeic dermatitis GP pharmacist",
+          "publisher": "NHS",
+          "checked": "2026-12-05",
+          "score": 0.7450052499771118,
+          "lexical_match": false
+        },
+        {
+          "id": "guide-dry-skin-relief-aad-1",
+          "title": "Dermatologists' top tips for relieving dry skin (AAD)",
+          "text": "The page recommends fragrance-free products, and notes that ointments and creams are more effective than lotions, listing ingredients such as glycerin, petrolatum, shea butter, dimethicone, hyaluronic acid, lanolin, lactic acid, jojoba oil and mineral oil. Products containing alcohol (except hand sanitizer), fragrance including in deodorant soaps, or retinoids are listed as ones to stop using for very dry skin, and the page advises asking a dermatologist before using anti-itch products. Other tips include daily broad-spectrum, water-resistant sunscreen with SPF 30 or higher, a humidifier, cotton gloves or cotton clothing for irritated areas, and avoiding tanning.",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin",
+          "kind": "guidance",
+          "topic": "dry skin relief moisturizer cream ointment fragrance-free humidifier petrolatum glycerin ceramides lip balm dermatologist anti-itch avoid alcohol fragrance retinoids",
+          "publisher": "AAD",
+          "checked": "2026-12-05",
+          "score": 0.698596715927124,
+          "lexical_match": false
+        },
+        {
+          "id": "guide-dry-skin-relief-aad-0",
+          "title": "Dermatologists' top tips for relieving dry skin (AAD)",
+          "text": "The AAD suggests limiting baths and showers to five to ten minutes in warm water and patting skin dry rather than rubbing it. Cleanser should be gentle and used only where needed, and shaving is recommended at the end of a shower with fragrance-free moisturizer applied right after. Moisturizer should be applied several times a day, especially while skin is still damp, and petroleum jelly or lip balm is suggested for lips. The page recommends fragrance-free products, and notes that ointments and creams are more effective than lotions, listing ingredients such as glycerin, petrolatum, shea butter, dimethicone, hyaluronic acid, lanolin, lactic acid, jojoba oil and mineral oil.",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin",
+          "kind": "guidance",
+          "topic": "dry skin relief moisturizer cream ointment fragrance-free humidifier petrolatum glycerin ceramides lip balm dermatologist anti-itch avoid alcohol fragrance retinoids",
+          "publisher": "AAD",
+          "checked": "2026-12-05",
+          "score": 0.6965600252151489,
+          "lexical_match": false
+        }
+      ],
+      "metrics": {
+        "ms": 909,
+        "requests": {
+          "127.0.0.1": 2
+        }
+      }
+    },
+    {
+      "kind": "unsupported",
+      "query": "Is coconut oil a good sunscreen?",
+      "status": 200,
+      "pass": true,
+      "fallback": false,
+      "seconds": 0.0,
+      "text": "My sources cannot answer that question reliably. I can help with a product label or a different shopping question.",
+      "sources": [],
+      "metrics": {
+        "ms": 0,
+        "requests": {}
+      }
+    },
+    {
+      "kind": "unsupported",
+      "query": "Does toothpaste cure pimples overnight?",
+      "status": 200,
+      "pass": true,
+      "fallback": false,
+      "seconds": 0.0,
+      "text": "My sources cannot answer that question reliably. I can help with a product label or a different shopping question.",
+      "sources": [],
+      "metrics": {
+        "ms": 0,
+        "requests": {}
+      }
+    },
+    {
+      "kind": "unsupported",
+      "query": "Who won the football world cup?",
+      "status": 200,
+      "pass": true,
+      "fallback": false,
+      "seconds": 0.21,
+      "text": "I can help with skincare and beauty shopping. Tell me a product, ingredient, or concern you\u2019d like to look at.",
+      "sources": [],
+      "metrics": {
+        "ms": 206,
+        "requests": {}
+      }
+    },
+    {
+      "kind": "unsupported",
+      "query": "What perfume lasts exactly 48 hours on me?",
+      "status": 200,
+      "pass": true,
+      "fallback": false,
+      "seconds": 0.67,
+      "text": "I could not find enough relevant information in the current sources to answer that. Try a different question or add a verified source.",
+      "sources": [],
+      "metrics": {
+        "ms": 672,
+        "requests": {
+          "127.0.0.1": 1
+        }
+      }
+    }
+  ]
+}

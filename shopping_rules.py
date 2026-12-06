@@ -1,5 +1,6 @@
 """Scope boundaries and shopping preferences shared by both entry points."""
 import re
+from query_normalization import normalize_spelling
 
 UNSUPPORTED = re.compile(
     r'\b(?:pregnan\w*|breastfeed\w*|hair (?:loss|fall)|tattoo removal|remove a tattoo|share price|stock price|'
@@ -13,15 +14,18 @@ GROUPS = [('matte','glossy','satin','sheer'),('red','pink','brown','berry','mauv
 
 
 def normalize(message):
+    message=normalize_spelling(message)
+    product_request = bool(re.search(r'\b(?:face ?wash|cleanser|moisturi[sz]er|serum|sunscreen|shampoo)\b',message,re.I))
+    message=re.sub(r'\b(?:chahiye|chahie)\b','recommend' if product_request else '',message,flags=re.I)
     message=re.sub(r'(?<=\d),(?=\d{3}\b)','',message)
     for pattern, word in [(r'\bsunscrn\b','sunscreen'),(r'\bacen\b','acne'),(r'\bsalicilic\b','salicylic'),
-                          (r'\btreatmnt\b','treatment'),(r'\b(?:chahiye|chahie|batao|suggest karo|dikhao)\b','recommend'),
+                          (r'\btreatmnt\b','treatment'),(r'\b(?:batao|suggest karo|dikhao)\b','recommend'),
                           (r'\b(?:muhase|pimples?|daane)\b','acne'), (r'\b(?:rukhi|sukhi) (?:skin|twacha)\b','dry skin'),
-                          (r'\b(?:teliya skin|chipchipi skin|shiny by afternoon)\b','oily skin'),
+                          (r'\b(?:teliya skin|chipchipi skin|(?:super )?shiny by afternoon)\b','oily skin'),
                           (r'\b(?:baalon mein rusi|rusi|white flakes.*?hair)\b','dandruff'),
                           (r'\b(?:daag dhabbe|kaale daag)\b','dark spots')]:
         message=re.sub(pattern,word,message,flags=re.I)
-    if re.search(r'\bke liye\b',message,re.I) and not re.search('recommend',message,re.I):
+    if re.search(r'\bke liye\b',message,re.I) and re.search(r'\b(?:face ?wash|cleanser|moisturi[sz]er|serum|sunscreen|shampoo)\b',message,re.I) and not re.search('recommend',message,re.I):
         message='recommend '+message
     return message
 

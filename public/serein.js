@@ -2,6 +2,18 @@ const el = id => document.getElementById(id);
 let profile, token = '', photo = '', stream, busy = false;
 let activeRequest = null, cameraRequest = 0;
 let messageId = 0;
+let transcript = [];
+const memory = window.sereinMemory;
+function saveMemory() {
+  if (demo || !profile || !memory) return;
+  const saved = memory.save({profile,token,messages:transcript,draft:el('prompt').value});
+  el('memory-status').textContent = saved ? 'Saved in this browser · 30 days' : 'Memory unavailable in this browser';
+}
+function showChat() {
+  el('greeting').textContent = 'Hi, ' + profile.name + '.';
+  el('intro').hidden = true; el('chat').hidden = false;
+  el('new').hidden = false; el('forget').hidden = false;
+}
 const demo = window.sereinDemo;
 let demoPhoto = false;
 if (demo) {
@@ -138,11 +150,21 @@ function processPhoto(source, width, height) {
 }
 el('profile').addEventListener('submit', event => {
   event.preventDefault();
-  profile = Object.fromEntries(new FormData(event.target));
-  el('greeting').textContent = profile.name.trim() ? 'Hi, ' + profile.name.trim() + '.' : 'Hi there.';
-  el('intro').hidden = true;
-  el('chat').hidden = false;
-  el('new').hidden = false;
+  const entered = Object.fromEntries(new FormData(event.target));
+  const name = (entered.name || '').trim();
+  const age = String(entered.age || '').trim();
+  let error = '';
+  if (!name || name.length > 40 || !/\p{L}/u.test(name) || !/^[\p{L}\p{M} .’'-]+$/u.test(name)) {
+    error = 'Enter your name using letters, spaces, apostrophes, periods or hyphens (up to 40 characters).';
+  } else if (!/^[0-9]+$/.test(age) || Number(age) < 13 || Number(age) > 99) {
+    error = 'Enter a whole-number age from 13 to 99.';
+  }
+  el('profile-error').textContent = error;
+  el('profile-error').hidden = !error;
+  if (error) { el('profile-error').focus(); return; }
+  profile = {name, age:String(Number(age))};
+  showChat();
+  saveMemory();
   el('prompt').focus();
 });
 function setBusy(value) {
@@ -157,6 +179,7 @@ el('new').onclick = () => {
   activeRequest = null;
   setBusy(false);
   token = '';
+  transcript = [];
   demo?.reset();
   el('purpose').value = 'chat';
   el('purpose').onchange();
@@ -166,7 +189,20 @@ el('new').onclick = () => {
   el('notice').textContent = '';
   el('prompt').value = '';
   el('prompt').focus();
+  saveMemory();
 };
+el('forget').onclick = () => {
+  const cleared = memory?.clear();
+  activeRequest?.abort(); activeRequest = null; setBusy(false);
+  closeCamera(); resetPhoto(); clearLabel();
+  profile = undefined; token = ''; transcript = [];
+  el('messages').replaceChildren(); el('prompt').value = '';
+  el('intro').hidden = false; el('chat').hidden = true;
+  el('new').hidden = true; el('forget').hidden = true;
+  el('profile').reset?.();
+  el('memory-status').textContent = cleared ? 'Memory cleared' : 'Browser storage could not be cleared';
+};
+el('prompt').addEventListener('input',saveMemory);
 el('upload-btn').onclick = () => el('upload').click();
 el('upload').onchange = async event => {
   const file = event.target.files[0];
@@ -309,7 +345,7 @@ el('composer').onsubmit = async event => {
   // Unreviewed face images stay on the device. Only a shopping intent is sent.
   const hadLocalPhoto = !!photo && !review;
   const body = {message:message || (review ? '' : 'Help me choose a skincare product'),
-    localPhoto:hadLocalPhoto, photo:review ? photo : '', review, profile:{age:profile.age}, token,
+    localPhoto:hadLocalPhoto, photo:review ? photo : '', review, profile:{name:profile.name,age:profile.age}, token,
     mode:label ? (photo ? 'transcribe' : 'ingredient') : 'chat',
     ingredients:label && !photo ? confirmed : ''};
   const hadPhoto = !!photo;
@@ -346,7 +382,13 @@ el('composer').onsubmit = async event => {
       reply = await response.json();
     }
     if (activeRequest !== controller) return;
-    if (!demo) token = reply.token;
+    if (!demo) token = reply.token || '';
+    if (!demo) {
+      transcript.push({role:'user',text:message || (label ? 'Product label image submitted' : 'Photo-assisted shopping request'),sources:[]});
+      transcript.push({role:'assistant',text:reply.text,sources:reply.sources || []});
+      transcript = transcript.slice(-60);
+      saveMemory();
+    }
     if (body.mode === 'transcribe') {
       el('ingredients').value = reply.transcription || '';
       invalidateLabel();
@@ -360,6 +402,7 @@ el('composer').onsubmit = async event => {
     const reason = error.name === 'AbortError' ? 'Request timed out.' :
       ({400:'Check the message or image.',413:'Image too large.',429:'Request limit reached.',503:'Service temporarily unavailable.'}[error.message] || 'Connection failed.');
     if (!input.value && message) input.value = message;
+    saveMemory();
     notice.textContent = reason + (hadPhoto ? ' Reattach the photo to retry.' : ' Review your draft and try again.');
     const failed = document.createElement('small');
     failed.textContent = 'Failed · ' + reason;
@@ -386,3 +429,17 @@ el('composer').onsubmit = async event => {
   }
 };
 window.addEventListener('pagehide', closeCamera);
+
+// Restore only text and signed context; images and label confirmations require a new action.
+if (!demo && memory) {
+  const saved = memory.load();
+  if (saved) {
+    profile = saved.profile; token = saved.token; transcript = saved.messages;
+    showChat();
+    for (const message of transcript) bubble(message.role,message.text,message.sources);
+    el('welcome').hidden = transcript.length > 0;
+    el('prompt').value = saved.draft;
+    el('memory-status').textContent = 'Restored from this browser';
+  }
+}
+window.addEventListener('pagehide',saveMemory);

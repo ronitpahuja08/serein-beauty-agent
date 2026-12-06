@@ -1,5 +1,38 @@
 # Serein
 
+## Local foundation update — 6 December 2026
+
+Name and whole-number age (13–99) are required in the browser, Streamlit and API. The browser now remembers the profile, up to 60 completed text messages with sources, the draft and signed shopping context for 30 days on this browser. Reload restores the chat. **New chat** clears conversation context while retaining the profile; **Clear memory** removes the saved browser record and returns to onboarding. Photos and confirmed label input are not persisted. This is same-browser storage, not account-based or cross-device memory. Clearing browser data or using a different origin/browser will not restore it. Streamlit retains its own session state; this browser-persistence feature is for the web client.
+
+The local preview runs the actual RAG pipeline without cloud keys when Ollama is running with `nomic-embed-text` and `qwen2.5:3b` installed:
+
+```sh
+python serve_web.py
+```
+
+Open http://127.0.0.1:8502/. Local signing material is generated under ignored `.serein/`, so a server restart does not invalidate the saved context. Keep that directory local; do not commit it. Vercel still uses the hosted Gemini path and needs stable server-side configuration. This revision has not been deployed or live-tested on Vercel.
+
+RAG changes: conservative domain spelling repair before routing, Hinglish search normalization, unsupported-query filtering before embedding, preservation of useful evidence across topic hints, clear model refusals and stricter number/negation checks. These are pipeline improvements, not LLM or embedding weight training. The keyword and lexical checks still have limits and are not medical validation.
+
+| Local guidance evaluation | Before | After |
+|---|---:|---:|
+| Supported development queries, intended source in top 6 | 27/30 | 30/30 |
+| Additional supported query set | 12/12 | 12/12 |
+| Unsupported queries with no returned evidence | 13/17 | 17/17 |
+
+The unsupported-query improvement includes an explicit scope filter, not a better embedding score. This experiment uses 44 guidance chunks with local nomic embeddings. It is separate from the older stored 17/20 and 4/10 results and from hosted Gemini. The cases are developer-authored and include known regression cases, not independent accuracy validation. **Overall generated-answer factual accuracy remains unmeasured.**
+
+Validation: 124 Python tests, three Node regression checks (memory/composer/classroom demo) and eight live local answer/refusal behaviour checks passed. Browser checks confirmed required onboarding, reload restoration, name/age recall, a misspelled sunscreen question producing a cited answer and clearing memory. Eight cases with valid citations/refusals are not an eight-case human factual audit. Evidence is in `evaluation/`.
+
+```sh
+python -m unittest discover -s tests -v
+node tests/memory.cjs
+node tests/composer.cjs
+node tests/classroom-demo.cjs
+EMBED_PROVIDER=ollama python tests/evaluate_foundation.py
+python tests/live_local_rag.py
+```
+
 ## Shopping reliability review
 
 Read [the release checks](reports/RELEASE_CHECK.md) for the 60 browser observations, offline rerun and outstanding device work. In this branch, use **compare 1 and 2** or **compare all**. For incomplete evidence, check the actual variants and use **confirm 1 and 2** only when identical. Conflicting packs stay blocked. Fee-free delivery requires an explicit zero. A missing fee leaves the delivered total unknown.

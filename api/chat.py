@@ -17,11 +17,13 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parents[1] / '.env')
 
 # The deployed web chat uses hosted embeddings exclusively.
-os.environ['EMBED_PROVIDER'] = 'gemini'
+if os.getenv('SEREIN_LOCAL_MODE') != '1':
+    os.environ['EMBED_PROVIDER'] = 'gemini'
 import numpy as np
 from PIL import Image
 import requests
 import backend
+from profiles import validate_profile, ProfileError
 from turn_metrics import Turn
 import catalog
 from chat_flow import prepare_photo, shopping_reply
@@ -34,6 +36,8 @@ def products():
 
 @lru_cache(maxsize=1)
 def guidance_index():
+    if os.getenv('SEREIN_LOCAL_MODE') == '1' and backend.EMBED_PROVIDER == 'ollama':
+        return backend.build_index(include_products=False)
     if not os.getenv('GEMINI_API_KEY','').strip():
         raise RuntimeError('Gemini key required for hosted retrieval')
     docs = backend.make_documents(include_products=False)
@@ -54,7 +58,7 @@ def session_secret():
 
 def encode_state(state, secret):
     payload = base64.urlsafe_b64encode(json.dumps(
-        {'expires':int(time.time())+3600,'state':state},default=str,separators=(',',':')).encode())
+        {'expires':int(time.time())+30*24*60*60,'state':state},default=str,separators=(',',':')).encode())
     signature = hmac.digest(secret,payload,'sha256').hex().encode()
     return (payload+b'.'+signature).decode()
 
@@ -94,9 +98,7 @@ def _answer(body):
     state = decode_state(token,secret)
     if state.pop('_expired',False):
         return {'text':'Your previous chat expired. Please repeat your product, preferences and budget.', 'sources':[], 'token':''}
-    profile = body.get('profile')
-    age = str(profile.get('age','')) if isinstance(profile,dict) else ''
-    age = age if age.isascii() and age.isdigit() and 13 <= int(age) <= 99 else ''
+    profile = validate_profile(body.get('profile', state.get('_profile')))
     if upload and body.get('review') is not True:
         raise ValueError('Photo processing requires consent')
     photo = prepare_photo(base64.b64decode(upload,validate=True)) if upload else None
@@ -148,7 +150,11 @@ def _answer(body):
         return result
     if body.get('localPhoto') is True and not photo:
         state.setdefault('interview',{})
-    reply = shopping_reply(message,photo,state,{'age':age},products(),guidance_index,key,body.get('review') is True)
+    history = state.get('_history', [])[-8:]
+    reply = shopping_reply(message,photo,state,profile,products(),guidance_index,key,body.get('review') is True)
+    state['_history'] = (history + [{'role':'user','content':message[:500]},
+        {'role':'assistant','content':reply['text'][:500]}])[-8:]
+    state['_profile'] = profile
     return {'text':reply['text'],'sources':reply.get('sources',[]),'token':encode_state(state,secret)}
 
 
@@ -163,6 +169,8 @@ class handler(BaseHTTPRequestHandler):
                 raise ValueError('Invalid request size')
             result = answer(json.loads(self.rfile.read(length)))
             status = 200
+        except ProfileError as exc:
+            status, result = 400, {'error':str(exc)}
         except (ValueError, OSError, Image.DecompressionBombError):
             status, result = 400, {'error':'The message or image could not be opened.'}
         except (requests.RequestException,RuntimeError,IndexError,KeyError):

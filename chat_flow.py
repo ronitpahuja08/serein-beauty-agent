@@ -285,11 +285,15 @@ def guidance_reply(message, guide, get_index, key):
         return {'text':'The source explains that broad spectrum covers both UVA and UVB [1]. It does not explain how the two types of rays differ.', 'sources':docs[:1]}
     try:
         indexed, vectors = get_index()
-        matches = [d for d in backend.retrieve(message,indexed,vectors) if d['id'].rsplit('-',1)[0]==guide]
-        if matches and key:
-            return {'text':backend.generate(message,matches,'Gemini',gemini_key=key),'sources':matches}
+        indices = [i for i,d in enumerate(indexed) if d.get('kind') == 'guidance']
+        matches = backend.retrieve(message,[indexed[i] for i in indices],vectors[indices],prefer='guidance') if indices else []
+        if matches and (key or os.getenv('SEREIN_LOCAL_MODE') == '1'):
+            provider = 'Gemini' if key else 'Local Ollama'
+            return {'text':backend.generate(message,matches,provider,gemini_key=key),'sources':matches}
     except (requests.RequestException,RuntimeError,ValueError,KeyError,IndexError,TypeError,AttributeError,OSError):
         pass
+    words = backend._stems(message)
+    docs.sort(key=lambda d: len(words & backend._stems(d['text'])),reverse=True)
     return {'text':'Here is the closest source excerpt. It may not fully answer your question [1].\n\n'+docs[0]['text'], 'sources':docs[:1]}
 
 
@@ -350,6 +354,26 @@ def retail_alternatives(message, original, products, state):
 def shopping_reply(message, photo, state, profile, products, get_index, key='', review_photo=False):
     """Return a chat result while keeping the shopping interview in session state."""
     message = message.strip()
+    recall = message.rstrip('?.! ').casefold()
+    if recall in ("what is my name", "what's my name", "do you remember my name", "do you know my name"):
+        name = profile.get('name')
+        return {'text': f'Your name is {name}.' if name else 'I don’t have your name in this chat yet.', 'sources':[]}
+    if recall in ('how old am i', 'what is my age', "what's my age", 'do you remember my age'):
+        age = profile.get('age')
+        return {'text': f'You told me you are {age} years old.' if age else 'I don’t have your age in this chat yet.', 'sources':[]}
+    if recall in ('what is my budget', "what's my budget", 'do you remember my budget'):
+        context = state.get('interview') or state.get('guided') or state.get('recent_category') or {}
+        if 'budget' not in context:
+            text = 'You haven’t given me a budget in this conversation yet.'
+        elif context['budget'] is None:
+            text = 'You said you have no fixed budget.'
+        else:
+            text = f"Your saved budget is ₹{context['budget']}."
+        return {'text':text,'sources':[]}
+    if recall in ('what was my last question', 'what did i ask you last'):
+        last = next((turn['content'] for turn in reversed(state.get('_history',[])) if turn.get('role')=='user'),None)
+        return {'text':f'Your last message was: {last}' if last else 'There is no earlier question saved in this chat.', 'sources':[]}
+    message = normalize(message)
     safe = backend.safety_reply(message)
     if safe:
         return {'text':safe, 'sources':[]}
@@ -357,7 +381,6 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
         return {'text':SCOPE_REPLY,'sources':[]}
     if UNSUPPORTED.search(message):
         return {'text':'My sources cannot answer that question reliably. I can help with a product label or a different shopping question.', 'sources':[]}
-    message = normalize(message)
     greeting = GREETING.match(message)
     if greeting:
         message = message[greeting.end():].strip()
@@ -377,6 +400,8 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
     guide=guide_for(message)
     wants_product=re.search(r'\b(?:recommend|find|buy|suggest|which|want|need|chahiye|choose)\b',message,re.I) and (detect_type(message) or BEAUTY_TYPES.search(message))
     question=re.search(r'(?i)\b(?:what|how|why|does|can|should|is|kya|kaise|kitna|difference|trial|mean|explain)\b',message)
+    if re.search(r'^(?:what|how|why|does|can|should|is|kya|kaise)\b',message,re.I) and not re.search(r'\b(?:recommend|find|buy|suggest|for me|help me choose)\b',message,re.I):
+        wants_product=False
     if re.search(r'\b(?:kitna|which spf|what spf|how much spf)\b',message,re.I):
         wants_product=False
     label_question=re.search(r'\b(?:contains?|ingredients?|does (?:it|this|.+?) have)\b',message,re.I)

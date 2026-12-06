@@ -12,7 +12,7 @@ def run():
          patch('chat_flow.search_pages',return_value=[]),patch('chat_flow.search_current_prices',return_value=[]), \
          patch('chat_flow.search_products',return_value=[]),patch('api.chat.guidance_index',side_effect=RuntimeError):
         for i,(group,q,expected) in enumerate(cases(),1):
-            r=chat.answer({'message':q})
+            r=chat.answer({'message':q,'profile':{'name':'Benchmark Shopper','age':'22'}})
             ids=[x.get('id','') for x in r['sources']]
             refusal=r['text'].startswith(('My sources cannot','I can help with skincare and beauty shopping','I cannot diagnose','I cannot advise'))
             rows.append(dict(case=i,query=q,group=group,expected=expected,first_source=ids[:1],

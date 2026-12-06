@@ -69,7 +69,7 @@ def run(offline):
             row.update(ids=ids,lookup_ms=round((perf_counter()-start)*1000),
                        hit=any(i==e or i.startswith(e+'-') for e in expected for i in ids) if expected else not ids)
             if not offline:
-                response=chat.answer({'message':q})
+                response=chat.answer({'message':q,'profile':{'name':'Benchmark Shopper','age':'22'}})
                 row.update(answer=response['text'], sources=response['sources'], metrics=response['metrics'],
                            supported_claims=None, audited_claims=None, answerability_error=None)
         except Exception as exc:

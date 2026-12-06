@@ -55,3 +55,7 @@ button:disabled{cursor:wait;opacity:.6}
   .composer textarea,.composer select{font-size:16px}
   .composer-wrap{padding-bottom:max(4px,env(safe-area-inset-bottom))}
 }
+
+.profile-error{color:#9b1639;font-weight:600}.profile-details .two{margin-top:16px}
+
+.memory-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.memory-controls button{min-height:44px}#memory-status{font-size:.72rem;color:var(--muted);max-width:190px} @media(max-width:680px){.top{height:auto;min-height:68px;gap:12px;padding-block:10px}#memory-status{flex-basis:100%;max-width:none;text-align:right}.memory-controls{gap:4px}.memory-controls button{font-size:.78rem;padding:8px 10px}}

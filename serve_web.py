@@ -5,9 +5,19 @@ import os
 from pathlib import Path
 import secrets
 
-from api.chat import handler
+# Keep local signed context valid when the rehearsal server restarts.
+os.environ['SEREIN_LOCAL_MODE'] = '1'
+if not os.getenv('SEREIN_SESSION_SECRET'):
+    runtime = Path(__file__).with_name('.serein')
+    runtime.mkdir(mode=0o700, exist_ok=True)
+    secret_file = runtime / 'session-secret'
+    if not secret_file.exists():
+        with secret_file.open('x') as output:
+            output.write(secrets.token_urlsafe(32))
+        secret_file.chmod(0o600)
+    os.environ['SEREIN_SESSION_SECRET'] = secret_file.read_text().strip()
 
-os.environ.setdefault('SEREIN_SESSION_SECRET',secrets.token_urlsafe(32))
+from api.chat import handler
 
 
 class LocalHandler(handler,SimpleHTTPRequestHandler):

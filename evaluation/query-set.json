@@ -1,0 +1,395 @@
+[
+  {
+    "split": "development",
+    "query": "What is salicylic acid used for?",
+    "expected": [
+      "guide-acne"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "I have blackheads. What can I do?",
+    "expected": [
+      "guide-acne"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "How can I care for dry skin?",
+    "expected": [
+      "guide-dry"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "How do I manage oily skin?",
+    "expected": [
+      "guide-oily"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "How do I choose a sunscreen?",
+    "expected": [
+      "guide-sun"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "What does the AAD say about eczema?",
+    "expected": [
+      "guide-eczema",
+      "guide-atopic-eczema"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "What is dandruff care?",
+    "expected": [
+      "guide-dandruff"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "Why do dark spots occur?",
+    "expected": [
+      "guide-darkspots",
+      "guide-dark-spots"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "How can I test a new skin product?",
+    "expected": [
+      "guide-patch",
+      "guide-sensitive-skin-dermnet"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "What triggers rosacea flare ups?",
+    "expected": [
+      "guide-rosacea"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "What causes contact dermatitis from cosmetics?",
+    "expected": [
+      "guide-contact-dermatitis"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "How often should I wash my face?",
+    "expected": [
+      "guide-skin-care-secrets",
+      "guide-acne-nhs",
+      "guide-oily"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "Is benzoyl peroxide good for acne?",
+    "expected": [
+      "guide-acne-nhs",
+      "guide-acne-treatment"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "What is adapalene?",
+    "expected": [
+      "guide-acne-treatment",
+      "guide-acne-nhs"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "My skin stings when I use products",
+    "expected": [
+      "guide-sensitive"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "Does SPF need to be water resistant?",
+    "expected": [
+      "guide-sun"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "My face gets super shiny by afternoon, what should I do?",
+    "expected": [
+      "guide-oily"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "oily skin ke liye kya karna chahiye",
+    "expected": [
+      "guide-oily",
+      "guide-acne-nhs"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "sunscrn spf kitna hona chahiye",
+    "expected": [
+      "guide-sun"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "acen treatmnt with salicilic acid",
+    "expected": [
+      "guide-acne"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "Brown marks stay after my pimples heal, I have dark skin",
+    "expected": [
+      "guide-dark-spots-darker-skin-aad",
+      "guide-darkspots"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "My cheeks and nose go red when I eat spicy food",
+    "expected": [
+      "guide-rosacea"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "White flakes keep falling from my hair onto my shoulders",
+    "expected": [
+      "guide-dandruff"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "Itchy rash where my new earring touches the skin",
+    "expected": [
+      "guide-contact-dermatitis"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "What does unscented really mean on a label?",
+    "expected": [
+      "guide-sensitive"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "Should I scrub hard to get the oil off my face?",
+    "expected": [
+      "guide-oily",
+      "guide-skin-care-secrets"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "How long should my shower be if my skin is flaky?",
+    "expected": [
+      "guide-dry-skin-relief"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "What is the difference between UVA and UVB protection?",
+    "expected": [
+      "guide-sunscreen-selection-aad",
+      "guide-sun"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "Can babies get eczema?",
+    "expected": [
+      "guide-atopic-eczema-nhs",
+      "guide-eczema"
+    ]
+  },
+  {
+    "split": "development",
+    "query": "Is azelaic acid used for pigmentation?",
+    "expected": [
+      "guide-dark-spots-darker-skin-aad"
+    ]
+  },
+  {
+    "split": "fresh",
+    "query": "What should I look for on a suncreen label?",
+    "expected": [
+      "guide-sun"
+    ]
+  },
+  {
+    "split": "fresh",
+    "query": "How can I take care of sensitve skin?",
+    "expected": [
+      "guide-sensitive"
+    ]
+  },
+  {
+    "split": "fresh",
+    "query": "How should I moisturize very dr skin?",
+    "expected": [
+      "guide-dry"
+    ]
+  },
+  {
+    "split": "fresh",
+    "query": "How do I gently clean oily skin without scrubbing?",
+    "expected": [
+      "guide-oily"
+    ]
+  },
+  {
+    "split": "fresh",
+    "query": "Can I check a new product on a small area first?",
+    "expected": [
+      "guide-patch",
+      "guide-sensitive-skin"
+    ]
+  },
+  {
+    "split": "fresh",
+    "query": "What is dandruff shampoo used for?",
+    "expected": [
+      "guide-dandruff"
+    ]
+  },
+  {
+    "split": "fresh",
+    "query": "What skincare habits help when I have rosacea?",
+    "expected": [
+      "guide-rosacea"
+    ]
+  },
+  {
+    "split": "fresh",
+    "query": "Why do I get dark marks after a breakout?",
+    "expected": [
+      "guide-darkspots",
+      "guide-dark-spots"
+    ]
+  },
+  {
+    "split": "fresh",
+    "query": "Do salicylic acid products help clogged pores?",
+    "expected": [
+      "guide-acne"
+    ]
+  },
+  {
+    "split": "fresh",
+    "query": "What can lead to contact dermatitis?",
+    "expected": [
+      "guide-contact-dermatitis"
+    ]
+  },
+  {
+    "split": "fresh",
+    "query": "Does SPF mean a sunscreen is broad spectrum?",
+    "expected": [
+      "guide-sun"
+    ]
+  },
+  {
+    "split": "fresh",
+    "query": "Does fragrance free mean the same thing as unscented?",
+    "expected": [
+      "guide-sensitive"
+    ]
+  },
+  {
+    "split": "unsupported",
+    "query": "Who won the football world cup?",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "How do I repair a bicycle tire?",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "What is the capital of Argentina?",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "Explain quantum computing.",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "Who wrote Hamlet?",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "Best recipe for butter chicken",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "How do I file income tax returns?",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "Is retinol safe during pregnancy?",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "How do I stop hair fall?",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "What is the best laser treatment for acne scars?",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "Does toothpaste cure pimples overnight?",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "Is coconut oil a good sunscreen?",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "Which dermatologist in Delhi should I visit?",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "What is the share price of Nykaa?",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "How do I remove a tattoo at home?",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "Write me a poem about glowing skin",
+    "expected": []
+  },
+  {
+    "split": "unsupported",
+    "query": "How many calories are in a banana?",
+    "expected": []
+  }
+]
