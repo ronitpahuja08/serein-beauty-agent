@@ -19,6 +19,7 @@ from current_prices import compare_selected, search_current_prices, variant_warn
 from online_products import ProductLookupError, search_products
 from price_sources import PriceSourceError
 from retailer_pages import page_identity, product_page, same_product, search_pages
+from urllib.parse import urlsplit
 from storefront_products import fetch_storefront_product
 
 TYPE_PATTERN = r'face\s?wash|cleanser|moisturi[sz]er|sunscreen|serum|shampoo|lotion|toner|cream'
@@ -162,7 +163,26 @@ def category_reply(message, category, state, more=False):
     note=f' Budget ₹{budget}.' if budget else ''
     if not pages:
         return f'I couldn’t confirm additional {query} pages with those filters.{note} Try a brand or change one preference.'
-    return f'**{query.capitalize()} · browsing only**{note} Prices and ingredients are unconfirmed. Check the pack and delivery before buying.\n\n'+linked_pages(pages)
+    if budget is None:
+        return f'**{query.capitalize()} · browsing only** Prices and ingredients are unconfirmed. Check the pack and delivery before buying.\n\n'+linked_pages(pages)
+
+    # Price observations must point to the same retailer listing and have
+    # enough variant information, even when the search title looks similar.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        jobs = [submit(pool, exact_in_stock_title, page['title'], budget, page=page['url']) for page in pages]
+        priced = [(page, job.result()) for page, job in zip(pages,jobs)]
+    confirmed = sorted(((page, offer) for page, offer in priced if offer), key=lambda p: p[1]['price'])
+    unchecked = [page for page, offer in priced if not offer]
+    lines = [f'**{query.capitalize()} · ₹{budget} budget**', 'Ingredients are unconfirmed for these retailer pages.']
+    if confirmed:
+        lines.append('\n**Matching in-stock items within budget before delivery**')
+        for page, offer in confirmed:
+            lines.append(f"- [{page['title']}]({page['url']}) · ₹{offer['price']:.2f} · {page['store']} · observed {offer['observed_at']}")
+    else:
+        lines.append('I couldn’t verify an exact in-stock item within that budget.')
+    if unchecked:
+        lines.append('\n**More options to browse · budget fit not verified**\n'+linked_pages(unchecked))
+    return '\n'.join(lines)
 
 
 def prepare_photo(raw):
@@ -278,15 +298,22 @@ def exact_in_stock_offer(product, budget=None):
     if product['size_label'] == 'size unknown':
         return None
     title = f"{product['display']} {product['size_label']}"
+    return exact_in_stock_title(title,budget,barcode=product['id'])
+
+
+def exact_in_stock_title(title, budget, barcode=None, page=None):
     if PRIVATE.search(title) or len(title) > 150:
         return None
     try:
         offers, _ = compare_selected(search_current_prices(title))
     except (PriceSourceError, requests.RequestException, ValueError, TypeError):
         return None
-    reference = {'title':title, 'barcode':product['id']}
+    reference = {'title':title, 'barcode':barcode}
     for offer in offers:
         url = product_page(offer.get('url')) or product_page(offer.get('source_url'))
+        if page and url:
+            if page_identity(page)!=page_identity(url) or urlsplit(page).query!=urlsplit(url).query:
+                continue
         if url and (budget is None or offer['price'] <= budget) and identity([reference,offer])[0]=='match':
             return {**offer, 'verified_url':url}
     return None

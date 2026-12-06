@@ -110,7 +110,8 @@ class ReleaseTests(unittest.TestCase):
     def test_category_dedup(self):
         pages=[dict(title='Brand Matte Lipstick',url=url,store=store) for url,store in [
             ('https://www.nykaa.com/matte/p/123','nykaa.com'),('https://www.amazon.in/dp/B07HRDTJ93','amazon.in')]]
-        with patch('chat_flow.search_pages',return_value=pages):
+        with patch('chat_flow.search_pages',return_value=pages), \
+             patch('chat_flow.search_current_prices',return_value=[]):
             state={}
             self.assertEqual(flow.category_reply('matte under 500','lipstick',state).count('https://'),1)
             self.assertNotIn('https://',flow.category_reply('more','lipstick',state,True))
@@ -237,3 +238,18 @@ class ReleaseTests(unittest.TestCase):
         self.assertIsNone(offers[0]['direct_url'])
         self.assertIn('Direct link unavailable',text)
         self.assertIn('Direct product pages',text)
+
+    def test_category_budget_verifies_pack_stock_and_retailer_page(self):
+        title = 'Brand Red Matte Lipstick 4 g'
+        page = {'title': title, 'store': 'nykaa.com', 'url': 'https://www.nykaa.com/red-matte/p/123?skuId=11'}
+        matching = {**offer(title,350), 'url':page['url']}
+        different_shade_url = {**offer(title,199), 'url':page['url'].replace('skuId=11','skuId=12')}
+        sold_out = {**matching,'price':Decimal(275),'in_stock':False}
+        expensive = {**matching,'price':Decimal(700)}
+        with patch('chat_flow.search_pages',return_value=[page]), \
+             patch('chat_flow.search_current_prices',return_value=[different_shade_url,sold_out,expensive,matching]):
+            text = flow.category_reply('red matte lipstick under ₹500','lipstick',{})
+        self.assertIn('Matching in-stock items within budget before delivery',text)
+        self.assertIn('₹350.00',text)
+        for wrong in ('₹199.00','₹275.00','₹700.00'):
+            self.assertNotIn(wrong,text)

@@ -111,7 +111,8 @@ class ChatFlowTests(unittest.TestCase):
         state = {}
         self.assertIn('shade and finish',self.send('Hey, which lipstick should I buy?',state)['text'])
         page = {'title':'Nude Matte Lipstick','url':'https://www.nykaa.com/nude-matte/p/123','store':'nykaa.com'}
-        with patch('chat_flow.search_pages',return_value=[page]):
+        with patch('chat_flow.search_pages',return_value=[page]), \
+             patch('chat_flow.search_current_prices',return_value=[]):
             result=self.send('nude matte under 500',state)
         self.assertIn(page['url'],result['text'])
         self.assertIn('₹500',result['text'])
