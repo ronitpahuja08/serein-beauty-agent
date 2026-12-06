@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image, ImageOps
 import requests
-from turn_metrics import call, submit
+from turn_metrics import call, guidance_fallback, submit
 
 import backend
 import catalog
@@ -311,18 +311,23 @@ def guidance_reply(message, guide, get_index, key):
     retrieval_query = 'General acne self-care and acne marks dark spots sun protection' if partial_acne else message
     generation_query = ('Explain general acne self-care and care for post-acne dark spots supported by these sources. Include only explicitly documented general frequencies. Do not select individual treatments, confirm an acne grade or prescribe intervals.' if partial_acne else message)
     boundary = ('I can share general care information, but I can’t confirm an acne grade or set a personalised treatment schedule. A dermatologist should assess your acne and treatment intervals.\n\n' if partial_acne else '')
+    fallback_reason = 'retrieval_error'
     try:
         indexed, vectors = get_index()
         indices = [i for i,d in enumerate(indexed) if d.get('kind') == 'guidance']
         matches = backend.retrieve(retrieval_query,[indexed[i] for i in indices],vectors[indices],prefer='guidance') if indices else []
+        fallback_reason = 'no_retrieval_match' if not matches else 'provider_unavailable'
         if matches and (key or os.getenv('SEREIN_LOCAL_MODE') == '1'):
+            fallback_reason = 'generation_error'
             provider = 'OpenAI' if backend.openai_provider.enabled() else 'Gemini' if key else 'Local Ollama'
             answer = backend.generate(generation_query,matches,provider,gemini_key=key)
             if partial_acne and ('do not answer that question' in answer or 'sources do not cover this' in answer.lower()):
+                guidance_fallback('partial_answer')
                 answer = 'Here is relevant general guidance from the retrieved source [1]:\n\n'+matches[0]['text']
             return {'text':boundary+answer,'sources':matches}
     except (requests.RequestException,RuntimeError,ValueError,KeyError,IndexError,TypeError,AttributeError,OSError):
         pass
+    guidance_fallback(fallback_reason)
     words = backend._stems(message)
     docs.sort(key=lambda d: len(words & backend._stems(d['text'])),reverse=True)
     return {'text':boundary+'Here is the closest source excerpt. It may not fully answer your question [1].\n\n'+docs[0]['text'], 'sources':docs[:1]}

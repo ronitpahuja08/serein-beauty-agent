@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import requests
 import openai_provider
-from turn_metrics import call, submit
+from turn_metrics import call, guidance_fallback, submit
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / 'data'
@@ -198,11 +198,14 @@ def query_vector(query):
     return q / max(np.linalg.norm(q), 1e-10)
 
 
-def retrieve(query, docs, vectors, k=6, threshold=.65, prefer=None, boost=.03, lexical=True):
+def retrieve(query, docs, vectors, k=6, threshold=None, prefer=None, boost=.03, lexical=True):
     from shopping_rules import normalize, UNSUPPORTED
     query = normalize(query)
     if UNSUPPORTED.search(query):
         return []
+    if threshold is None:
+        # Calibrated on the saved guidance set for this exact embedding model.
+        threshold = .45 if EMBED_PROVIDER == 'openai' and openai_provider.EMBED_MODEL == 'text-embedding-3-small' else .65
     return rank(query_vector(query), query, docs, vectors, k, threshold, prefer, boost, lexical)
 
 def safety_reply(query):
@@ -366,6 +369,7 @@ def generate(query, evidence, provider='Quick source summary', history=None, gem
         return 'The retrieved sources do not answer that question directly. I cannot infer the missing information.'
     checked,_=support_check(answer,evidence)
     if checked is None:
+        guidance_fallback('source_support')
         return 'The language model did not provide an answer I could match to the sources, so here is the closest retrieved source instead: [1]\n\n'+evidence[0]['text']
     return checked
 

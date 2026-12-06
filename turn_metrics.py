@@ -14,6 +14,7 @@ class Turn:
         self.start = time.monotonic()
         self.end = self.start + seconds
         self.counts = Counter()
+        self.guidance_fallbacks = Counter()
         self.lock = Lock()
 
     def __enter__(self):
@@ -24,7 +25,17 @@ class Turn:
         _active.reset(self.context)
 
     def report(self):
-        return {'ms':round((time.monotonic()-self.start)*1000), 'requests':dict(self.counts)}
+        result = {'ms':round((time.monotonic()-self.start)*1000), 'requests':dict(self.counts)}
+        if self.guidance_fallbacks:
+            result['guidance_fallbacks'] = dict(self.guidance_fallbacks)
+        return result
+
+
+def guidance_fallback(reason):
+    turn = _active.get()
+    if turn:
+        with turn.lock:
+            turn.guidance_fallbacks[reason] += 1
 
 
 def submit(pool, function, *args, **kwargs):

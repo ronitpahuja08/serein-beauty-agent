@@ -25,6 +25,19 @@ class RagFoundationTests(unittest.TestCase):
         with patch('backend.embeddings',side_effect=AssertionError('No embedding needed')):
             self.assertEqual(backend.retrieve('Is coconut oil a good sunscreen?',[],np.zeros((0,2))),[])
 
+    def test_calibrated_floor_is_specific_to_openai_small_and_keeps_explicit_override(self):
+        docs = [{'id':'guide-acne-0','title':'Acne','text':'General care guidance','kind':'guidance'}]
+        vectors = np.array([[.50,np.sqrt(.75)]])
+        with patch('backend.query_vector',return_value=np.array([1.,0.])), \
+             patch('backend.EMBED_PROVIDER','openai'), \
+             patch('backend.openai_provider.EMBED_MODEL','text-embedding-3-small'):
+            self.assertEqual(len(backend.retrieve('How is acne managed?',docs,vectors)),1)
+            self.assertEqual(backend.retrieve('How is acne managed?',docs,vectors,threshold=.65),[])
+            with patch('backend.openai_provider.EMBED_MODEL','text-embedding-3-large'):
+                self.assertEqual(backend.retrieve('How is acne managed?',docs,vectors),[])
+            with patch('backend.EMBED_PROVIDER','gemini'):
+                self.assertEqual(backend.retrieve('How is acne managed?',docs,vectors),[])
+
     def test_reversed_claim_is_rejected(self):
         evidence=[{'title':'Guide','text':'Gentle cleansers help oily skin.'}]
         checked,_=backend.support_check('Gentle cleansers do not help oily skin [1].',evidence)
@@ -54,3 +67,16 @@ class RagFoundationTests(unittest.TestCase):
             reply=guidance_reply('What does salicylic acid do?','guide-acne-nhs',lambda:(docs,np.array([[1,0]])),'')
         self.assertEqual(reply['sources'][0]['id'],'guide-acne-0')
         generate.assert_called_once()
+
+    def test_guidance_fallback_metrics_distinguish_empty_results_from_provider_error(self):
+        from chat_flow import guidance_reply
+        from turn_metrics import Turn
+        document = backend.make_documents(include_products=False)[0]
+        index = lambda: ([document],np.array([[1.,0.]]))
+        for matches, reason in (([], 'no_retrieval_match'),([document], 'generation_error')):
+            with self.subTest(reason=reason), Turn() as turn, \
+                 patch('backend.retrieve',return_value=matches), \
+                 patch('backend.generate',side_effect=RuntimeError('Provider unavailable')):
+                reply = guidance_reply('What does salicylic acid do?','guide-acne-nhs',index,'configured')
+                self.assertTrue(reply['sources'])
+                self.assertEqual(turn.report()['guidance_fallbacks'],{reason:1})
