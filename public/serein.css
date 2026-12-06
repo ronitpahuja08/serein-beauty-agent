@@ -384,7 +384,6 @@ textarea::placeholder { color: var(--muted); }
 .hint, #notice { text-align: center; font-size: .76rem; color: var(--muted); margin: 7px 0 0; }
 #notice { color: var(--accent); font-weight: 600; }
 #notice:empty { display: none; }
-.demo-notice { background: var(--sand); padding: 8px 12px; border-radius: 10px; font-size: .84rem; margin: 10px 0 0; }
 dialog { width: min(450px, 92vw); border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); }
 dialog::backdrop { background: var(--scrim); }
 video { display: block; width: 100%; border-radius: 12px; }

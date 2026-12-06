@@ -18,7 +18,6 @@ function showChat() {
 const demo = window.sereinDemo;
 let demoPhoto = false;
 if (demo) {
-  el('class-demo').hidden = false;
   for (const id of ['camera-btn','photo-kind']) el(id).hidden = true;
   el('welcome').querySelector('.suggestions').hidden = true;
 }
