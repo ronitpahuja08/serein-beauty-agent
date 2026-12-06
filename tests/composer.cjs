@@ -6,7 +6,7 @@ let stopped = 0;
 const profileInput = {name:'',age:''};
 function element() {
   return {value:'',textContent:'',children:[],checked:false,focus(){},scrollIntoView(){},classList:{add(){}},setAttribute(){},
-    showModal(){this.open=true},close(){this.open=false; this.onclose?.()}, 
+    showModal(){this.open=true},close(){this.open=false; this.onclose?.()},
     addEventListener(k,f){this[k==='close'?'onclose':k]=f}, append(...v){this.children.push(...v)}, remove(){},
     removeAttribute(){}, replaceChildren(){this.children=[]},requestSubmit(){return this.onsubmit({preventDefault(){}})}};
 }
