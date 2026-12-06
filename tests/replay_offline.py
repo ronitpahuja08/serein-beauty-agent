@@ -3,6 +3,7 @@ import os
 import json
 from unittest.mock import patch
 from benchmark_gemini import chat, cases
+from chat_flow import SCOPE_REPLY
 
 
 def run():
@@ -14,7 +15,7 @@ def run():
         for i,(group,q,expected) in enumerate(cases(),1):
             r=chat.answer({'message':q})
             ids=[x.get('id','') for x in r['sources']]
-            refusal=r['text'].startswith(('My sources cannot','I can help with skincare and beauty shopping','I cannot diagnose','I cannot advise'))
+            refusal=r['text'].startswith(('My sources cannot', SCOPE_REPLY, 'I cannot diagnose', 'I cannot advise'))
             rows.append(dict(case=i,query=q,group=group,expected=expected,first_source=ids[:1],
                              refusal=refusal,opening=r['text'].split('\n')[0][:160]))
     return rows

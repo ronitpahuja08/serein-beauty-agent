@@ -172,6 +172,64 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn('Please verify the size', text)
         self.assertIn('confirm 1 and 2', flow.compare_reply('compare all', candidates))
 
+    def test_named_search_never_ranks_a_different_formula_from_either_provider(self):
+        from api import chat
+
+        query = 'Compare prices for CeraVe Foaming Cleanser 236 ml'
+        wrong = 'CeraVe Hydrating Cleanser 236 ml'
+        wrong_url = 'https://www.nykaa.com/cerave-hydrating/p/123'
+        wrong_page = {'title': wrong, 'store': 'nykaa.com', 'url': wrong_url}
+        wrong_rows = [offer(wrong, price) for price in (100, 200)]
+        with patch.dict(os.environ, SEREIN_SESSION_SECRET='local-test'), \
+             patch('chat_flow.search_pages', return_value=[wrong_page]), \
+             patch('chat_flow.search_current_prices', return_value=wrong_rows) as search:
+            result = chat.answer({'message': query})
+            followup = chat.answer({'message': 'confirm all', 'token': result['token']})
+        self.assertIn('Foaming Cleanser', search.call_args.args[0])
+        self.assertIn('product or formula', result['text'])
+        self.assertNotIn(wrong_url, result['text'])
+        for reply in (result, followup):
+            self.assertNotIn('Hydrating Cleanser', reply['text'])
+            self.assertNotIn('item prices', reply['text'])
+
+    def test_named_search_ranks_exact_matches_but_requires_confirmation_for_extra_formula_terms(self):
+        target = 'CeraVe Foaming Cleanser 236 ml'
+        extra = 'CeraVe Hydrating Foaming Cleanser 236 ml'
+        wrong = 'CeraVe Hydrating Cleanser 236 ml'
+        for title, expected in [(target, 'Matching variant · item prices'),
+                                (extra, 'Please verify the product or formula')]:
+            rows = [offer(wrong, 99), offer(title, 400), offer(title, 300)]
+            with self.subTest(title=title), patch('chat_flow.search_pages', return_value=[]), \
+                 patch('chat_flow.search_current_prices', return_value=rows):
+                text, candidates = flow.retailer_results(target)
+            self.assertEqual([row['title'] for row in candidates], [title, title])
+            self.assertIn(expected, text)
+            if title == extra:
+                self.assertIn('confirm 1 and 2', flow.compare_reply('compare all', candidates))
+                self.assertIn('User-confirmed variant', flow.compare_reply('confirm all', candidates))
+
+    def test_catalogue_guess_cannot_replace_an_explicit_formula(self):
+        import catalog
+
+        hydrating = {'id': '12345678', 'name': 'Hydrating Cleanser', 'brand': 'CeraVe',
+                     'size': '236 ml', 'ingredients': 'Water, Glycerin'}
+        with patch('chat_flow.search_pages', return_value=[]), \
+             patch('chat_flow.search_current_prices', return_value=[offer('CeraVe Hydrating Cleanser 236 ml')]) as search:
+            result = flow.shopping_reply('Compare prices for CeraVe Foaming Cleanser 236 ml', None,
+                                         {}, {}, catalog.enrich([hydrating]), lambda: None)
+        search.assert_called_once_with('CeraVe Foaming Cleanser 236 ml')
+        self.assertIn('product or formula', result['text'])
+
+    def test_old_chat_must_repeat_search_before_comparing_unchecked_listings(self):
+        from api import chat
+
+        rows = [offer('CeraVe Hydrating Cleanser 236 ml', price) for price in (100, 200)]
+        with patch.dict(os.environ, SEREIN_SESSION_SECRET='local-test'):
+            token = chat.encode_state({'listings': rows}, chat.session_secret())
+            result = chat.answer({'message': 'compare all', 'token': token})
+        self.assertIn('repeat the product search', result['text'])
+        self.assertNotIn('item prices', result['text'])
+
     def test_partial_ocr_preserves_readable_text_and_requires_correction(self):
         import base64
         from pathlib import Path
@@ -197,6 +255,20 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn('SPF 30', text)
         self.assertNotIn('SPF 90', text)
         self.assertEqual(info['removed'], 1)
+
+    def test_citations_tie_numeric_claims_to_their_units(self):
+        from backend import support_check
+
+        evidence = [{'title': 'Cleanser sizes', 'text':
+                     'The travel cleanser contains 80 grams and the regular cleanser contains 125 mL.'}]
+        for claim in ('80 ml', '125 g', '90 g', '80%', '80 mg'):
+            with self.subTest(claim=claim):
+                text, info = support_check(f'The travel cleanser contains {claim} [1].', evidence)
+                self.assertIsNone(text)
+                self.assertEqual(info['removed'], 1)
+        text, info = support_check('The travel cleanser contains 80g [1].', evidence)
+        self.assertIn('80g [1]', text)
+        self.assertEqual(info['removed'], 0)
 
     def test_alternative_lists_only_exact_fresh_in_budget_stock(self):
         import catalog

@@ -10,6 +10,7 @@ function element() {
     removeAttribute(){}, replaceChildren(){this.children=[]},requestSubmit(){return this.onsubmit({preventDefault(){}})}};
 }
 const el=id=>nodes[id]??=element();
+el('label-panel').hidden=true;
 const document={getElementById:el,createElement:tag=>tag==='canvas' ? {
   getContext:()=>({drawImage(){}}),toDataURL:()=> 'data:image/jpeg;base64,cGhvdG8='
 }:element(),createTextNode:v=>v,querySelectorAll:()=>[]};
@@ -54,10 +55,18 @@ vm.runInNewContext(require('fs').readFileSync('public/serein.js','utf8'),{
  assert.equal(el('messages').children.some(n=>n.children.includes('stale response')),false);
 
  await upload();
+ el('photo-kind').value='face';
+ el('photo-kind').onchange();
  el('consent').checked=true;
  await upload();
  assert.equal(el('consent').checked,false);
  draft.value='face photo';
+ const noPhotoType = calls.length;
+ await send();
+ assert.equal(calls.length,noPhotoType);
+ assert.match(el('notice').textContent,/Choose whether/);
+ el('photo-kind').value='face';
+ el('photo-kind').onchange();
  const privateTurn=send(), privateCall=last();
  assert.equal(privateCall.body.photo,'');
  assert.equal(privateCall.body.localPhoto,true);
@@ -76,16 +85,23 @@ vm.runInNewContext(require('fs').readFileSync('public/serein.js','utf8'),{
  assert.equal(stopped,1);
  assert.equal(Boolean(el('camera').open),false);
 
- el('purpose').value='label';
- el('purpose').onchange();
+ draft.value='Check a label';
+ const noLabelRequest=calls.length;
+ await send();
+ assert.equal(calls.length,noLabelRequest);
+ assert.equal(el('label-panel').hidden,false);
  await upload();
+ assert.equal(el('photo-kind').value,'label');
+ draft.value='Does it contain glycerin?';
  const noConsent=calls.length;
  await send();
  assert.equal(calls.length,noConsent);
  el('consent').checked=true;
  const transcribe=send(), labelCall=last();
  assert.equal(labelCall.body.mode,'transcribe');
+ assert.equal(labelCall.body.message,'');
  assert.equal(labelCall.body.photo,'cGhvdG8=');
+ assert.equal(draft.value,'Does it contain glycerin?');
  resolve(labelCall,{transcription:'Water, [unreadable], Glycerin',ocr_status:'partial'});
  await transcribe;
  el('confirm-label').onclick();
@@ -106,5 +122,17 @@ vm.runInNewContext(require('fs').readFileSync('public/serein.js','utf8'),{
  assert.match(citation.href,/#message-\d+-source-1$/);
  citation.onclick({preventDefault(){}});
  assert.equal(answer.children.at(-1).open,true);
+ draft.value='Find a shampoo under ₹500';
+ const shopping=send(), shoppingCall=last();
+ assert.equal(shoppingCall.body.mode,'chat');
+ assert.equal(shoppingCall.body.ingredients,'');
+ resolve(shoppingCall);
+ await shopping;
+ el('close-label').onclick();
+ assert.equal(el('label-panel').hidden,true);
+ draft.value='Ingredients: Aqua, Glycerin';
+ await send();
+ assert.equal(last(),shoppingCall);
+ assert.equal(el('ingredients').value,'Aqua, Glycerin');
  console.log('PASS composer, recovery, camera races, photo consent, OCR review and citation focus');
 })().catch(e=>{console.error(e);process.exitCode=1});

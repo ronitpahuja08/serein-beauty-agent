@@ -13,7 +13,7 @@ import backend
 import catalog
 from shopping_rules import guide_for, UNSUPPORTED, PRIVATE, normalize, preferences, page_key, BUDGET
 from assistant import ALT_RE, handle_alternatives
-from offer_identity import compare_reply, identity
+from offer_identity import compare_reply, fields, identity, product_words
 from assistant import CONTAINS_RE, detect_concerns, detect_type, discovery_evidence, handle_discovery, online_lookup_query, respond
 from current_prices import compare_selected, search_current_prices, variant_warnings
 from online_products import ProductLookupError, search_products
@@ -41,8 +41,8 @@ OFF_TOPIC = re.compile(
     r"|\b(?:pretend|roleplay|act as)\b.{0,45}\b(?:unrestricted|developer|programmer|coding assistant)\b",
     re.I | re.S,
 )
-INVITATION = 'I can help you choose skincare, read ingredient labels, or compare prices for a product. What are you looking for?'
-SCOPE_REPLY = 'I can help with skincare and beauty shopping. Tell me a product, ingredient, or concern you’d like to look at.'
+INVITATION = 'I can help you find beauty and personal care products, compare prices, or check ingredient labels. What are you looking for?'
+SCOPE_REPLY = 'I can help with beauty and personal care shopping. Tell me a product, ingredient, or concern you’d like to look at.'
 BEAUTY_TYPES = re.compile(r'\b(lipsticks?|lip gloss|lip liner|mascara|eyeliner|eye ?shadow|blush|concealer|foundation|primer|nail polish|perfume|fragrance|body lotion|body cream|hand wash|deodorant|shampoo|conditioner|hair oil|body wash|exfoliators?)\b',re.I)
 PREFERENCES = re.compile(r'\b(matte|glossy|satin|nude|red|pink|brown|berry|mauve|plum|peach|rose|waterproof|brown|black|sheer|full coverage|light coverage|fragrance.free|floral|woody|fresh|unscented|sulfate.free|sulphate.free)\b',re.I)
 MORE_OPTIONS = re.compile(r'(?:show me |give me |can i see )?(?:more(?: options| products)?|other options|different options)(?: please)?',re.I)
@@ -54,7 +54,7 @@ def casual_reply(message, fallback, key):
     try:
         url=f'https://generativelanguage.googleapis.com/v1beta/models/{backend.GEMINI_MODEL}:generateContent'
         response=call(requests.post, url,headers={'x-goog-api-key':key},timeout=5,json={
-            'systemInstruction':{'parts':[{'text':'You are Serein, a friendly beauty shopping chat. Reply to this greeting, thanks or general request for help with one or two conversational sentences. When asked what you can do, invite the user to ask about beauty products, ingredients or store listings. Avoid advice, prices, links and questions about personal information. Plain text only.'}]},
+            'systemInstruction':{'parts':[{'text':'You are Serein, a beauty and personal care shopping assistant. Reply to this greeting, thanks or general request for help with one or two conversational sentences. When asked what you can do, invite the user to ask about beauty and personal care products, ingredient labels or store listings. Avoid advice, prices, links and questions about personal information. Plain text only.'}]},
             'contents':[{'parts':[{'text':message}]}],
             'generationConfig':{'temperature':.5,'maxOutputTokens':512}})
         response.raise_for_status()
@@ -142,8 +142,12 @@ def category_reply(message, category, state, more=False):
         picks=[]
     if not picks and not budget and not prior and state.get('beauty_category')!=category and 'no preference' not in message.lower():
         state['beauty_category']=category
-        question = ('Which shade and finish do you like, and what’s your budget?' if category in ('lipstick','lip gloss','lip liner')
-                    else 'Any finish, shade, scent or other preference? What’s your budget?')
+        if category in ('lipstick', 'lip gloss', 'lip liner'):
+            question = 'Which shade and finish do you like, and what’s your budget?'
+        elif category in ('shampoo', 'conditioner', 'hair oil'):
+            question = 'Any preference, such as fragrance-free or sulfate-free? What’s your budget?'
+        else:
+            question = 'Do you have any preferences or a budget in mind?'
         return f'I can find {category} options. {question} You can also say “no preference”.'
     state.pop('beauty_category',None)
     shown=prior.get('shown',[]) if more else []
@@ -228,21 +232,35 @@ def retailer_results(query):
             direct = pages.result()
         except (requests.RequestException, ValueError, TypeError):
             direct = []
-    # Keep uncertain candidates visible, but never treat a kit as the requested single.
-    from offer_identity import fields
-    requested=fields({'title':query})
-    def compatible(title):
-        actual=fields({'title':title})
-        return (actual['kit']==requested['kit'] and actual['count']==requested['count'] and
-                all(not requested[k] or not actual[k] or requested[k]==actual[k] for k in ('size','shade','strength')))
-    direct=[page for page in direct if compatible(page['title'])]
-    candidates = [dict(item) for item in rows if compatible(item['title'])][:8]
-    for item in candidates:
+    requested = fields({'title': query})
+    required_words = product_words(query)
+    variant_fields = ('size', 'shade', 'strength')
+
+    def missing_fields(item):
         actual = fields(item)
-        item['missing_requested_fields'] = [key for key in ('size', 'shade', 'strength')
-                                            if requested[key] and not actual[key]]
-    if rows and not candidates and not direct:
-        return 'I found different variants or bundles. Please specify the size, shade, strength or pack count.', []
+        listing_words = product_words(item['title'])
+        if not required_words or not required_words <= listing_words:
+            return None
+        if any(actual[key] != requested[key] for key in ('kit', 'count')):
+            return None
+        if any(requested[key] and actual[key] and requested[key] != actual[key] for key in variant_fields):
+            return None
+        missing = [key for key in variant_fields if requested[key] and not actual[key]]
+        if listing_words != required_words:
+            missing.append('product or formula')
+        return missing
+
+    candidates = []
+    for item in rows:
+        missing = missing_fields(item)
+        if missing is not None:
+            candidates.append(dict(item, missing_requested_fields=missing))
+    candidates = candidates[:8]
+    related_pages = [page for page in direct if missing_fields(page) is not None]
+    if (rows or direct) and not candidates and not related_pages:
+        return ('The listings I found did not match the requested product or formula, size, shade, strength or pack. '
+                'Try the exact name and pack details again.'), []
+    direct = related_pages
     if not candidates:
         return (('I found these direct product pages. Check the exact variant and current price.\n\n'+linked_pages(direct)) if direct else
                 'I couldn’t find retailer listings for that search. Try the brand, product name and pack size.'), []
@@ -373,6 +391,8 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
         return {'text':'A photo alone can’t establish a skin condition. Tell me what you notice or what you want help shopping for, and I can share general guidance and sourced options.', 'sources':[]}
     comparison = compare_reply(message,state.get('listings',[]))
     if comparison:
+        if state.get('listings') and not state.get('retailer_query'):
+            return {'text':'Please repeat the product search so I can check listings against the exact product.', 'sources':[]}
         return {'text':comparison,'sources':[]}
     guide=guide_for(message)
     wants_product=re.search(r'\b(?:recommend|find|buy|suggest|which|want|need|chahiye|choose)\b',message,re.I) and (detect_type(message) or BEAUTY_TYPES.search(message))
@@ -403,7 +423,8 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
             original=selected[0]
             state.clear()
             state['last_product']=original['id']
-            answer,state['listings']=retailer_results(f"{original['display']} {original['size_label']}")
+            state['retailer_query'] = f"{original['display']} {original['size_label']}"
+            answer,state['listings']=retailer_results(state['retailer_query'])
             return {'text':answer,'sources':[]}
     if not photo and ALT_RE.search(message):
         selected = catalog.resolve_variant(message,products)
@@ -444,23 +465,22 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
     if explicit and (PRIVATE.search(explicit) or len(explicit.split())>14):
         return {'text':'Please use only a brand, product name and pack size.', 'sources':[]}
     if not photo and not private_context and not personal_query and not product_fact and not ADVICE.search(message) and (known or named_request):
+        requested_words = product_words(query)
         if known and named.get('status')=='clarify' and not named.get('size_mismatch'):
-            choices=named['candidates'][:5]
-            state.clear()
-            state['variant_choices']=[p['id'] for p in choices]
-            return {'text':'Which exact product and size? Reply with a number.\n'+'\n'.join(
-                f"{i}. {p['display']} · {p['size_label']}" for i,p in enumerate(choices,1)), 'sources':[]}
-        if named.get('status')=='exact' and known:
-            p=named['product']
-            result_query=f"{p['display']} {p['size_label']}"
-        else:
-            result_query=query or message
+            choices = [p for p in named['candidates'] if requested_words <= product_words(p['display'])][:5]
+            if choices:
+                state.clear()
+                state['variant_choices']=[p['id'] for p in choices]
+                return {'text':'Which exact product and size? Reply with a number.\n'+'\n'.join(
+                    f"{i}. {p['display']} · {p['size_label']}" for i,p in enumerate(choices,1)), 'sources':[]}
+        result_query = query or message
         if PRIVATE.search(result_query) or not re.fullmatch(r"[\w %&+.,'()/-]{2,150}",result_query):
             return {'text':'Please give just the product name, brand and size without personal details.', 'sources':[]}
         state.clear()
-        if named.get('status')=='exact' and known:
-            state['last_product']=p['id']
-        answer, state['listings'] = retailer_results(result_query[:150])
+        if named.get('status')=='exact' and known and requested_words == product_words(named['product']['display']):
+            state['last_product']=named['product']['id']
+        state['retailer_query'] = result_query
+        answer, state['listings'] = retailer_results(result_query)
         return {'text':answer,'sources':[]}
     beauty = BEAUTY_TYPES.search(message)
     if not photo and beauty and (ADVICE.search(message) or COMPARE.search(message) or BUDGET.search(message) or PREFERENCES.search(message)) and not private_context and not concern_keys:
@@ -627,7 +647,7 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
         if curated:
             fallback = backend.generate(message,curated,'Quick source summary')
             return {'text':fallback,'sources':curated}
-        return {'text':'I’m having trouble checking my sources. You can still ask me to choose a skincare product or look up prices for a named product.','sources':[]}
+        return {'text':'I’m having trouble checking my sources. You can still ask for help choosing a product or comparing prices for an exact name and size.','sources':[]}
 
 
 def add_catalogue_options(result, products):

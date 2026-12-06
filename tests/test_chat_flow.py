@@ -93,7 +93,7 @@ class ChatFlowTests(unittest.TestCase):
                         'Find World Cup tickets']:
             with self.subTest(message=message), patch('chat_flow.search_current_prices',side_effect=AssertionError):
                 reply = shopping_reply(message,None,{}, {},self.products,lambda:self.fail('unexpected retrieval'))
-                self.assertIn('skincare and beauty shopping',reply['text'])
+                self.assertIn('beauty and personal care shopping',reply['text'])
 
     def test_greeting_with_a_product_request_is_still_routed(self):
         with patch('chat_flow.search_current_prices',return_value=[]) as search,patch('chat_flow.search_pages',return_value=[]):

@@ -1,5 +1,6 @@
 """Local, source-grounded retrieval and generation for the beauty assistant."""
 import hashlib, json, os, re
+from decimal import Decimal
 from pathlib import Path
 import numpy as np
 import requests
@@ -203,6 +204,33 @@ def normalise_citations(text):
     return re.sub(r'\](\s*,\s*|\s*)\[(?=\d+\])','] [',text)
 
 
+_UNIT_ALIASES = {
+    '%': ('percent', 'per cent'),
+    'ml': ('milliliter', 'milliliters', 'millilitre', 'millilitres'),
+    'l': ('liter', 'liters', 'litre', 'litres'),
+    'g': ('gm', 'gram', 'grams'),
+    'kg': ('kilogram', 'kilograms'),
+    'mg': ('milligram', 'milligrams'),
+    'mcg': ('µg', 'μg', 'microgram', 'micrograms'),
+    'oz': ('ounce', 'ounces'),
+    'fl oz': ('fluid ounce', 'fluid ounces'),
+    'minute': ('min', 'mins', 'minutes'),
+    'hour': ('hr', 'hrs', 'hours'),
+    'day': ('days',),
+    'week': ('weeks',),
+    'month': ('months',),
+    'year': ('years',),
+}
+_UNIT_NAMES = {alias: unit for unit, aliases in _UNIT_ALIASES.items() for alias in (unit, *aliases)}
+_UNIT_PATTERN = '|'.join(re.escape(unit) for unit in sorted(_UNIT_NAMES.keys() - {'%'}, key=len, reverse=True))
+_QUANTITY = re.compile(rf'(?<![\w.])(\d+(?:\.\d+)?)(?:\s*(%|(?:{_UNIT_PATTERN})\b))?', re.IGNORECASE)
+
+
+def _quantities(text):
+    text = ' '.join(text.casefold().split())
+    return {(Decimal(value), _UNIT_NAMES[unit] if unit else '') for value, unit in _QUANTITY.findall(text)}
+
+
 def support_check(answer, evidence, min_support=.6):
     """Claim-level lexical support check.
     Each sentence must share at least `min_support` of its content-word stems with one source passage.
@@ -210,21 +238,17 @@ def support_check(answer, evidence, min_support=.6):
     and the removal is disclosed. Returns (text or None, info). None means: fall back to the excerpt.
     This is a lexical check, not fact verification: a sentence can reuse source words and still misstate them."""
     src=[_stems(d.get('title','')+' '+d['text']) for d in evidence]
-    number_pattern = r'(?<!\w)\d+(?:\.\d+)?(?:\s*%)?'
-    def quantities(text):
-        return {re.sub(r'\s+', '', n) for n in re.findall(number_pattern, text)}
-
-    numbers_by_source = [quantities(d.get('title','')+' '+d['text']) for d in evidence]
+    numbers_by_source = [_quantities(d.get('title','')+' '+d['text']) for d in evidence]
     answer=normalise_citations(answer)
     sentences=[s.strip() for s in re.split(r'(?<=[.!?])\s+|\n+', answer) if s.strip()]
     kept=[]; removed=0; supported=0; total=0
     for s in sentences:
         plain=re.sub(r'\s*\[\d+\](?:\s*\[\d+\])*','',s).strip()
         words=_stems(plain)
-        if not words and not quantities(plain):
+        claimed = _quantities(plain)
+        if not words and not claimed:
             continue
         total+=1
-        claimed = quantities(plain)
         scores=[len(words & stems)/max(len(words),1) if claimed <= values else 0.0
                 for stems,values in zip(src,numbers_by_source)]
         best=max(range(len(scores)),key=lambda i:scores[i])
