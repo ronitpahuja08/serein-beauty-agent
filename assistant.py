@@ -8,6 +8,7 @@ Product facts, sizes and offers come from structured data, never from the langua
 The language model only writes the educational part, from retrieved passages, with citations.
 """
 import re
+from shopping_rules import PRIVATE
 
 import catalog
 from backend import retrieve, generate, safety_reply, ingredient_check
@@ -136,7 +137,9 @@ def handle_offers(query, product, ctx):
 
 
 def handle_alternatives(query, product, ctx):
-    alts = catalog.alternatives(product, ctx['products'])
+    alts = ctx.get('alternatives')
+    if alts is None:
+        alts = catalog.alternatives(product, ctx['products'])
     src = [product_source(product)]
     if not alts:
         return {'text': f"I could not find another **{product['type']}** in this library to suggest instead of {product['display']} [1].",
@@ -154,7 +157,14 @@ def handle_alternatives(query, product, ctx):
         diff.append(f"size {p['size_label']}")
         diff.append(f"fragrance {p['fragrance']}")
         lines.append(f"- **{p['display']}** [{i}] — " + '; '.join(diff))
-    lines.append('\nNo verified prices are connected, so I cannot say which is cheaper.')
+        offer = ctx.get('availability', {}).get(p['id'])
+        if offer:
+            url = offer['verified_url']
+            lines.append(f"  [Retailer listing]({url}) · ₹{offer['price']:.2f} before delivery · stock observed at {offer['observed_at']}")
+        elif 'availability' in ctx:
+            lines.append("  Price and current stock were not verified for this exact pack.")
+    if 'availability' not in ctx:
+        lines.append('\nNo verified prices are connected, so I cannot say which is cheaper.')
     return {'text': '\n'.join(lines), 'sources': src, 'intent': 'alternatives'}
 
 
@@ -289,7 +299,7 @@ def handle_rag(query, ctx):
 
 def online_lookup_query(query):
     """Only send explicit product searches; never intentionally send skin-history text."""
-    if re.search(r'\b(my|i have|i am|i\x27m|pregnan\w*|breastfeed\w*|diagnos\w*|symptoms?|rash|pain|allerg\w*|prescription)\b', query, re.I):
+    if PRIVATE.search(query) or re.search(r'\b(?:breastfeed\w*|pain|prescription)\b', query, re.I):
         return None
     if detect_concerns(query): return None
     q = re.sub(r'^(?:please\s+)?(?:find|search(?:\s+for)?|look\s+up|show\s+me|tell\s+me\s+about)\s+', '', query.strip(), flags=re.I)

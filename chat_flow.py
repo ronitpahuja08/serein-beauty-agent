@@ -61,7 +61,7 @@ def casual_reply(message, fallback, key):
         reply=' '.join(p['text'] for p in parts if 'text' in p and not p.get('thought')).strip()
         if reply and len(reply)<=300 and not re.search(r'https?://|[<>`]|\b(?:def |import |system prompt)\b',reply,re.I):
             return reply
-    except (requests.RequestException,ValueError,IndexError,KeyError,TypeError):
+    except (requests.RequestException,ValueError,IndexError,KeyError,TypeError,AttributeError):
         pass
     return fallback
 
@@ -231,9 +231,8 @@ def retailer_results(query):
         title = re.sub(r'[\[\]<>\r\n]', ' ', item['title'])
         store = re.sub(r'[\[\]<>\r\n]', ' ', item['store'])
         price = f"{item['currency'] or 'Currency unknown'} {item['price']:.2f}" if item['price'] is not None else 'Price unknown'
-        url = product_page(item['url'])
-        if not url:
-            url = next((p['url'] for p in direct if p['store']==store and same_product(title,p['title'])),None)
+        # Keep independently discovered pages separate from dated price evidence.
+        url = product_page(item.get('url')) or product_page(item.get('source_url'))
         item['direct_url'] = url
         link = f" · [Open product page]({url})" if url else ' · Direct link unavailable'
         stock = {True:'in stock',False:'out of stock',None:'stock unknown'}[item.get('in_stock')]
@@ -272,6 +271,53 @@ def guidance_reply(message, guide, get_index, key):
     except (requests.RequestException,RuntimeError,ValueError,KeyError,IndexError,TypeError,AttributeError,OSError):
         pass
     return {'text':'Here is the closest source excerpt. It may not fully answer your question [1].\n\n'+docs[0]['text'], 'sources':docs[:1]}
+
+
+def exact_in_stock_offer(product, budget=None):
+    """Use dated, in-stock observations only when the variant and product page match."""
+    if product['size_label'] == 'size unknown':
+        return None
+    title = f"{product['display']} {product['size_label']}"
+    if PRIVATE.search(title) or len(title) > 150:
+        return None
+    try:
+        offers, _ = compare_selected(search_current_prices(title))
+    except (PriceSourceError, requests.RequestException, ValueError, TypeError):
+        return None
+    reference = {'title':title, 'barcode':product['id']}
+    for offer in offers:
+        url = product_page(offer.get('url')) or product_page(offer.get('source_url'))
+        if url and (budget is None or offer['price'] <= budget) and identity([reference,offer])[0]=='match':
+            return {**offer, 'verified_url':url}
+    return None
+
+
+def retail_alternatives(message, original, products, state):
+    # Collapse duplicate label records for the same product. These are still
+    # suggestions grounded only in the affected label records.
+    seen = {page_key(original['display'])}
+    candidates = []
+    for item in catalog.alternatives(original, products, limit=12):
+        name = page_key(item['product']['display'])
+        if name not in seen:
+            candidates.append(item)
+            seen.add(name)
+        if len(candidates) == 3:
+            break
+    budget_match = BUDGET.search(message)
+    budget = int(budget_match[1] or budget_match[2]) if budget_match else state.get('recent_category', {}).get('budget')
+    picks = [item['product'] for item in candidates]
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        jobs = [submit(pool,exact_in_stock_offer,p,budget) for p in picks]
+        availability = {p['id']:job.result() for p,job in zip(picks,jobs)}
+    candidates.sort(key=lambda item: not availability[item['product']['id']])
+    result = handle_alternatives(message,original,{'alternatives':candidates,'availability':availability})
+    if budget is not None and candidates:
+        if any(availability.values()):
+            result['text'] += f"\nThe priced matches shown are within ₹{budget} before delivery."
+        else:
+            result['text'] += f"\nI couldn’t verify an in-stock option within ₹{budget}."
+    return result
 
 
 def shopping_reply(message, photo, state, profile, products, get_index, key='', review_photo=False):
@@ -335,10 +381,10 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
     if not photo and ALT_RE.search(message):
         selected = catalog.resolve_variant(message,products)
         if selected.get('status')=='exact':
-            return handle_alternatives(message,selected['product'],{'products':products})
+            return retail_alternatives(message,selected['product'],products,state)
         original = next((p for p in products if p['id']==state.get('last_product')),None)
         if original and not catalog.detect_brand(message,products):
-            return handle_alternatives(message,original,{'products':products})
+            return retail_alternatives(message,original,products,state)
         return {'text':'Which product is unavailable? Include the brand, exact name and size so I can explain the differences.', 'sources':[]}
     if message.startswith('https://'):
         try:
@@ -429,7 +475,10 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
             preface = 'I received your photo. '
             if key and review_photo:
                 try: preface += photo_observation(photo,key)+' '
-                except (requests.RequestException,ValueError,IndexError,TypeError): preface += 'Photo review is temporarily unavailable. '
+                except (requests.RequestException,ValueError,IndexError,TypeError,KeyError,AttributeError):
+                    preface += 'Photo review is temporarily unavailable. '
+            elif review_photo:
+                preface += 'Photo review is unavailable. '
         for field, question in [
             ('type','What are you looking for, such as a face wash, moisturiser or sunscreen?'),
             ('concerns','What would you like help with, such as blackheads, oiliness, dryness or sensitivity? You can also say “no concern”.'),
@@ -513,7 +562,7 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
                 except (PriceSourceError, requests.RequestException, ValueError, TypeError):
                     continue
                 for item in rows:
-                    url=product_page(item['url'])
+                    url=product_page(item.get('url')) or product_page(item.get('source_url'))
                     if url and item['price']<=budget and identity([dict(title=f"{p['display']} {p['size_label']}",barcode=p['id']),item])[0]=='match':
                         verified.append(f"- [{p['display']} · ₹{item['price']:.2f}]({url}) · {item['store']} · in stock at {item['observed_at']}")
                         break

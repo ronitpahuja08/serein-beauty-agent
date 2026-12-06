@@ -34,3 +34,9 @@ button:disabled{cursor:wait;opacity:.6}
 .working::after{content:'';display:inline-block;width:.7rem;height:.7rem;margin-left:.65rem;border:2px solid var(--line);border-top-color:var(--rose);border-radius:50%;animation:serein-spin .8s linear infinite}
 @keyframes serein-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.working::after{animation:none}}
+@media(max-width:420px){
+  .composer .actions>div{display:flex;flex-wrap:wrap;gap:4px}
+  .composer .actions button{min-height:44px;padding-inline:12px}
+  .composer textarea,.composer select{font-size:16px}
+  .composer-wrap{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+}

@@ -109,17 +109,35 @@ def _answer(body):
         if mode == 'transcribe':
             if not photo or body.get('review') is not True:
                 raise ValueError('Transcription requires consent')
+            if not key:
+                result.update(transcription='', ocr_status='unavailable',
+                              text='Photo transcription is unavailable. Paste the ingredients to continue.')
+                return result
             try:
                 label = backend.extract_label_with_gemini(photo,'image/jpeg',key).strip()
-                if not 3 <= len(label) <= 12000 or re.search(r'(?i)unreadable|not legible|no (?:visible |legible )?(?:list|ingredients?)|cannot read', label):
+                # An explicit marker preserves the readable part of a partial label.
+                visible = re.sub(r'(?i)\[unreadable\]', '', label).strip(',. \n\t')
+                if not 3 <= len(label) <= 12000 or not visible or re.search(
+                    r'(?i)^(?:unreadable|not legible|no (?:visible |legible )?(?:list|ingredients?)|(?:i )?(?:cannot|can.t) read)\b',
+                    visible
+                ):
                     label = ''
             except (requests.RequestException,RuntimeError,ValueError,IndexError,KeyError,AttributeError,TypeError):
-                label = ''
-            result.update(transcription=label, text=('Review the transcription, correct uncertain words and confirm the text.' if label else
-                'I couldn’t transcribe this label. Try a clearer photo or paste the ingredients.'))
+                result.update(transcription='', ocr_status='unavailable',
+                              text='Photo transcription is temporarily unavailable. You can paste the ingredients and keep chatting.')
+                return result
+            partial = bool(re.search(r'(?i)\[unreadable\]', label))
+            if partial:
+                text = 'Some text was unclear. Correct each [unreadable] section before confirming, or retake the photo.'
+            elif label:
+                text = 'Review the transcription against the package and confirm it.'
+            else:
+                text = 'I couldn’t transcribe this label. Try a clearer photo or paste the ingredients.'
+            result.update(transcription=label, text=text, ocr_status='partial' if partial else 'ready' if label else 'unreadable')
         else:
             label = body.get('ingredients')
-            if upload or not isinstance(label,str) or not label.strip() or len(label)>12000:
+            if (upload or not isinstance(label,str) or not label.strip() or len(label)>12000 or
+                    re.search(r'(?i)\[unreadable\]',label)):
                 raise ValueError('Confirm a valid label first')
             term = re.sub(r'(?i)^(?:does (?:it|this|the label|this product) (?:have|contain|include)|is there|check for|is)\s+', '', message.strip())
             term = re.sub(r'(?i)\s+(?:present|listed|in (?:it|this|the list|the label))$', '', term.rstrip('?.! '))

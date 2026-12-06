@@ -170,3 +170,70 @@ class ReleaseTests(unittest.TestCase):
         self.assertNotIn('Matching variant · item prices', text)
         self.assertIn('Please verify the size', text)
         self.assertIn('confirm 1 and 2', flow.compare_reply('compare all', candidates))
+
+    def test_partial_ocr_preserves_readable_text_and_requires_correction(self):
+        import base64
+        from pathlib import Path
+        from api import chat
+        photo = base64.b64encode((Path(__file__).parent / 'fixtures' / 'label_clean.png').read_bytes()).decode()
+        with patch.dict(os.environ, SEREIN_SESSION_SECRET='local-test', GEMINI_API_KEY='fake'), \
+             patch('backend.extract_label_with_gemini', return_value='Aqua, [unreadable], Glycerin') as ocr:
+            result = chat.answer({'mode':'transcribe','photo':photo,'review':True})
+            self.assertEqual(result['ocr_status'], 'partial')
+            self.assertEqual(result['transcription'], 'Aqua, [unreadable], Glycerin')
+            with self.assertRaises(ValueError):
+                chat.answer({'mode':'ingredient','message':'glycerin','ingredients':result['transcription']})
+            ocr.return_value = '[unreadable]'
+            self.assertEqual(chat.answer({'mode':'transcribe','photo':photo,'review':True})['transcription'], '')
+
+    def test_unsupported_numbers_in_generated_sentence_are_removed(self):
+        from backend import support_check
+        evidence = [{'title':'Sun protection','text':'Choose a broad spectrum sunscreen with SPF 30 or higher.'}]
+        text, info = support_check(
+            'Choose a broad spectrum sunscreen with SPF 30 [1]. Choose a broad spectrum sunscreen with SPF 90 [1].',
+            evidence
+        )
+        self.assertIn('SPF 30', text)
+        self.assertNotIn('SPF 90', text)
+        self.assertEqual(info['removed'], 1)
+
+    def test_alternative_lists_only_exact_fresh_in_budget_stock(self):
+        import catalog
+        def label(barcode, name, brand):
+            return {'id':barcode, 'name':name, 'brand':brand, 'quantity':'125 ml',
+                    'size':'125 ml', 'ingredients':'Water, Glycerin', 'categories':'Facial cleansers',
+                    'source_url':'https://world.openbeautyfacts.org/product/'+barcode}
+        original, good, expensive = catalog.enrich([
+            label('98888881','Gentle Cleanser','Original'),
+            label('98888882','Fresh Cleanser','Brand B'),
+            label('98888883','Soft Cleanser','Brand C'),
+        ])
+        def prices(title):
+            if 'Brand B' in title:
+                row = offer(title, 380, barcode=good['id'])
+                row['url'] = 'https://www.nykaa.com/fresh-cleanser/p/882'
+                out = {**row, 'in_stock':False, 'price':Decimal(250)}
+                return [out, row]
+            row = offer(title, 700, barcode=expensive['id'])
+            row['url'] = 'https://www.nykaa.com/soft-cleanser/p/883'
+            return [row]
+        with patch('chat_flow.search_current_prices', side_effect=prices) as search:
+            reply = flow.retail_alternatives('Out of stock, under ₹500', original,
+                                            [original,good,expensive], {})
+        self.assertEqual(search.call_count,2)
+        self.assertIn('₹380.00',reply['text'])
+        self.assertNotIn('₹250.00',reply['text'])
+        self.assertNotIn('₹700.00',reply['text'])
+        self.assertIn('Price and current stock were not verified',reply['text'])
+        self.assertEqual(sum(s['kind']=='product' for s in reply['sources']),3)
+
+    def test_unrelated_tinyfish_url_not_attached_to_price(self):
+        row=offer('Brand Cleanser 125 ml')
+        page={'title':'Brand Cleanser 125 ml Refreshing','store':'test',
+              'url':'https://www.nykaa.com/cleanser/p/123'}
+        with patch('chat_flow.search_current_prices',return_value=[row]), \
+             patch('chat_flow.search_pages',return_value=[page]):
+            text, offers = flow.retailer_results('Brand Cleanser 125 ml')
+        self.assertIsNone(offers[0]['direct_url'])
+        self.assertIn('Direct link unavailable',text)
+        self.assertIn('Direct product pages',text)

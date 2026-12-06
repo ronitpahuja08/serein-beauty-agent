@@ -1,5 +1,7 @@
 const el = id => document.getElementById(id);
 let profile, token = '', photo = '', stream, busy = false;
+let activeRequest = null, cameraRequest = 0;
+let messageId = 0;
 const demo = window.sereinDemo;
 let demoPhoto = false;
 if (demo) {
@@ -12,11 +14,30 @@ function safeLink(value) {
   try { const url = new URL(value); return url.protocol === 'https:' ? url.href : ''; }
   catch { return ''; }
 }
-function appendText(parent, value) {
-  const pattern = /\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*/g;
+function appendText(parent, value, citations, sourcesBox) {
+  const pattern = /\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*|\[(\d+)\]/g;
   let end = 0;
   for (const match of value.matchAll(pattern)) {
     parent.append(document.createTextNode(value.slice(end, match.index)));
+    if (match[4]) {
+      const source = citations.get(Number(match[4]));
+      if (source) {
+        const link = document.createElement('a');
+        link.href = '#' + source.id;
+        link.textContent = match[0];
+        link.setAttribute('aria-label', 'Go to source ' + match[4]);
+        link.onclick = event => {
+          event.preventDefault();
+          sourcesBox.open = true;
+          source.focus();
+        };
+        parent.append(link);
+      } else {
+        parent.append(document.createTextNode(match[0]));
+      }
+      end = match.index + match[0].length;
+      continue;
+    }
     const href = match[2] && safeLink(match[2]);
     const node = document.createElement(href ? 'a' : 'strong');
     node.textContent = match[1] || match[3];
@@ -32,9 +53,10 @@ function bubble(role, value, sources = []) {
   const byline = document.createElement('small');
   byline.textContent = role === 'user' ? 'You' : 'Serein';
   line.append(byline);
-  appendText(line, value);
+  const citations = new Map();
+  const box = document.createElement('details');
+  const id = ++messageId;
   if (sources.length) {
-    const box = document.createElement('details');
     const title = document.createElement('summary');
     title.textContent = 'Sources';
     box.append(title);
@@ -43,13 +65,16 @@ function bubble(role, value, sources = []) {
       if (!href) continue;
       const link = document.createElement('a');
       link.href = href;
+      link.id = 'message-' + id + '-source-' + (index+1);
       link.textContent = '[' + (index+1) + '] ' + source.title;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       box.append(link);
+      citations.set(index+1, link);
     }
-    line.append(box);
   }
+  appendText(line, value, citations, box);
+  if (citations.size) line.append(box);
   el('messages').append(line);
   return line;
 }
@@ -64,6 +89,7 @@ function clearLabel() {
   invalidateLabel();
 }
 el('purpose').onchange = () => {
+  closeCamera();
   resetPhoto();
   clearLabel();
   el('label-panel').hidden = !labelMode();
@@ -73,7 +99,13 @@ el('purpose').onchange = () => {
 };
 el('ingredients').oninput = invalidateLabel;
 el('confirm-label').onclick = () => {
-  confirmed = el('ingredients').value.trim();
+  const text = el('ingredients').value.trim();
+  if (/\[unreadable\]/i.test(text)) {
+    invalidateLabel();
+    el('label-status').textContent = 'Correct the [unreadable] text or retake the photo before confirming.';
+    return;
+  }
+  confirmed = text;
   el('label-status').textContent = confirmed ? 'Confirmed. Ask about one ingredient.' : 'Paste or transcribe the label first.';
 };
 function resetPhoto() {
@@ -113,8 +145,17 @@ el('profile').addEventListener('submit', event => {
   el('new').hidden = false;
   el('prompt').focus();
 });
+function setBusy(value) {
+  busy = value;
+  for (const id of ['send','purpose','ingredients','confirm-label','upload-btn','camera-btn']) {
+    el(id).disabled = value;
+  }
+}
+
 el('new').onclick = () => {
-  if (busy) return;
+  activeRequest?.abort();
+  activeRequest = null;
+  setBusy(false);
   token = '';
   demo?.reset();
   el('purpose').value = 'chat';
@@ -129,8 +170,9 @@ el('new').onclick = () => {
 el('upload-btn').onclick = () => el('upload').click();
 el('upload').onchange = async event => {
   const file = event.target.files[0];
-  if (!file) return;
+  if (busy || !file) return;
   resetPhoto();
+  if (labelMode()) clearLabel();
   const version = generation;
   try {
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5e6) throw new Error();
@@ -142,30 +184,81 @@ el('upload').onchange = async event => {
         return;
       }
     }
-    const image = await createImageBitmap(file);
-    try {
-      if (generation === version) {
-        processPhoto(image,image.width,image.height);
-        demoPhoto = !!(demo && photo);
-      }
-    } finally { image.close(); }
-  } catch { el('notice').textContent = 'Choose a JPEG, PNG or WebP under 5 MB.'; }
+    await decodePhoto(file, image => {
+      if (generation !== version || busy) return;
+      processPhoto(image, image.naturalWidth || image.width, image.naturalHeight || image.height);
+      demoPhoto = !!(demo && photo);
+    });
+  } catch {
+    if (generation === version) el('notice').textContent = 'Choose a readable JPEG, PNG or WebP under 5 MB.';
+  }
 };
+
+async function decodePhoto(file, useImage) {
+  if (typeof createImageBitmap === 'function') {
+    let bitmap;
+    try { bitmap = await createImageBitmap(file); }
+    catch { /* Try the image element if this browser cannot decode the bitmap. */ }
+    if (bitmap) {
+      try { useImage(bitmap); }
+      finally { bitmap.close(); }
+      return;
+    }
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = reject;
+      image.src = url;
+    });
+    useImage(image);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 el('remove').onclick = resetPhoto;
 function stopCamera() {
+  cameraRequest++;
   if (stream) stream.getTracks().forEach(track => track.stop());
   stream = undefined;
   el('viewfinder').srcObject = null;
 }
+function closeCamera() {
+  stopCamera();
+  if (el('camera').open) el('camera').close();
+}
 el('camera-btn').onclick = async () => {
+  if (busy || el('camera-btn').disabled) return;
+  const request = ++cameraRequest;
+  el('camera-btn').disabled = true;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:labelMode()?'environment':'user'},audio:false});
+    const incoming = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:labelMode()?'environment':'user'},audio:false
+    });
+    if (cameraRequest !== request || busy) {
+      incoming.getTracks().forEach(track => track.stop());
+      return;
+    }
+    stream = incoming;
     el('viewfinder').srcObject = stream;
     el('camera').showModal();
-  } catch { stopCamera(); el('notice').textContent = 'Camera unavailable. You can attach a photo instead.'; }
+  } catch {
+    if (cameraRequest === request) {
+      stopCamera();
+      el('notice').textContent = 'Camera unavailable. You can attach a photo instead.';
+    }
+  } finally {
+    if (!busy) el('camera-btn').disabled = false;
+  }
 };
-el('camera').addEventListener('close',stopCamera);
-el('close-camera').onclick = () => el('camera').close();
+el('camera').addEventListener('close', () => {
+  stopCamera();
+  if (!busy) el('camera-btn').focus();
+});
+el('close-camera').onclick = closeCamera;
 el('capture').onclick = () => {
   const video = el('viewfinder');
   if (!video.videoWidth) return;
@@ -207,9 +300,10 @@ el('composer').onsubmit = async event => {
     ingredients:label && !photo ? confirmed : ''};
   const hadPhoto = !!photo;
   const matchedDemoPhoto = demoPhoto;
-  busy = true;
-  const controls = ['send','new','purpose','ingredients','confirm-label','upload-btn','camera-btn'];
-  controls.forEach(id=>el(id).disabled=true);
+  const controller = new AbortController();
+  activeRequest = controller;
+  setBusy(true);
+  closeCamera();
   el('welcome').hidden = true;
   notice.textContent = '';
   input.value = '';
@@ -225,7 +319,6 @@ el('composer').onsubmit = async event => {
   waiting.classList.add('working');
   waiting.setAttribute('role','status');
   waiting.scrollIntoView({block:'end'});
-  const controller = new AbortController();
   const timer = setTimeout(()=>controller.abort(),45000);
   try {
     let reply;
@@ -237,14 +330,19 @@ el('composer').onsubmit = async event => {
         body:JSON.stringify(body),signal:controller.signal});
       if (!response.ok) throw new Error(String(response.status));
       reply = await response.json();
-      token = reply.token;
     }
+    if (activeRequest !== controller) return;
+    if (!demo) token = reply.token;
     if (body.mode === 'transcribe') {
       el('ingredients').value = reply.transcription || '';
       invalidateLabel();
+      if (reply.ocr_status === 'partial') {
+        el('label-status').textContent = 'Correct the [unreadable] sections from the label.';
+      }
     }
     bubble('assistant',reply.text,reply.sources).scrollIntoView({block:'end'});
   } catch (error) {
+    if (activeRequest !== controller) return;
     const reason = error.name === 'AbortError' ? 'Request timed out.' :
       ({400:'Check the message or image.',413:'Image too large.',429:'Request limit reached.',503:'Service temporarily unavailable.'}[error.message] || 'Connection failed.');
     if (!input.value && message) input.value = message;
@@ -267,8 +365,10 @@ el('composer').onsubmit = async event => {
   } finally {
     clearTimeout(timer);
     waiting.remove();
-    busy = false;
-    controls.forEach(id=>el(id).disabled=false);
+    if (activeRequest === controller) {
+      activeRequest = null;
+      setBusy(false);
+    }
   }
 };
-window.addEventListener('pagehide',stopCamera);
+window.addEventListener('pagehide', closeCamera);
