@@ -1,7 +1,12 @@
 (() => {
-  if (new URLSearchParams(location.search).get('demo') !== '1') return;
-
   const imageHash = '6a8104bb51bb0f8c5c96b1924d1a9edfd92b40f0ff49e80f9b2d839c9ab46001';
+  async function matches(file) {
+    if (!globalThis.crypto?.subtle) return false;
+    const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()));
+    return Array.from(bytes,byte=>byte.toString(16).padStart(2,'0')).join('') === imageHash;
+  }
+  window.sereinClassPhotoMatches = matches;
+  if (new URLSearchParams(location.search).get('demo') !== '1') return;
   const price = 1187;
   const product = 'https://www.tirabeauty.com/product/cerave-blemish-control-cleanser-with-2-salicylic-acid-236-ml-8780268';
   const guidance = 'https://www.aad.org/public/diseases/acne/derm-treat/treat';
@@ -59,12 +64,5 @@
   }
 
   reset();
-  window.sereinDemo = {
-    reset,
-    advance,
-    async matches(file) {
-      const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()));
-      return Array.from(bytes,byte=>byte.toString(16).padStart(2,'0')).join('') === imageHash;
-    },
-  };
+  window.sereinDemo = {reset, advance, matches};
 })();

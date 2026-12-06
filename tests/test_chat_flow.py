@@ -77,6 +77,30 @@ class ChatFlowTests(unittest.TestCase):
         self.assertFalse(category_page_matches('cleanser', 'Moisturising Hand Cleanser'))
         self.assertTrue(category_page_matches('cleanser', 'Gentle Facial Cleanser'))
 
+    def test_photo_shopping_recommends_a_starting_product_for_reported_acne(self):
+        state = {}
+        profile = {'age':'22'}
+        send = lambda message, photo=None: shopping_reply(message,photo,state,profile,self.products,lambda:([],None))
+        first = send('ive got acne what should i use',b'photo')['text']
+        self.assertIn('You mentioned acne',first)
+        self.assertIn('face wash',first)
+        self.assertIn('budget',first)
+        with patch('chat_flow.search_pages',return_value=[]):
+            reply = send('u recommend me')
+        self.assertTrue(reply['text'].startswith('**First option to consider:'))
+        self.assertEqual(len([s for s in reply['sources'] if s['kind']=='product']),1)
+        self.assertNotIn('interview',state)
+
+    def test_delegated_choice_unblocks_an_existing_product_type_question(self):
+        state = {'interview':{'waiting':'type','concerns':['acne'],'age':'22'}}
+        self.assertIn('budget', self.send('u recommend me',state)['text'])
+        self.assertEqual(state['interview']['type'],'cleanser')
+
+    def test_photo_without_stated_concern_does_not_infer_acne(self):
+        state = {}
+        self.send('What should I use?',state,b'photo')
+        self.assertNotIn('concerns',state['interview'])
+
     def test_sensitive_skin_photo_prefers_matching_retailer_page_and_usable_label(self):
         state = {}
         self.assertIn('How old', self.send('Suggest a moisturiser for sensitive skin', state, b'photo')['text'])

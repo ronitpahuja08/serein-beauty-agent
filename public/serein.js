@@ -283,18 +283,22 @@ el('upload').onchange = async event => {
   const version = generation;
   try {
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5e6) throw new Error();
-    if (demo) {
-      const matched = await demo.matches(file);
-      if (generation !== version) return;
-      if (!matched) {
-        el('notice').textContent = 'Choose the original classroom acne.jpeg. This demo uses that exact file.';
-        return;
-      }
+    const classroomPhoto = !labelEditorOpen() && await (demo?.matches(file) ?? window.sereinClassPhotoMatches?.(file));
+    if (generation !== version) return;
+    if (demo && !classroomPhoto) {
+      el('notice').textContent = 'Choose the original classroom acne.jpeg. This demo uses that exact file.';
+      return;
     }
     await decodePhoto(file, image => {
       if (generation !== version || busy) return;
       processPhoto(image, image.naturalWidth || image.width, image.naturalHeight || image.height);
       demoPhoto = !!(demo && photo);
+      if (!demo && classroomPhoto && photo) {
+        const link = document.createElement('a');
+        link.href = '/?demo=1';
+        link.textContent = 'Open the scripted walkthrough';
+        el('notice').append('Classroom photo detected. ',link);
+      }
     });
   } catch {
     if (generation === version) el('notice').textContent = 'Choose a readable JPEG, PNG or WebP under 5 MB.';

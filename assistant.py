@@ -254,7 +254,14 @@ def handle_discovery(query, concerns, ctx):
     if not ptype:
         parts.append('\n**To narrow products down:** which product type are you shopping for (cleanser, moisturiser, sunscreen, serum)? '
                      'Any preferences such as fragrance-free or a budget?')
-    if picks:
+    if picks and ctx.get('lead_pick'):
+        p = picks[0]
+        sources.append(product_source(p))
+        match = [active for active in p['actives'] if active in wanted]
+        detail = f"The recorded label lists {', '.join(match)}" if match else 'The recorded label matches the product type and filters'
+        parts.insert(0, f"**First option to consider: {p['display']} ({p['size_label']})**\n"
+                        f"{detail} [{len(sources)}]. Check the current pack before buying.\n")
+    elif picks:
         criteria = []
         if ptype: criteria.append(f'type = {ptype}')
         if wanted: criteria.append(f"label lists at least one of: {', '.join(dict.fromkeys(wanted))}")
