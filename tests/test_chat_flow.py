@@ -16,6 +16,27 @@ class ChatFlowTests(unittest.TestCase):
     def send(self, message, state, photo=None):
         return shopping_reply(message, photo, state, {}, self.products, lambda:([],None))
 
+    def test_conversational_dermatologist_product_search(self):
+        for message in ('search me a cetaphil face wash by dermatologist',
+                        'Find me a Cetaphil face wash',
+                        'Search for Cetaphil cleanser 125ml'):
+            state = {}
+            with patch('chat_flow.retailer_results', return_value=('Matching listings', [])) as search:
+                result = self.send(message, state)
+            search.assert_called_once()
+            query = search.call_args[0][0]
+            self.assertNotIn('dermatologist', query.lower())
+            self.assertNotIn('search me', query.lower())
+            self.assertIn('Matching listings', result['text'])
+            self.assertNotIn('personal details', result['text'])
+            if 'dermatologist' in message:
+                self.assertIn('haven’t verified', result['text'])
+
+    def test_search_does_not_forward_personal_details(self):
+        with patch('chat_flow.retailer_results') as search:
+            self.send('search me Cetaphil face wash my email is test@example.com', {})
+        search.assert_not_called()
+
     def test_photo_to_shortlist_uses_stated_concern_and_budget(self):
         state = {}
         self.assertIn('What would you like help with', self.send('Help me choose a face wash', state, b'photo')['text'])

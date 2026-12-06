@@ -24,7 +24,7 @@ from storefront_products import fetch_storefront_product
 
 TYPE_PATTERN = r'face\s?wash|cleanser|moisturi[sz]er|sunscreen|serum|shampoo|lotion|toner|cream'
 COMPARE = re.compile(r'\b(?:compare|price|prices|buy|find|looking for|want|search for)\b', re.I)
-PRODUCT_COMMAND = re.compile(r'^(?:please\s+|can you\s+)?(?:compare(?:\s+prices)?(?:\s+for)?|find(?:\s+product)?|i (?:want|need|know i want)|where can i buy|buy|(?:what is the )?price of|how much (?:is|does)|search for)\s+', re.I)
+PRODUCT_COMMAND = re.compile(r'^(?:please\s+|can you\s+)?(?:compare(?:\s+prices)?(?:\s+for)?|find(?:\s+product)?|i (?:want|need|know i want)|where can i buy|buy|(?:what is the )?price of|how much (?:is|does)|search(?:\s+for)?)\s+(?:me\s+)?', re.I)
 EXPLICIT_PRODUCT = re.compile(r'^(?:please\s+)?(?:find|search(?:\s+for)?|look up)\s+(?:product|item)\s+(.+)',re.I)
 ADVICE = re.compile(r'\b(?:recommend|suggest|which|what should|not sure|help me choose|something for|best)\b', re.I)
 CONCERN_LABELS = {'acne':'breakouts or blackheads','oily':'oiliness','dry':'dryness','sensitive':'sensitivity','darkspots':'dark spots','sun':'sun protection','dandruff':'dandruff'}
@@ -476,6 +476,12 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
     known = named.get('status') in ('exact','clarify') and named.get('brand') and len(message.split()) >= 2
     explicit_product = EXPLICIT_PRODUCT.fullmatch(message)
     query = (explicit_product[1] if explicit_product else message[command.end():] if command else explicit or '').strip(' ?!.')
+    # Conversational search wording is not personal data. Keep actual health
+    # details subject to PRIVATE; remove only a trailing endorsement request.
+    dermatologist_request = bool(re.search(r'\s+(?:(?:recommended|approved)\s+)?by\s+(?:a\s+)?dermatologists?$', query, re.I))
+    if dermatologist_request:
+        query = re.sub(r'\s+(?:(?:recommended|approved)\s+)?by\s+(?:a\s+)?dermatologists?$', '', query, flags=re.I).strip()
+    query = re.sub(r'^(?:a|an|some)\s+', '', query, flags=re.I)
     branded = bool(catalog.detect_brand(query or message, products))
     if not query and branded:
         query = message
@@ -506,6 +512,8 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
             state['last_product']=named['product']['id']
         state['retailer_query'] = result_query
         answer, state['listings'] = retailer_results(result_query)
+        if dermatologist_request:
+            answer = 'I can look for matching products, but I haven’t verified a dermatologist endorsement for this exact face wash.\n\n' + answer
         return {'text':answer,'sources':[]}
     beauty = BEAUTY_TYPES.search(message)
     if not photo and beauty and (ADVICE.search(message) or COMPARE.search(message) or BUDGET.search(message) or PREFERENCES.search(message)) and not private_context and not concern_keys:
