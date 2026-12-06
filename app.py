@@ -27,7 +27,7 @@ st.markdown("""
 
 @st.cache_resource(show_spinner=False)
 def index():
-    if os.getenv('GEMINI_API_KEY','').strip() and backend.EMBED_PROVIDER=='gemini':
+    if backend.openai_provider.enabled() or (os.getenv('GEMINI_API_KEY','').strip() and backend.EMBED_PROVIDER=='gemini'):
         from api.chat import guidance_index
         return guidance_index()
     return backend.build_index()
@@ -40,7 +40,9 @@ state = st.session_state
 state.setdefault('messages', [])
 state.setdefault('shopping', {})
 state.setdefault('camera_version', 0)
-key = os.environ.get('GEMINI_API_KEY','').strip()
+key = os.environ.get('OPENAI_API_KEY' if backend.openai_provider.enabled() else 'GEMINI_API_KEY','').strip()
+if backend.openai_provider.enabled():
+    backend.EMBED_PROVIDER = 'openai'
 
 if 'profile' not in state:
     st.title('Welcome to Serein')
@@ -95,10 +97,10 @@ with st.popover('Take a photo'):
         st.caption('Add a message below and send to include this photo.')
 if camera:
     st.caption('Camera photo ready to send.')
-share_photo = st.checkbox('Allow Gemini to review a photo on this turn only', value=False,
+share_photo = st.checkbox('Allow the AI provider to review a photo on this turn only', value=False,
                           key=f'consent_{len(state.messages)}_{state.camera_version}') if key else False
 if key:
-    st.caption('Gemini handles sourced answers and can review photos only when you allow it.')
+    st.caption('The configured AI provider handles sourced answers and can review photos only when you allow it.')
 
 submitted = st.chat_input('Message Serein', accept_file=True, file_type=['jpg','jpeg','png'],
                           max_chars=1000, key='message')

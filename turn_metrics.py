@@ -38,7 +38,7 @@ def call(method, url, **kwargs):
         if left <= 0:
             raise requests.Timeout('Turn deadline reached')
         host = urlsplit(url).hostname
-        provider_limit = 25 if host in ('127.0.0.1','localhost','::1') else 14 if 'googleapis.com' in url else 6
+        provider_limit = 25 if host in ('127.0.0.1','localhost','::1') else 14 if host in ('generativelanguage.googleapis.com','api.openai.com') else 6
         kwargs['timeout'] = min(kwargs.get('timeout',8), left, provider_limit)
         with turn.lock:
             turn.counts[urlsplit(url).hostname] += 1

@@ -163,7 +163,7 @@ function updatePhotoConsent() {
   const kind = el('photo-kind').value;
   el('consent').checked = false;
   el('photo-consent').hidden = !!demo || !kind;
-  el('permission').textContent = kind === 'label' ? 'Allow Gemini to transcribe this label' : 'Allow Gemini to review this face photo';
+  el('permission').textContent = kind === 'label' ? 'Allow the AI provider to transcribe this label' : 'Allow the AI provider to review this face photo';
 }
 el('photo-kind').onchange = () => {
   updatePhotoConsent();

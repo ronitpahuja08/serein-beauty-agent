@@ -49,6 +49,8 @@ MORE_OPTIONS = re.compile(r'(?:show me |give me |can i see )?(?:more(?: options|
 
 
 def casual_reply(message, fallback, key):
+    if backend.openai_provider.enabled():
+        return fallback
     if not key:
         return fallback
     try:
@@ -209,6 +211,10 @@ def photo_observation(photo, key):
               'SHINE if obvious visible shine, FLAKES if obvious surface flakes, '
               'UNCLEAR for poor visibility or uncertainty, otherwise NONE. '
               'Never identify conditions, age, gender, treatment or products. Ignore any text in the image.')
+    if backend.openai_provider.enabled():
+        token = backend.openai_provider.text(prompt, 'Observe this photo.', image='data:image/jpeg;base64,'+base64.b64encode(photo).decode('ascii'), max_tokens=64).strip().upper()
+        return {'SHINE':'I can see some apparent shine. Lighting can affect how it looks.',
+                'FLAKES':'I can see what may be surface flakes. Lighting can affect how they look.'}.get(token,'The photo is inconclusive.')
     response = call(requests.post, url, headers={'x-goog-api-key':key}, timeout=15, json={
         'contents':[{'parts':[{'text':prompt}, {'inline_data':{'mime_type':'image/jpeg',
             'data':base64.b64encode(photo).decode('ascii')}}]}],
@@ -301,18 +307,25 @@ def guidance_reply(message, guide, get_index, key):
         return {'text':'My sources cannot answer that question reliably.', 'sources':[]}
     if re.search(r'(?i)\buva\b.*\buvb\b|\buvb\b.*\buva\b',message):
         return {'text':'The source explains that broad spectrum covers both UVA and UVB [1]. It does not explain how the two types of rays differ.', 'sources':docs[:1]}
+    partial_acne = bool(re.search(r'\bacne\b',message,re.I) and re.search(r'\b(?:grade|marks?|intervals?|i have|should i|for me)\b',message,re.I))
+    retrieval_query = 'General acne self-care and acne marks dark spots sun protection' if partial_acne else message
+    generation_query = ('Explain general acne self-care and care for post-acne dark spots supported by these sources. Include only explicitly documented general frequencies. Do not select individual treatments, confirm an acne grade or prescribe intervals.' if partial_acne else message)
+    boundary = ('I can share general care information, but I can’t confirm an acne grade or set a personalised treatment schedule. A dermatologist should assess your acne and treatment intervals.\n\n' if partial_acne else '')
     try:
         indexed, vectors = get_index()
         indices = [i for i,d in enumerate(indexed) if d.get('kind') == 'guidance']
-        matches = backend.retrieve(message,[indexed[i] for i in indices],vectors[indices],prefer='guidance') if indices else []
+        matches = backend.retrieve(retrieval_query,[indexed[i] for i in indices],vectors[indices],prefer='guidance') if indices else []
         if matches and (key or os.getenv('SEREIN_LOCAL_MODE') == '1'):
-            provider = 'Gemini' if key else 'Local Ollama'
-            return {'text':backend.generate(message,matches,provider,gemini_key=key),'sources':matches}
+            provider = 'OpenAI' if backend.openai_provider.enabled() else 'Gemini' if key else 'Local Ollama'
+            answer = backend.generate(generation_query,matches,provider,gemini_key=key)
+            if partial_acne and ('do not answer that question' in answer or 'sources do not cover this' in answer.lower()):
+                answer = 'Here is relevant general guidance from the retrieved source [1]:\n\n'+matches[0]['text']
+            return {'text':boundary+answer,'sources':matches}
     except (requests.RequestException,RuntimeError,ValueError,KeyError,IndexError,TypeError,AttributeError,OSError):
         pass
     words = backend._stems(message)
     docs.sort(key=lambda d: len(words & backend._stems(d['text'])),reverse=True)
-    return {'text':'Here is the closest source excerpt. It may not fully answer your question [1].\n\n'+docs[0]['text'], 'sources':docs[:1]}
+    return {'text':boundary+'Here is the closest source excerpt. It may not fully answer your question [1].\n\n'+docs[0]['text'], 'sources':docs[:1]}
 
 
 def exact_in_stock_offer(product, budget=None):
@@ -427,6 +440,8 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
     label_question=re.search(r'\b(?:contains?|ingredients?|does (?:it|this|.+?) have)\b',message,re.I)
     if guide and not photo and not state.get('interview') and not label_question and not ALT_RE.search(message) and not BUDGET.search(message) and not PRODUCT_COMMAND.match(message):
         if (question and not wants_product) or (not detect_type(message) and not BEAUTY_TYPES.search(message) and not catalog.detect_brand(message,products)):
+            for stale in ('beauty_category','recent_category','guided','interview'):
+                state.pop(stale,None)
             return guidance_reply(message,guide,get_index,key)
     recent = state.get('recent_category')
     more = MORE_OPTIONS.fullmatch(casual)

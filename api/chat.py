@@ -18,7 +18,7 @@ load_dotenv(Path(__file__).resolve().parents[1] / '.env')
 
 # The deployed web chat uses hosted embeddings exclusively.
 if os.getenv('SEREIN_LOCAL_MODE') != '1':
-    os.environ['EMBED_PROVIDER'] = 'gemini'
+    os.environ['EMBED_PROVIDER'] = 'openai' if __import__('openai_provider').enabled() else 'gemini'
 import numpy as np
 from PIL import Image
 import requests
@@ -38,8 +38,8 @@ def products():
 def guidance_index():
     if os.getenv('SEREIN_LOCAL_MODE') == '1' and backend.EMBED_PROVIDER == 'ollama':
         return backend.build_index(include_products=False)
-    if not os.getenv('GEMINI_API_KEY','').strip():
-        raise RuntimeError('Gemini key required for hosted retrieval')
+    if not (os.getenv('OPENAI_API_KEY','').strip() if backend.EMBED_PROVIDER == 'openai' else os.getenv('GEMINI_API_KEY','').strip()):
+        raise RuntimeError('Configure the selected provider key for hosted retrieval')
     docs = backend.make_documents(include_products=False)
     vectors = np.concatenate([
         backend.embeddings(['search_document: '+d['title']+' '+d['text'] for d in docs[i:i+20]])
@@ -50,9 +50,9 @@ def guidance_index():
 def session_secret():
     # A dedicated random key is recommended. Gemini deployments can derive one
     # from their server-only API key if a separate secret has not been set.
-    secret = os.getenv('SEREIN_SESSION_SECRET') or os.getenv('GEMINI_API_KEY')
+    secret = os.getenv('SEREIN_SESSION_SECRET') or os.getenv('GEMINI_API_KEY') or os.getenv('OPENAI_API_KEY')
     if not secret:
-        raise RuntimeError('Configure SEREIN_SESSION_SECRET or GEMINI_API_KEY')
+        raise RuntimeError('Configure a session secret or the selected provider key')
     return hashlib.sha256(('serein-state-v1:'+secret).encode()).digest()
 
 
@@ -106,7 +106,7 @@ def _answer(body):
     if upload and body.get('review') is not True:
         raise ValueError('Photo processing requires consent')
     photo = prepare_photo(base64.b64decode(upload,validate=True)) if upload else None
-    key = os.getenv('GEMINI_API_KEY','').strip()
+    key = os.getenv('OPENAI_API_KEY' if backend.openai_provider.enabled() else 'GEMINI_API_KEY','').strip()
     mode = body.get('mode','chat')
     if mode not in ('chat','transcribe','ingredient'):
         raise ValueError('Unknown mode')
