@@ -430,6 +430,25 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
         if state.get('listings') and not state.get('retailer_query'):
             return {'text':'Please repeat the product search so I can check listings against the exact product.', 'sources':[]}
         return {'text':comparison,'sources':[]}
+    # Bare categories/brands are incomplete shopping intents, not failed RAG questions.
+    pending_brand = state.pop('pending_brand', None)
+    if pending_brand and (detect_type(message) or BEAUTY_TYPES.search(message)):
+        message = pending_brand + ' ' + message
+        casual = message.strip(' .!?').casefold()
+    brand = catalog.detect_brand(message,products)
+    if not photo and brand and catalog.fold(message) == catalog.fold(brand):
+        state['pending_brand'] = brand
+        return {'text':f'Which {brand} product are you looking for—a face wash, moisturiser, sunscreen or something else? If you know the exact formula and size, include them.', 'sources':[]}
+    pending_topic = state.pop('pending_topic', None)
+    if pending_topic and casual in ('general guidance','guidance','general information','information'):
+        message = 'What is '+pending_topic+' and what general care do the sources describe?'
+    elif pending_topic and casual in ('product','products','recommendations','help choosing a product'):
+        message = 'Help me choose a product for '+pending_topic
+    if not photo and casual in ('acne','dark spots','acne marks','oily skin','dry skin','sensitive skin') and not state.get('interview'):
+        state['pending_topic'] = casual
+        return {'text':f'Would you like general guidance about {casual}, or help choosing a product? Reply “general guidance” or “product”.', 'sources':[]}
+    if not photo and re.fullmatch(r'(?:a\s+)?(?:'+TYPE_PATTERN+r'|shampoo|conditioner|lipstick)',message,re.I):
+        message = 'Help me choose a '+message
     guide=guide_for(message)
     wants_product=re.search(r'\b(?:recommend|find|buy|suggest|which|want|need|chahiye|choose)\b',message,re.I) and (detect_type(message) or BEAUTY_TYPES.search(message))
     question=re.search(r'(?i)\b(?:what|how|why|does|can|should|is|kya|kaise|kitna|difference|trial|mean|explain)\b',message)

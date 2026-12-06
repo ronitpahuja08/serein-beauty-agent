@@ -16,6 +16,26 @@ class ChatFlowTests(unittest.TestCase):
     def send(self, message, state, photo=None):
         return shopping_reply(message, photo, state, {}, self.products, lambda:([],None))
 
+    def test_bare_facewash_starts_followups_and_preserves_budget(self):
+        state = {}
+        self.assertIn('What would you like help with',self.send('face wash',state)['text'])
+        self.assertIn('How old',self.send('oily skin',state)['text'])
+        self.assertIn('budget',self.send('25',state)['text'])
+        with patch('chat_flow.search_current_prices',return_value=[]),patch('chat_flow.search_pages',return_value=[]):
+            reply=self.send('500',state)
+        self.assertEqual(state['guided']['budget'],500)
+        self.assertEqual(state['guided']['type'],'cleanser')
+
+    def test_bare_brand_and_concern_ask_clarification(self):
+        state={}
+        self.assertIn('which cetaphil product',self.send('Cetaphil',state)['text'].lower())
+        self.assertEqual(state['pending_brand'].lower(),'cetaphil')
+        state={}
+        self.assertIn('general guidance',self.send('acne',state)['text'])
+        reply=self.send('general guidance',state)
+        self.assertTrue(reply['sources'])
+        self.assertNotIn('pending_topic',state)
+
     def test_conversational_dermatologist_product_search(self):
         for message in ('search me a cetaphil face wash by dermatologist',
                         'Find me a Cetaphil face wash',
