@@ -445,7 +445,8 @@ el('composer').onsubmit = async event => {
   input.focus();
   const pending = bubble('user', (mode === 'transcribe' ? 'Product label' : (message || 'Help me choose a product')) +
     (hadPhoto ? (review ? '\nPhoto attached' : '\nPhoto stayed on this device') : ''));
-  const status = demo ? (matchedDemoPhoto ? 'Loading demo scenario…' : 'Checking your demo answers…') :
+  const demoStages = demo?.pacing(matchedDemoPhoto);
+  const status = demoStages ? demoStages[0][0] :
     (body.mode === 'transcribe' ? 'Reading the product label…' :
       body.mode === 'ingredient' ? 'Checking the confirmed ingredients…' :
       body.photo ? 'Reviewing the photo…' : 'Checking sources…');
@@ -457,7 +458,11 @@ el('composer').onsubmit = async event => {
   try {
     let reply;
     if (demo) {
-      await new Promise(resolve=>setTimeout(resolve,450));
+      for (const [label, duration] of demoStages) {
+        waiting.lastChild.textContent = label;
+        await new Promise(resolve=>setTimeout(resolve,duration));
+        if (activeRequest !== controller) return;
+      }
       reply = demo.advance(message,matchedDemoPhoto);
     } else {
       const response = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},

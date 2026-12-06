@@ -7,9 +7,11 @@
   }
   window.sereinClassPhotoMatches = matches;
   if (new URLSearchParams(location.search).get('demo') !== '1') return;
-  const price = 1187;
-  const product = 'https://www.tirabeauty.com/product/cerave-blemish-control-cleanser-with-2-salicylic-acid-236-ml-8780268';
+  const nykaa = {price:1104, url:'https://www.nykaa.com/cerave-blemish-control-cleanser-with-2percent-salicylic-acid-niacinamide-for-acne-prone-skin/p/25251981?ptype=product&redirectpath=slug&skuId=20826333'};
+  const tira = {price:1125, url:'https://www.tirabeauty.com/product/cerave-blemish-control-cleanser-with-2-salicylic-acid-236-ml-8780268'};
+  const formula = 'https://www.ceraveindia.com/ceramides-skin-care/cleansers/blemish-control-cleanser';
   const guidance = 'https://www.aad.org/public/diseases/acne/derm-treat/treat';
+  const rupees = amount => '₹' + amount.toLocaleString('en-IN');
   let step, answers;
 
   function reset() {
@@ -18,6 +20,12 @@
   }
 
   const reply = (text, sources = []) => ({text, sources});
+  function pacing(matched) {
+    if (matched) return [['Opening the sample photo…', 1000], ['Preparing follow-up questions…', 850]];
+    if (step === 'routine') return [['Reviewing your preferences…', 1000], ['Checking the ingredient match…', 1100], ['Comparing the saved 236 ml offers…', 1450]];
+    return [['Reviewing your answer…', 800]];
+  }
+
   function advance(message, matched) {
     if (matched) {
       reset();
@@ -50,19 +58,26 @@
       step = 'complete';
       return reply('This classroom example has one saved match. Your answers fall outside that example. Use the live shopping chat for other brands, or check with a pharmacist or dermatologist if your skin reacts to products or you already use acne treatment.');
     }
-    if (answers.budget < price) {
+    if (answers.budget < nykaa.price) {
       step = 'budget';
-      return reply('The example item was ₹1,187 before delivery when checked. I don’t have a saved match within that budget. Enter another budget to continue the demo.');
+      return reply('The lowest saved item price was ' + rupees(nykaa.price) + ' before delivery. I don’t have a saved match within that budget. Enter another budget to continue the demo.');
     }
     step = 'complete';
-    return reply('**Demo pick · CeraVe Blemish Control Cleanser, 236 ml**\nThe retailer lists 2% salicylic acid. The example item price of ₹1,187 fits your ₹' +
-      answers.budget.toLocaleString('en-IN') + ' budget before delivery. Check the retailer for today’s price and stock.\n\n' +
-      '[Open the exact 236 ml product on Tira](' + product + ')', [
-        {title:'American Academy of Dermatology · Acne guidance',url:guidance},
-        {title:'Tira · Product and size',url:product},
-      ]);
+    const budgetNote = answers.budget < tira.price ? 'The Tira item price exceeds your budget. ' : '';
+    return reply([
+      '**Demo pick · CeraVe Blemish Control Cleanser, 236 ml**',
+      '**Why this matches**\nYou asked for a face wash for breakouts, said exfoliating cleansers don’t usually irritate your skin, and said you aren’t already using an acne treatment or exfoliant. That’s why I included a wash with salicylic acid in this example.',
+      '**What the ingredients do**\n• **2% salicylic acid** helps exfoliate and clear clogged pores. [1]\n• **Niacinamide** may help soothe skin. **Ceramides** help support the skin barrier. [2]',
+      '**Saved price comparison · same 236 ml pack**\n• [Nykaa · ' + rupees(nykaa.price) + '](' + nykaa.url + ')\n• [Tira · ' + rupees(tira.price) + '](' + tira.url + ')',
+      'Nykaa was **' + rupees(tira.price - nykaa.price) + ' cheaper** in this comparison and fits your ' + rupees(answers.budget) + ' item budget. ' + budgetNote + 'Prices exclude delivery. Check the retailer for today’s price and stock.',
+    ].join('\n\n'), [
+      {title:'American Academy of Dermatology · Acne guidance',url:guidance},
+      {title:'CeraVe India · Ingredient list and formula',url:formula},
+      {title:'Nykaa · 236 ml listing',url:nykaa.url},
+      {title:'Tira · 236 ml listing',url:tira.url},
+    ]);
   }
 
   reset();
-  window.sereinDemo = {reset, advance, matches};
+  window.sereinDemo = {reset, advance, matches, pacing};
 })();
