@@ -1,5 +1,14 @@
 # Beauty Shopping Agent — Complete Project Plan
 
+## 6 December handoff
+
+1. Review [the evidence and unresolved checks](reports/RELEASE_CHECK.md). Test the protected branch with configured providers before promotion. Verify the exact commit and do not reuse a local score as a hosted result.
+2. Complete the Gemini run and claim review, check physical devices and photo consent, then resolve remaining errors. Keep classifier research separate.
+3. Rehearse on the presentation laptop. Use slides 1–3 for the problem (35 s), 4 for dataset (30 s), 5–6 for pipeline (70 s), 7 for a real Streamlit demonstration and photo walkthrough (85 s), 8 for testing (55 s) and 9 for the recommendation (15 s). Reserve 10 s. Label the scripted route clearly, keep redacted screenshots offline and ensure each presenter can explain the full pipeline.
+4. Confirm deadline, destination, file formats and group uploader with the official course channel. Check the archive for credentials and research photos. Save submission receipt only after authorized submission.
+
+The following planning history includes older milestones and prototype constraints.
+
 ## Current direction
 
 - Preserve the whole conversation flow during changes. Include test cases for casual openings, requests phrased in different ways, off-topic requests and unavailable sources alongside the existing guided journey and retailer tests.

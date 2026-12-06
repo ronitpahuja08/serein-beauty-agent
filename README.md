@@ -1,5 +1,11 @@
 # Serein
 
+## Shopping reliability review
+
+Read [the release checks](reports/RELEASE_CHECK.md) for the 60 browser observations, offline rerun and outstanding device work. In this branch, use **compare 1 and 2** or **compare all**. For incomplete evidence, check the actual variants and use **confirm 1 and 2** only when identical. Conflicting packs stay blocked. Fee-free delivery requires an explicit zero. A missing fee leaves the delivered total unknown.
+
+On macOS, create a virtual environment with python3 -m venv .venv, activate it with source .venv/bin/activate and run python -m pip install -r requirements.txt. Configure the server environment locally. Use python serve_web.py for the web interface or EMBED_PROVIDER=gemini python -m streamlit run app.py for the course demonstration with a Gemini key. Confirm the chosen environment before presenting. The scripted demo has its own saved scenario.
+
 Serein is a beauty and personal-care shopping assistant built for the **Origins of AI and Chatbot Making** course. It helps shoppers understand ingredients, find products for a stated concern, and compare dated retailer listings for matching packs.
 
 - [Live shopping chat](https://serein-beauty-agent.vercel.app/)
@@ -70,7 +76,7 @@ python -m unittest discover -s tests -v
 node tests/composer.cjs
 ```
 
-- **Latest release check.** 84 Python tests and the composer regression check passed. The final classroom demo was exercised on Vercel in Chrome, including file matching, all four questions, the direct product link and a replay with network access disabled after load.
+- **Earlier classroom release check.** 84 Python tests and the composer regression check passed. The final classroom demo was exercised on Vercel in Chrome, including file matching, all four questions, the direct product link and a replay with network access disabled after load.
 - **Hosted shopping checks.** Production checks covered photo-assisted shortlists for dry skin, sensitive skin, oily skin and dark spots, plus direct product lookup outside the catalogue. Some retailer pages blocked or timed out during automated opening checks.
 - **Original local benchmarks.** The Ollama journey register passed 37/37 team-written cases. The harder retrieval set found the intended source for 17/20 answerable queries and rejected 4/10 unanswerable queries at retrieval. These are historical results for the local configuration. See [the journey register](TEST_REGISTER.md) and [retrieval evaluation](data/retrieval_evaluation.json).
 - **Image research.** The experimental ConvNeXt model scored 225/280 on the previously used ACNE04 test split, with severe-class recall of 18/35. That classifier remains separate from the shopping chat. See [image research](research/IMAGE_RESEARCH.md).

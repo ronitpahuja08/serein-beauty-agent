@@ -136,3 +136,37 @@ class ReleaseTests(unittest.TestCase):
             r=flow.shopping_reply('What is the difference between UVA and UVB protection?',None,state,{},[],lambda:None)
             self.assertIn('does not explain',r['text'])
             self.assertIn('sunscreen-selection',r['sources'][0]['id'])
+
+    def test_guided_more_keeps_filters_and_excludes_seen_products(self):
+        import backend
+        import catalog
+        products = catalog.enrich(backend.read_data('products.json'))
+        state = {}
+
+        def send(message):
+            return flow.shopping_reply(message, None, state, {'age': '22'}, products,
+                                       lambda: ([], None))
+
+        def ids(result):
+            return {x['id'] for x in result['sources'] if x['kind'] == 'product'}
+
+        with patch('chat_flow.search_pages', return_value=[]), \
+             patch('chat_flow.search_products', return_value=[]), \
+             patch('chat_flow.search_current_prices', return_value=[]):
+            first = send('Recommend a face wash for blackheads under ₹500')
+            more = send('show me more')
+        self.assertTrue(ids(first))
+        self.assertTrue(ids(more))
+        self.assertTrue(ids(first).isdisjoint(ids(more)))
+        self.assertEqual(state['guided']['concerns'], ['acne'])
+        self.assertEqual(state['guided']['budget'], 500)
+        self.assertIn('No exact in-budget offer could be verified.', more['text'])
+
+    def test_matching_barcodes_do_not_fill_missing_requested_size(self):
+        rows = [offer('Brand Cleanser', amount, barcode='12345678') for amount in (300, 400)]
+        with patch('chat_flow.search_pages', return_value=[]), \
+             patch('chat_flow.search_current_prices', return_value=rows):
+            text, candidates = flow.retailer_results('Brand Cleanser 125 ml')
+        self.assertNotIn('Matching variant · item prices', text)
+        self.assertIn('Please verify the size', text)
+        self.assertIn('confirm 1 and 2', flow.compare_reply('compare all', candidates))

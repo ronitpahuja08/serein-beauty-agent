@@ -1,5 +1,11 @@
 # Project Context — Serein Beauty Agent
 
+## 6 December review branch
+
+The deployed browser sends a signed state token to api/chat.py. The token expires after one hour. Avoid secrets or raw photos in state. The Gemini guidance index uses gemini-embedding-001 by default, 44 chunks from 21 summaries and a NumPy cosine search. The catalogue has 1,500 distinct barcodes, including 240 India-tagged records. TinyFish discovers links. PriceInIndia supplies dated observations. Open Beauty Facts supplies labels. The branch adds variant validation, explicit confirmation, budget revisions and per-turn provider counters.
+
+Use [release checks](reports/RELEASE_CHECK.md) for observed results. The older prototype and model numbers below are historical. The classroom demo is scripted and does not test retrieval.
+
 ## Current web release
 
 The catalogue now holds 1,500 distinct barcode records after a 300-record Open Beauty Facts makeup-focused import. Makeup and personal care discovery can search direct retailer pages through TinyFish, using supported retailer product URL patterns. Keep price observations from PriceInIndia separate unless the record matches the same variant. Gemini Flash-Lite handles casual conversation within the existing scope gate, with local fallback on provider errors.

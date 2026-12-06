@@ -6,15 +6,19 @@ People shopping for beauty and personal-care products may need to compare varian
 
 ## Evidence and dataset
 
-**Products.** 207 Open Beauty Facts records (a community-contributed cosmetics database), fetched by searching 20 brands, of which 72 are tagged as sold in India; Indian brands were fetched with an India filter. Each record keeps its brand, name, barcode, quantity, ingredient text and source link. Records can be incomplete, multilingual, outdated or differ from the formulation sold in India. The catalogue layer derives product type, size in ml (grams are not converted), listed actives, fragrance status and quality flags; a missing field is shown as unknown, never as "no" or "safe".
+**Products.** Open Beauty Facts supplied 1,500 unique barcode records, 240 tagged by contributors as sold in India. The original 20-brand search was expanded using a filtered export, including makeup. Records require a name, brand and ingredient text, with barcode deduplication. The India tag is not proof of availability or formulation. Missing label information remains unknown.
 
-**Guidance.** 21 passages paraphrased from American Academy of Dermatology, NHS and DermNet pages (acne, sunscreen, oily, dry and sensitive skin, dark spots on darker skin, rosacea, atopic eczema, contact dermatitis, dandruff), each with its URL, publisher and the date checked (5 December 2026).
+**Guidance.** The 21 attributed AAD, NHS and DermNet summaries yield 44 overlapping passages. The hosted backend embeds only this guidance with Gemini. Product records and retailer listings are matched separately.
 
-**Offers.** 11 clearly fictional demo offers with an "as of" date. A separate free PriceInIndia search retrieves third-party dated retailer observations. Users can select listings and confirm they are the same variant before item prices are sorted. Delivery is unknown and prices can change; these are not guaranteed live checkout prices. Rewalto key-backed search has not been tested.
+**Offers.** TinyFish finds direct retailer links and PriceInIndia provides dated stock and item prices. A public search for one cleanser linked to an Amazon kit with contradictory quantities. Our review branch separates kits, rejects conflicting variants and asks for confirmation when evidence is incomplete. It ranks eligible in-stock INR item prices up to 48 hours old. Unknown delivery stays unknown.
 
 Sources: https://github.com/openfoodfacts/openbeautyfacts ; https://www.aad.org ; https://www.nhs.uk ; https://dermnetnz.org
 
-## Approach and reasoning
+## Deployed design and rationale
+
+The web chat calls a Vercel Python function that routes shopping, guidance and opt-in transcription separately. Gemini embeds questions and guidance with gemini-embedding-001 by default. NumPy compares normalized vectors by cosine similarity. Up to six passages supply numbered evidence. Citation word overlap is a heuristic. When evidence is insufficient, decline or explain the narrow limit of a related source. Shoppers review label text before a literal ingredient check. The Streamlit entry point shares the shopping router.
+
+## Original local design and prompt experiments (historical)
 
 We chose a local-first RAG system to meet the brief and avoid a paid API dependency. Guidance text is split into sentence-packed chunks of up to 700 characters with one sentence of overlap; product records use 700-character chunks with 100 characters of overlap (330 chunks in total). We tested this choice with a sweep of guidance chunk sizes (300, 500, 700 and 1,000 characters), overlaps (0, 1 and 2 sentences) and top-k (3, 6, 10) on the retrieval set (`tests/chunk_sweep.py`, `data/chunk_sweep.json`). 700 characters with one sentence of overlap tied for best (21/21 answerable questions found, mean reciprocal rank 1.0, 7/7 unrelated questions rejected), level with 500 characters and no overlap. 1,000-character chunks missed one answerable question and let one unrelated question through, because a large chunk mixes several topics. 300-character chunks missed one question at top-3 (with 0 or 2 sentences of overlap), because facts were split across chunks. Top-k made almost no difference, because the right source was nearly always ranked first. These differences come down to one or two questions out of 21, so the sweep supports the setting without proving it. Chunks are embedded locally with `nomic-embed-text`, stored as normalised vectors, and retrieved by cosine similarity (top 6, floor 0.65). A rare exact term such as "adapalene" can rescue a passage slightly below the floor. The local model (Qwen 2.5 3B) writes 2–4 sentences from numbered sources, and a claim-level check removes any sentence whose content words cannot be matched to a cited passage. The 0.65 cutoff and the rescue rule are prototype settings tuned on a small developer-written set; they are not a calibrated safety guarantee. Gemini is an optional, separately configured provider.
 
@@ -50,7 +54,7 @@ Before any model runs, a deterministic router handles safety referrals, size cla
 
 These changes demonstrate actual implementation iterations; they are not a claim of complete clinical or safety validation.
 
-## Testing and limitations
+## Earlier local tests and limitations (historical)
 
 - **Unit tests:** 59 passing tests cover chunking, retrieval, catalogue matching (including typos), routing, offers, safety replies, citation normalisation and the price adapters, all without a network. A separate interface smoke test covers explicit variant confirmation and observed-price ordering.
 - **Retrieval set:** 28 developer-written cases (21 answerable, 7 unrelated), 28/28 at the app settings. Adding lexical rescue raised hit@6 from 20/21 to 21/21 and mean reciprocal rank from 0.952 to 1.000, while keeping 7/7 unrelated questions rejected at the 0.65 floor (`data/retrieval_evaluation.json`).
@@ -63,6 +67,10 @@ All test sets are written by the team. They check routing, honesty wording, sour
 
 **Image research (separate from the chatbot).** Earlier image models froze a pretrained network on 224-pixel crops and reached 71.9% on ACNE04 acne severity in nested cross-validation (191/280 on the official test split). Fine-tuning the whole network (ConvNeXt-Tiny) at 448 pixels, with lesion count as an extra training target, scored 225/280 (80.4%) on the same 280 test images. The training epoch was chosen on a separate validation slice and the test images were scored once. It falls short of the team's 90% goal: severe acne is still found in only 18 of 35 cases, it is one split and one seed, this test split was used in earlier experiments, and patient independence and skin-tone coverage are unknown. The model is not connected to recommendations and must not assess real users. See `research/IMAGE_RESEARCH.md`.
 
+## Production observations and follow-up
+
+On 60 fresh public chats the median time was 1.22 seconds. Eight of 20 unsupported cases received a scope redirect. Other responses included generic errors and irrelevant excerpts. The branch handled all 20 known cases in an offline replay after targeted changes. Those cases informed development. Raw hosted retrieval accuracy and full claim support remain open. See [methods and evidence](reports/RELEASE_CHECK.md).
+
 ## Final recommendation
 
-Demonstrate a sourced question, an unsupported question, a product record, and the comparison screen while identifying demo offers and dated third-party observations accurately. Confirm exact variants and final prices at the retailer. Present the image experiments as limited research rather than medical diagnosis: 80.4% on one benchmark split is not clinical validation. The next improvements, in order: an answerability check so near-scope health questions are declined (item 16), Hinglish query handling for Indian shoppers (item 14), and an independent test with real users' questions rather than team-written ones. Confirm submission format and deadline with faculty before finalising this draft. The presentation (`Serein_Presentation_Updated.pptx`) shows the hard retrieval results on slide 7 and the image comparison on slide 8; open slide 8 in PowerPoint or Google Slides to check its chart, and rehearse before presenting.
+Demonstrate a cited answer and a refusal in the running Streamlit app. Keep the scripted slide 7 scenario clearly labelled. Verify the release with independent questions and actual retailer pages before relying on comparisons. Keep image classification outside customer recommendations.

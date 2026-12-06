@@ -216,7 +216,11 @@ def retailer_results(query):
         return (actual['kit']==requested['kit'] and actual['count']==requested['count'] and
                 all(not requested[k] or not actual[k] or requested[k]==actual[k] for k in ('size','shade','strength')))
     direct=[page for page in direct if compatible(page['title'])]
-    candidates = [item for item in rows if compatible(item['title'])][:8]
+    candidates = [dict(item) for item in rows if compatible(item['title'])][:8]
+    for item in candidates:
+        actual = fields(item)
+        item['missing_requested_fields'] = [key for key in ('size', 'shade', 'strength')
+                                            if requested[key] and not actual[key]]
     if rows and not candidates and not direct:
         return 'I found different variants or bundles. Please specify the size, shade, strength or pack count.', []
     if not candidates:
@@ -310,8 +314,10 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
     more = MORE_OPTIONS.fullmatch(casual)
     revise = re.fullmatch(r'(?:(?:actually|make it|ab|change to|under|budget|only)\s+)?(?:₹?\d{2,6}(?: tak)?|no budget|no preference|'+PREFERENCES.pattern+r')',casual,re.I)
     if not photo and not state.get('interview') and not state.get('beauty_category') and (more or revise):
-        if state.get('guided') and not more and BUDGET.search(message):
-            state['interview']=dict(state['guided'])
+        if state.get('guided'):
+            state['interview'] = dict(state['guided'])
+            if not more:
+                state.pop('shown_labels', None)
         elif recent:
             return {'text':category_reply(message,recent['type'],state,bool(more)),'sources':[]}
     choice=state.get('variant_choices',[])
@@ -413,7 +419,11 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
         if revise and state.get('guided') and BUDGET.search(message):
             amount=BUDGET.search(message)
             interview['budget']=int(amount[1] or amount[2])
-        interview['preferences']=preferences(interview.get('preferences',[]),[x.lower() for x in PREFERENCES.findall(message)])
+        if 'no preference' in casual.lower():
+            interview['preferences'] = []
+        else:
+            requested_preferences = [x.lower() for x in PREFERENCES.findall(message)]
+            interview['preferences'] = preferences(interview.get('preferences', []), requested_preferences)
         preface = ''
         if photo:
             preface = 'I received your photo. '
@@ -439,6 +449,9 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
             products=catalog.filter_products(products,exclude_fragrance=True)
         if interview['type']=='cleanser':
             products=[p for p in products if not re.search(r'\b(?:body|foot|feet|hands?|scalp|hair|intimate|dish)\b',p['name'],re.I)]
+        seen_labels = state.get('shown_labels', []) if more else []
+        if seen_labels:
+            products = [p for p in products if page_key(p['display']) not in seen_labels]
         if is_teen and 'acne' in interview['concerns']:
             result = {'text':'For breakouts in your teens, start by looking for a gentle cleanser. A pharmacist or clinician can help if you want to choose an acne treatment.', 'sources':[]}
             chosen = catalog.filter_products(products,ptype='cleanser',exclude_fragrance=True)[:3]
@@ -471,7 +484,11 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
         budget = interview['budget']
         queries = [f"{p['display']} {p['size_label'] if p['size_label'] != 'size unknown' else ''}".strip() for p in picks]
         category = interview['type']
-        expand_pages = not is_teen and (category=='exfoliator' or len(picks)<2)
+        # A follow-up to a sourced shortlist must keep the original label filters.
+        expand_pages = not more and not is_teen and (category=='exfoliator' or len(picks)<2)
+        state['shown_labels'] = list(dict.fromkeys(seen_labels + [page_key(p['display']) for p in picks]))[-48:]
+        if more and not picks:
+            result['text'] += '\n\nI couldn’t find more label records that meet your original filters.'
         with ThreadPoolExecutor(max_workers=7) as pool:
             page_jobs = [submit(pool, search_pages, q, exact=True) if p["id"] not in retailer_pages_by_id else None for p,q in zip(picks,queries)]
             price_jobs = [submit(pool, search_current_prices,q[:150]) if budget and p["size_label"]!="size unknown" else None

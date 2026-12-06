@@ -32,7 +32,7 @@ def fields(item):
 
 def identity(items):
     fs = [fields(x) for x in items]
-    unknown = set()
+    unknown = {key for item in items for key in item.get("missing_requested_fields", [])}
     for i,j in combinations(range(len(items)),2):
         a,b=items[i],items[j]
         x,y=fs[i],fs[j]
