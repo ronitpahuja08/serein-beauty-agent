@@ -10,6 +10,10 @@
     const messages = (Array.isArray(value.messages) ? value.messages : []).slice(-60).filter(m =>
       m && ['user','assistant'].includes(m.role) && typeof m.text === 'string').map(m => ({
       role:m.role, text:m.text.slice(0,16000),
+      products:(Array.isArray(m.products) ? m.products : []).slice(0,8).filter(p => p && typeof p.title === 'string').map(p => ({
+        title:p.title.slice(0,180), number:Number.isInteger(p.number) ? p.number : 0,
+        image_url:typeof p.image_url === 'string' && /^https:\/\//.test(p.image_url) ? p.image_url.slice(0,3000) : ''
+      })),
       sources:(Array.isArray(m.sources) ? m.sources : []).slice(0,12).filter(s => s &&
         typeof s.title === 'string' && typeof s.url === 'string' && /^https:\/\//.test(s.url)).map(s => ({
           title:s.title.slice(0,240), url:s.url.slice(0,1500), text:typeof s.text === 'string' ? s.text.slice(0,2000) : ''

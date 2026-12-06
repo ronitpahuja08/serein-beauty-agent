@@ -159,7 +159,10 @@ def _answer(body):
     state['_history'] = (history + [{'role':'user','content':message[:500]},
         {'role':'assistant','content':reply['text'][:500]}])[-8:]
     state['_profile'] = profile
-    return {'text':reply['text'],'sources':reply.get('sources',[]),'token':encode_state(state,secret)}
+    cards = [{'title':item.get('title','Product'), 'store':item.get('store',''),
+              'image_url':item.get('image_url'), 'number':i}
+             for i,item in enumerate(state.get('listings',[]),1)] if 'retailer_query' in state else []
+    return {'text':reply['text'],'sources':reply.get('sources',[]),'products':cards,'token':encode_state(state,secret)}
 
 
 class handler(BaseHTTPRequestHandler):

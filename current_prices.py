@@ -68,6 +68,7 @@ def search_current_prices(query):
                      'store':clean(item.get('store'),80) or 'Unknown',
                      'price':price, 'currency':item.get('currency'), 'observed_at':observed, 'age_hours':age,
                      'in_stock':not stock if type(stock) is bool else None, 'url':_https_url(item.get('productUrl')),
+                     'image_url':_https_url(item.get('imageUrl')),
                      'source_url':_https_url(item.get('productPageUrl'))})
     return rows
 

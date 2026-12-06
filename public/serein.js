@@ -60,7 +60,47 @@ function appendText(parent, value, citations, sourcesBox) {
   }
   parent.append(document.createTextNode(value.slice(end)));
 }
-function bubble(role, value, sources = []) {
+function productThumbnails(parent, products) {
+  if (!Array.isArray(products) || !products.length) return;
+  const strip = document.createElement('div');
+  strip.className = 'product-thumbnails';
+  for (const product of products.slice(0,8)) {
+    const tile = document.createElement('figure');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'product-thumbnail';
+    const title = String(product.title || 'Product').slice(0,180);
+    button.setAttribute('aria-label', 'Enlarge image: ' + title);
+    const url = safeLink(product.image_url || '');
+    const fallback = () => { button.replaceChildren(document.createTextNode('No photo')); button.disabled = true; };
+    if (url && url.startsWith('https://')) {
+      const image = document.createElement('img');
+      image.alt = title; image.loading = 'lazy'; image.referrerPolicy = 'no-referrer';
+      image.onerror = fallback; image.src = url; button.append(image);
+      button.onclick = () => {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'product-image-viewer';
+        dialog.setAttribute('aria-label', title);
+        const close = document.createElement('button');
+        close.type = 'button'; close.textContent = 'Close image';
+        close.onclick = () => dialog.close();
+        const large = document.createElement('img');
+        large.alt = title; large.referrerPolicy = 'no-referrer'; large.src = url;
+        const caption = document.createElement('p');
+        caption.textContent = title + ' · Retailer-supplied image';
+        dialog.append(close, large, caption);
+        dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+        dialog.onclose = () => { dialog.remove(); button.focus(); };
+        document.body.append(dialog); dialog.showModal(); close.focus();
+      };
+    } else fallback();
+    const caption = document.createElement('figcaption');
+    caption.textContent = String(product.number || '') + '. ' + title;
+    tile.append(button, caption); strip.append(tile);
+  }
+  parent.append(strip);
+}
+function bubble(role, value, sources = [], products = []) {
   const line = document.createElement('article');
   line.className = 'message ' + role;
   const byline = document.createElement('small');
@@ -86,6 +126,7 @@ function bubble(role, value, sources = []) {
       citations.set(index+1, link);
     }
   }
+  productThumbnails(line, products);
   appendText(line, value, citations, box);
   if (citations.size) line.append(box);
   el('messages').append(line);
@@ -425,7 +466,7 @@ el('composer').onsubmit = async event => {
     if (!demo) token = reply.token || '';
     if (!demo) {
       transcript.push({role:'user',text:mode === 'transcribe' ? 'Product label image submitted' : (message || 'Photo-assisted shopping request'),sources:[]});
-      transcript.push({role:'assistant',text:reply.text,sources:reply.sources || []});
+      transcript.push({role:'assistant',text:reply.text,sources:reply.sources || [],products:reply.products || []});
       transcript = transcript.slice(-60);
       saveMemory();
     }
@@ -437,7 +478,7 @@ el('composer').onsubmit = async event => {
         el('label-status').textContent = 'Correct the [unreadable] sections from the label.';
       }
     }
-    bubble('assistant',reply.text,reply.sources).scrollIntoView({block:'end'});
+    bubble('assistant',reply.text,reply.sources,reply.products).scrollIntoView({block:'end'});
   } catch (error) {
     if (activeRequest !== controller) return;
     const reason = error.name === 'AbortError' ? 'Request timed out.' :
@@ -477,7 +518,7 @@ if (!demo && memory) {
   if (saved) {
     profile = saved.profile; token = saved.token; transcript = saved.messages;
     showChat();
-    for (const message of transcript) bubble(message.role,message.text,message.sources);
+    for (const message of transcript) bubble(message.role,message.text,message.sources,message.products);
     el('welcome').hidden = transcript.length > 0;
     el('prompt').value = saved.draft;
     el('memory-status').textContent = 'Restored from this browser';
