@@ -5,9 +5,11 @@ so required onboarding, 30-day memory, RAG sources, shopping comparisons,
 spelling handling, consent-based photos and expandable retailer images stay in
 sync with the web release. This is an online app; it does not bundle an LLM.
 
-Simulator: run `python serve_web.py` from the repository root; the app defaults
-to http://127.0.0.1:8502. Physical iPhone: open Connection and supply the HTTPS
-preview URL deployed from saksham. Do not use an older main deployment.
+The app automatically opens https://serein-beauty-agent.vercel.app on both
+iPhone and simulator. No laptop or connection setup is required. Internet is
+required. Previous local-only connection preferences are retired by this update.
+The public main deployment includes the integrated saksham product.
+For optional local development, change the address in Connection settings.
 Alternatively run `python serve_web.py --host 0.0.0.0` on a trusted private Wi-Fi
 and use http://YOUR_MAC_WIFI_IP:8502. This exposes the rehearsal service to that
 network; stop it after rehearsal. No public tunnels are required.

@@ -9,7 +9,7 @@ struct SereinApp: App {
 @MainActor
 struct SereinView: View {
     // WebKit's persistent store preserves the same 30-day memory as the web app.
-    @AppStorage("serein.webURL.v2") private var address = ""
+    @AppStorage("serein.webURL.public.v3") private var address = ""
     @State private var connection = ""
     @State private var settings = false
     @State private var revision = UUID()
@@ -17,11 +17,7 @@ struct SereinView: View {
     @State private var failure: String?
 
     private var defaultAddress: String {
-        #if targetEnvironment(simulator)
-        return "http://127.0.0.1:8502"
-        #else
-        return ""
-        #endif
+        "https://serein-beauty-agent.vercel.app"
     }
     private var endpoint: URL? {
         let value = address.isEmpty ? defaultAddress : address
