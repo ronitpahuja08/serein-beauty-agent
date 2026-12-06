@@ -14,20 +14,31 @@
 <section id="intro" class="intro">
   <div class="intro-copy"><p class="eyebrow">BEAUTY &amp; PERSONAL CARE</p><h1>Find your<br><em>next favourite.</em></h1><p>Find a lipstick shade, check a skincare ingredient or compare products across stores.</p></div>
   <form id="profile" class="profile">
-    <h2>Make it yours</h2>
-    <label>What should I call you?<input name="name" maxlength="40" autocomplete="given-name" placeholder="Your name"></label>
-    <div class="two"><label>Age <small>Optional</small><input name="age" type="number" min="13" max="99" inputmode="numeric" placeholder="e.g. 22"></label>
-    <label>Gender <small>Optional</small><select name="gender"><option>Prefer not to say</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Another identity</option></select></label></div>
+    <h2>What are you looking for?</h2>
+    <p>Tell Serein what you need, what you want to spend, or which product you’re considering.</p>
+    <details class="profile-details">
+      <summary>Add a name or age <small>Optional</small></summary>
+      <div class="two">
+        <label>Name<input name="name" maxlength="40" autocomplete="given-name" placeholder="Your name"></label>
+        <label>Age<input name="age" type="number" min="13" max="99" inputmode="numeric" placeholder="e.g. 22"></label>
+      </div>
+    </details>
     <button class="primary">Start chatting <span aria-hidden="true">↗</span></button>
   </form>
 </section>
 <section id="chat" class="chat" hidden>
-  <div id="welcome" class="welcome"><p class="eyebrow">YOUR SHOPPING ASSISTANT</p><h1 id="greeting"></h1><p>What are you shopping for?</p>
-  <div class="suggestions"><button type="button" data-prompt="Help me choose a face wash">Find a face wash</button><button type="button" data-prompt="Which lipstick should I buy?">Find a lipstick</button><button type="button" data-prompt="Compare prices for CeraVe Foaming Cleanser 236 ml">Compare a product</button></div></div>
+  <div id="welcome" class="welcome"><h1 id="greeting"></h1><p>What would you like to do?</p>
+    <div class="suggestions">
+      <button type="button" data-prompt="Help me choose a face wash">Find a face wash <span aria-hidden="true">↗</span></button>
+      <button type="button" data-prompt="Which lipstick should I buy?">Find a lipstick <span aria-hidden="true">↗</span></button>
+      <button type="button" data-prompt="Compare prices for CeraVe Foaming Cleanser 236 ml">Compare prices <span aria-hidden="true">↗</span></button>
+      <button type="button" id="start-label">Check a label <span aria-hidden="true">↗</span></button>
+    </div>
+  </div>
   <div id="messages" role="log" aria-live="polite" aria-label="Conversation"></div>
   <div class="composer-wrap"><form id="composer" class="composer">
-    <div id="chat-modes" class="modes"><label for="purpose">Chat mode</label>
-<select id="purpose"><option value="chat">Shopping / face photo</option><option value="label">Product label</option></select></div>
+    <div id="chat-modes" class="modes"><label for="purpose">Mode</label>
+<select id="purpose"><option value="chat">Shop &amp; compare</option><option value="label">Check a product label</option></select></div>
 <div id="label-panel" hidden>
 <label for="ingredients">Paste or correct the ingredient list</label>
 <textarea id="ingredients" maxlength="12000" rows="3" placeholder="Paste ingredients or attach a label and press Send to transcribe."></textarea>

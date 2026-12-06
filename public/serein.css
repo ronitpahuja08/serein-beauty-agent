@@ -34,7 +34,22 @@ button:disabled{cursor:wait;opacity:.6}
 .working::after{content:'';display:inline-block;width:.7rem;height:.7rem;margin-left:.65rem;border:2px solid var(--line);border-top-color:var(--rose);border-radius:50%;animation:serein-spin .8s linear infinite}
 @keyframes serein-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.working::after{animation:none}}
+
+.profile h2{margin-bottom:.35em}
+.profile p{margin:0 0 1.2rem;color:var(--muted);max-width:34ch}
+.profile-details{border:0;margin:0 0 1.1rem;padding:0}
+.profile-details summary{cursor:pointer;padding:10px 0;font-weight:600}
+.profile-details summary small{margin-left:.35rem}
+.profile-details .two{grid-template-columns:minmax(0,2fr) minmax(0,1fr);margin-top:8px}
+.profile-details input{min-height:44px;margin-bottom:6px}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:450px;margin:20px auto 0}
+.suggestions button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;border-radius:13px;text-align:left}
+.suggestions button span{color:var(--rose)}
+.modes select{margin:0;min-height:36px}
+.composer-wrap{z-index:1}
 @media(max-width:420px){
+  .welcome{padding-top:clamp(22px,8vh,55px)}
+  .suggestions button{padding-inline:10px;font-size:.85rem}
   .composer .actions>div{display:flex;flex-wrap:wrap;gap:4px}
   .composer .actions button{min-height:44px;padding-inline:12px}
   .composer textarea,.composer select{font-size:16px}

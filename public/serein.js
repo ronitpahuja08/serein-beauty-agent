@@ -266,8 +266,22 @@ el('capture').onclick = () => {
   el('camera').close();
 };
 document.querySelectorAll('[data-prompt]').forEach(button => {
-  button.onclick = () => {el('prompt').value=button.dataset.prompt;el('prompt').focus();};
+  button.onclick = () => {
+    if (el('purpose').value !== 'chat') {
+      el('purpose').value = 'chat';
+      el('purpose').onchange();
+    }
+    el('prompt').value = button.dataset.prompt;
+    el('prompt').focus();
+  };
 });
+el('start-label').onclick = () => {
+  if (!labelMode()) {
+    el('purpose').value = 'label';
+    el('purpose').onchange();
+  }
+  el('ingredients').focus();
+};
 el('prompt').addEventListener('keydown',event => {
   if (event.key==='Enter' && !event.shiftKey && !event.isComposing) {
     event.preventDefault();
