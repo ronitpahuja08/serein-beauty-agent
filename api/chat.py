@@ -72,8 +72,12 @@ def decode_state(token, secret):
     decoded = json.loads(base64.urlsafe_b64decode(payload))
     if decoded['expires'] < time.time():
         return {'_expired':True}
-    state = decoded['state']
+    state = decoded.get('state')
+    if not isinstance(state,dict) or not isinstance(state.get('listings',[]),list):
+        raise ValueError('Invalid conversation state')
     for item in state.get('listings',[]):
+        if not isinstance(item,dict):
+            raise ValueError('Invalid conversation listings')
         if item.get('price') is not None:
             item['price'] = Decimal(item['price'])
     return state
@@ -173,7 +177,7 @@ class handler(BaseHTTPRequestHandler):
             status, result = 400, {'error':str(exc)}
         except (ValueError, OSError, Image.DecompressionBombError):
             status, result = 400, {'error':'The message or image could not be opened.'}
-        except (requests.RequestException,RuntimeError,IndexError,KeyError):
+        except (requests.RequestException,RuntimeError,IndexError,KeyError,TypeError,AttributeError):
             status, result = 503, {'error':'Serein’s answer service is temporarily unavailable.'}
         data = json.dumps(result,ensure_ascii=False).encode('utf-8')
         self.send_response(status)

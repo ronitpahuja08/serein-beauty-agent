@@ -10,7 +10,8 @@ function saveMemory() {
   el('memory-status').textContent = saved ? 'Saved in this browser · 30 days' : 'Memory unavailable in this browser';
 }
 function showChat() {
-  el('greeting').textContent = 'Hi, ' + profile.name + '.';
+  el('personal-greeting').textContent = 'Hi, ' + profile.name + '.';
+  el('personal-greeting').hidden = false;
   el('intro').hidden = true; el('chat').hidden = false;
   el('new').hidden = false; el('forget').hidden = false;
 }
@@ -18,7 +19,7 @@ const demo = window.sereinDemo;
 let demoPhoto = false;
 if (demo) {
   el('class-demo').hidden = false;
-  for (const id of ['chat-modes','camera-btn','photo-consent']) el(id).hidden = true;
+  for (const id of ['camera-btn','photo-kind']) el(id).hidden = true;
   el('welcome').querySelector('.suggestions').hidden = true;
 }
 
@@ -91,7 +92,16 @@ function bubble(role, value, sources = []) {
   return line;
 }
 let confirmed = '', generation = 0;
-const labelMode = () => el('purpose').value === 'label';
+const labelEditorOpen = () => !el('label-panel').hidden;
+const labelRequest = /^(?:check|read|scan|review)\s+(?:(?:a|this|the|my)\s+)?(?:(?:product|ingredient)\s+)?label[.!?]*$/i;
+const labelQuestion = /^(?:does (?:it|this|this product|the label) (?:have|contain|include)\b|check for\b|is there\b|is .+ (?:present|listed|in (?:it|this|the list|the label))[?.!]*$)/i;
+const normalizeIngredient = value => value.trim().replace(/[?.!]+$/, '').toLowerCase();
+function asksAboutLabel(message) {
+  if (!labelEditorOpen()) return false;
+  const name = normalizeIngredient(message);
+  const terms = el('ingredients').value.split(/[,;\n]/);
+  return labelQuestion.test(message) || (!!name && terms.some(term => normalizeIngredient(term) === name));
+}
 function invalidateLabel() {
   confirmed = '';
   el('label-status').textContent = 'Review the text before confirming.';
@@ -100,14 +110,32 @@ function clearLabel() {
   el('ingredients').value = '';
   invalidateLabel();
 }
-el('purpose').onchange = () => {
-  closeCamera();
-  resetPhoto();
+function closeLabel() {
   clearLabel();
-  el('label-panel').hidden = !labelMode();
-  el('permission').textContent = labelMode() ? 'Allow Gemini to transcribe this label' : 'Allow Gemini to review this face photo';
-  el('prompt').placeholder = labelMode() ? 'Ask about one ingredient, e.g. Does it contain glycerin?' : 'Ask about a product, concern or price…';
+  el('label-panel').hidden = true;
+}
+function openLabel() {
+  el('label-panel').hidden = false;
   el('notice').textContent = '';
+}
+function updatePhotoConsent() {
+  const kind = el('photo-kind').value;
+  el('consent').checked = false;
+  el('photo-consent').hidden = !!demo || !kind;
+  el('permission').textContent = kind === 'label' ? 'Allow Gemini to transcribe this label' : 'Allow Gemini to review this face photo';
+}
+el('photo-kind').onchange = () => {
+  updatePhotoConsent();
+  if (el('photo-kind').value === 'label') {
+    clearLabel();
+    openLabel();
+  }
+  el('notice').textContent = '';
+};
+el('close-label').onclick = () => {
+  closeLabel();
+  el('notice').textContent = '';
+  el('prompt').focus();
 };
 el('ingredients').oninput = invalidateLabel;
 el('confirm-label').onclick = () => {
@@ -118,7 +146,8 @@ el('confirm-label').onclick = () => {
     return;
   }
   confirmed = text;
-  el('label-status').textContent = confirmed ? 'Confirmed. Ask about one ingredient.' : 'Paste or transcribe the label first.';
+  el('label-status').textContent = confirmed ? 'Confirmed. Try “Does it contain glycerin?”' : 'Paste or transcribe the label first.';
+  if (confirmed) el('prompt').focus();
 };
 function resetPhoto() {
   generation++;
@@ -127,11 +156,11 @@ function resetPhoto() {
   el('preview').removeAttribute('src');
   el('attachment').hidden = true;
   el('upload').value = '';
-  el('consent').checked = false;
+  el('photo-kind').value = '';
+  updatePhotoConsent();
 }
 function processPhoto(source, width, height) {
   resetPhoto();
-  if (labelMode()) clearLabel();
   const canvas = document.createElement('canvas');
   const scale = Math.min(1, 960 / Math.max(width,height));
   canvas.width = Math.round(width * scale);
@@ -146,6 +175,8 @@ function processPhoto(source, width, height) {
   }
   el('preview').src = preview;
   el('attachment').hidden = false;
+  el('photo-kind').value = demo ? 'face' : labelEditorOpen() ? 'label' : '';
+  el('photo-kind').onchange();
   el('notice').textContent = '';
 }
 el('profile').addEventListener('submit', event => {
@@ -169,7 +200,7 @@ el('profile').addEventListener('submit', event => {
 });
 function setBusy(value) {
   busy = value;
-  for (const id of ['send','purpose','ingredients','confirm-label','upload-btn','camera-btn']) {
+  for (const id of ['send','photo-kind','ingredients','confirm-label','close-label','upload-btn','camera-btn','start-label']) {
     el(id).disabled = value;
   }
 }
@@ -181,8 +212,8 @@ el('new').onclick = () => {
   token = '';
   transcript = [];
   demo?.reset();
-  el('purpose').value = 'chat';
-  el('purpose').onchange();
+  closeCamera();
+  closeLabel();
   resetPhoto();
   el('messages').replaceChildren();
   el('welcome').hidden = false;
@@ -194,7 +225,7 @@ el('new').onclick = () => {
 el('forget').onclick = () => {
   const cleared = memory?.clear();
   activeRequest?.abort(); activeRequest = null; setBusy(false);
-  closeCamera(); resetPhoto(); clearLabel();
+  closeCamera(); resetPhoto(); closeLabel();
   profile = undefined; token = ''; transcript = [];
   el('messages').replaceChildren(); el('prompt').value = '';
   el('intro').hidden = false; el('chat').hidden = true;
@@ -208,7 +239,6 @@ el('upload').onchange = async event => {
   const file = event.target.files[0];
   if (busy || !file) return;
   resetPhoto();
-  if (labelMode()) clearLabel();
   const version = generation;
   try {
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5e6) throw new Error();
@@ -272,7 +302,7 @@ el('camera-btn').onclick = async () => {
   el('camera-btn').disabled = true;
   try {
     const incoming = await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:labelMode()?'environment':'user'},audio:false
+      video:{facingMode:labelEditorOpen()?'environment':'user'},audio:false
     });
     if (cameraRequest !== request || busy) {
       incoming.getTracks().forEach(track => track.stop());
@@ -303,19 +333,16 @@ el('capture').onclick = () => {
 };
 document.querySelectorAll('[data-prompt]').forEach(button => {
   button.onclick = () => {
-    if (el('purpose').value !== 'chat') {
-      el('purpose').value = 'chat';
-      el('purpose').onchange();
-    }
     el('prompt').value = button.dataset.prompt;
     el('prompt').focus();
   };
 });
 el('start-label').onclick = () => {
-  if (!labelMode()) {
-    el('purpose').value = 'label';
-    el('purpose').onchange();
+  if (photo && el('photo-kind').value !== 'label') {
+    el('photo-kind').value = 'label';
+    el('photo-kind').onchange();
   }
+  openLabel();
   el('ingredients').focus();
 };
 el('prompt').addEventListener('keydown',event => {
@@ -326,28 +353,41 @@ el('prompt').addEventListener('keydown',event => {
 });
 el('composer').onsubmit = async event => {
   event.preventDefault();
-  const message = el('prompt').value.trim();
-  if ((!message && !photo) || busy) return;
-  const label = labelMode(), review = el('consent').checked && !!photo;
   const notice = el('notice'), input = el('prompt');
-  if (label && photo && !review) {
+  const message = input.value.trim();
+  if ((!message && !photo) || busy) return;
+  const ingredients = message.match(/^ingredients?\s*:\s*([\s\S]*)$/i);
+  if (!demo && !photo && (ingredients || labelRequest.test(message))) {
+    openLabel();
+    if (ingredients) {
+      el('ingredients').value = ingredients[1];
+      invalidateLabel();
+    }
+    input.value = '';
+    el('ingredients').focus();
+    return;
+  }
+  const kind = el('photo-kind').value;
+  if (photo && !kind) {
+    notice.textContent = 'Choose whether the attachment is a face photo or a product label.';
+    el('photo-kind').focus();
+    return;
+  }
+  const review = el('consent').checked && !!photo;
+  const mode = photo ? (kind === 'label' ? 'transcribe' : 'chat') : (asksAboutLabel(message) ? 'ingredient' : 'chat');
+  if (mode === 'transcribe' && !review) {
     notice.textContent = 'Allow transcription or remove the photo and paste the ingredients.';
     return;
   }
-  if (label && !photo && !confirmed) {
+  if (mode === 'ingredient' && !confirmed) {
     notice.textContent = 'Review and confirm the ingredient list first.';
-    return;
-  }
-  if (label && photo && message) {
-    notice.textContent = 'Send the label without a question first, then check its text.';
     return;
   }
   // Unreviewed face images stay on the device. Only a shopping intent is sent.
   const hadLocalPhoto = !!photo && !review;
-  const body = {message:message || (review ? '' : 'Help me choose a skincare product'),
+  const body = {message:mode === 'transcribe' ? '' : (message || (review ? '' : 'Help me choose a product')),
     localPhoto:hadLocalPhoto, photo:review ? photo : '', review, profile:{name:profile.name,age:profile.age}, token,
-    mode:label ? (photo ? 'transcribe' : 'ingredient') : 'chat',
-    ingredients:label && !photo ? confirmed : ''};
+    mode, ingredients:mode === 'ingredient' ? confirmed : ''};
   const hadPhoto = !!photo;
   const matchedDemoPhoto = demoPhoto;
   const controller = new AbortController();
@@ -356,10 +396,10 @@ el('composer').onsubmit = async event => {
   closeCamera();
   el('welcome').hidden = true;
   notice.textContent = '';
-  input.value = '';
+  if (mode !== 'transcribe') input.value = '';
   resetPhoto();
   input.focus();
-  const pending = bubble('user', (message || (label ? 'Product label' : 'Help me choose a product')) +
+  const pending = bubble('user', (mode === 'transcribe' ? 'Product label' : (message || 'Help me choose a product')) +
     (hadPhoto ? (review ? '\nPhoto attached' : '\nPhoto stayed on this device') : ''));
   const status = demo ? (matchedDemoPhoto ? 'Loading demo scenario…' : 'Checking your demo answers…') :
     (body.mode === 'transcribe' ? 'Reading the product label…' :
@@ -384,12 +424,13 @@ el('composer').onsubmit = async event => {
     if (activeRequest !== controller) return;
     if (!demo) token = reply.token || '';
     if (!demo) {
-      transcript.push({role:'user',text:message || (label ? 'Product label image submitted' : 'Photo-assisted shopping request'),sources:[]});
+      transcript.push({role:'user',text:mode === 'transcribe' ? 'Product label image submitted' : (message || 'Photo-assisted shopping request'),sources:[]});
       transcript.push({role:'assistant',text:reply.text,sources:reply.sources || []});
       transcript = transcript.slice(-60);
       saveMemory();
     }
     if (body.mode === 'transcribe') {
+      openLabel();
       el('ingredients').value = reply.transcription || '';
       invalidateLabel();
       if (reply.ocr_status === 'partial') {
@@ -407,7 +448,7 @@ el('composer').onsubmit = async event => {
     const failed = document.createElement('small');
     failed.textContent = 'Failed · ' + reason;
     pending.append(failed);
-    if (message) {
+    if (message && mode !== 'transcribe') {
       const edit = document.createElement('button');
       edit.type='button'; edit.textContent='Restore text';
       edit.onclick=()=>{

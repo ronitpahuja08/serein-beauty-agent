@@ -13,7 +13,7 @@ for kind,q in CASES:
  response=requests.post('http://127.0.0.1:8502/api/chat',json={'message':q,'profile':{'name':'Test Shopper','age':'22'}},timeout=90)
  data=response.json();data.pop('token',None)
  text=data.get('text','');refs=re.findall(r'\[(\d+)\]',text)
- refusal=any(x in text.lower() for x in ('sources cannot','could not find enough','do not answer that question','sources do not cover','i can help with skincare and beauty shopping'))
+ refusal=any(x in text.lower() for x in ('sources cannot','could not find enough','do not answer that question','sources do not cover','i can help with skincare and beauty shopping','i can help with beauty and personal care shopping'))
  fallback=any(x in text.lower() for x in ('source excerpt','source instead','closest source says'))
  passed=(refusal if kind=='unsupported' else bool(refs) and bool(data.get('sources')) and not refusal and not fallback)
  rows.append({'kind':kind,'query':q,'status':response.status_code,'pass':passed,'fallback':fallback,'seconds':round(time.monotonic()-start,2),**data})

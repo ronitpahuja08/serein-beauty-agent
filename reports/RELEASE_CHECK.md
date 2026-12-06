@@ -55,6 +55,15 @@ The last command uses the hosted Python code locally and may consume API quota. 
 
 **Gaps.** No local Gemini key, so do not claim a hosted vector score. The browser viewport stayed at 1280 px even after requesting smaller widths. Physical Safari and Android Chrome, VoiceOver, TalkBack, camera permission denial, real OCR quality and full photo journeys remain open. Synthetic tests cover consent and error paths. Verify quotas, requests per live turn, link freshness, interchangeable units, ambiguous shades and changed shopping preferences again on the release candidate. The rules are conservative and can miss title aliases. Incomplete identity must stay visible.
 
+## Follow-up to the draft PR review
+
+| Reproduced locally with fixtures | Retest after the fix |
+|---|---|
+| A request for CeraVe Foaming Cleanser 236 ml ranked two Hydrating Cleanser 236 ml observations. A fuzzy catalogue match could also replace the requested formula before search. | Both providers' titles are checked against the requested product. Wrong-formula rows and links are excluded. Matching results still rank, and extra formula terms require confirmation. An older chat must repeat its search before comparing unchecked results. |
+| The citation checker accepted 80 ml from a source that described 80 g. | The value and recognised unit must appear together in the source. `80 grams` supports `80g`. The wrong value, wrong unit and swapped quantities are rejected. |
+
+The local Python suite passed 112 tests and both JavaScript suites passed. Live Gemini and retailer testing still needs an authenticated Vercel Preview with Preview-scoped provider keys and a fresh deployment. The review reported an HTTP 401 from Preview. The chat handler itself returns 200, 400 or 503, so check Vercel access and the Preview environment separately.
+
 ## Image research review
 
 The [research notes](../research/IMAGE_RESEARCH.md) contain different targets. ACNE04 severity achieved 225/280 with severe recall 18/35 on a reused split. Separately the five-type experiment reported blackhead recall 25/28 and precision 25/32 on a small split grouped by filename. SCIN’s five-condition analysis covered 294 cases. These do not establish independent patient separation, coverage of healthy and unclear examples, or robustness across skin tones and capture conditions. The reported 95.2% selective result accepted only 62 of 229 images and cannot be presented as overall accuracy.

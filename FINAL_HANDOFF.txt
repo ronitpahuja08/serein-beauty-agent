@@ -1,0 +1,48 @@
+SEREIN — FINAL SAKSHAM HANDOFF
+6 December 2026
+
+INCLUDED
+Latest Ayaan verified-shopping commit 74d2aabc417b4600dd88b554331e21d97ab4dde4, plus Saksham's required onboarding, 30-day same-browser memory, spelling-aware RAG and grounding checks.
+
+Upstream additions retained: redesigned light/dark interface, revised photo/label classification and confirmation, draft/camera recovery, stricter exact product/formula/pack matching, old-listing revalidation and unit-aware claim checking. Required name and age override the upstream optional-preferences default. The customer interface contains no reference-only project dashboard.
+
+BACKEND
+Hosted Vercel path: Gemini embeddings and Gemini generation, key kept server-side.
+Local rehearsal without cloud keys: Ollama nomic-embed-text + qwen2.5:3b.
+Memory: profile, up to 60 completed text messages, sources, draft and signed shopping state for 30 days on the same browser. Clear memory removes the browser record; New chat retains the profile. Photos and ingredient editor values/confirmation are not persisted. This is not cross-device account memory or authentication.
+
+Gemini hardening: validate embedding count/shape/finiteness; reject blocked, empty, malformed and truncated generation; exclude reasoning parts; mark partial OCR for user correction; retry transient 429/5xx responses once within the turn deadline; never retry authentication errors. No API keys are included in this package.
+
+LOCAL SETUP
+Use Python 3.11 or 3.12 for a fresh environment:
+  python3 -m venv .venv
+  .venv/bin/python -m pip install -r requirements.txt
+  .venv/bin/python serve_web.py
+Open http://127.0.0.1:8502/.
+For Ollama mode, install nomic-embed-text and qwen2.5:3b first.
+
+GEMINI SETUP
+Copy .env.example to .env locally and fill in GEMINI_API_KEY and a separate stable random SEREIN_SESSION_SECRET. Never commit .env. Optional TINYFISH_API_KEY enables retailer-page discovery. Missing retailer keys mean limited discovery, not proof a product is unavailable.
+For a local Gemini rehearsal:
+  EMBED_PROVIDER=gemini .venv/bin/python serve_web.py
+Check configuration without exposing secrets:
+  .venv/bin/python scripts/check_gemini.py
+Check the real configured key (two small API calls, may consume quota):
+  .venv/bin/python scripts/check_gemini.py --live
+
+FOR YOUR FRIEND WITH VERCEL ACCESS
+Deploy the saksham branch, using the repository root and existing vercel.json.
+Set GEMINI_API_KEY, GEMINI_MODEL (or use default), GEMINI_EMBED_MODEL (or use default), and a stable SEREIN_SESSION_SECRET in the matching Preview environment. Add TINYFISH_API_KEY if retailer-page search is needed. Keep these values server-only. Do not set SEREIN_LOCAL_MODE=1 on Vercel.
+Test the preview before changing a production alias. No production promotion is included in this work, and main is not updated.
+
+VALIDATION
+139 Python unit tests passed on the integrated version.
+Node memory, composer and classroom-demo suites passed.
+Browser checked: required onboarding; active name recall; reload restoration; New chat; Clear memory; light/dark themes; pasted-label confirmation and ingredient response.
+Local Ollama API behaviour checks: 8/8 with sources/refusals. This is not a human factual-accuracy audit.
+Local guidance retrieval regression: development 30/30 (baseline 27/30), additional supported set 12/12, unsupported rejection 17/17 (baseline raw retrieval 13/17, improvement includes policy filtering).
+
+LIMITS
+No Gemini API key was available locally, so live Gemini/quota/model access and hosted Vercel behaviour are NOT verified. Gemini request, response and failure handling was tested with synthetic responses. Overall answer factual accuracy is not established. Tests are developer-authored; no clinical or production-readiness claim is made.
+
+Evidence is in evaluation/ and reports/FINAL_INTEGRATION.txt. Preserve the distinction between historical upstream records and the checks rerun on this integrated branch.

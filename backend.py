@@ -1,5 +1,6 @@
 """Local, source-grounded retrieval and generation for the beauty assistant."""
 import hashlib, json, os, re
+from decimal import Decimal
 from pathlib import Path
 import numpy as np
 import requests
@@ -65,6 +66,43 @@ def make_documents(guide_size=700, guide_overlap=1, include_products=True):
             docs.append({'id':p['id']+'-'+str(i),'title':p['brand']+' '+p['name'],'text':piece,'url':p['source_url'],'kind':'product','product_id':p['id']})
     return docs
 
+def _embedding_matrix(values, expected):
+    try:
+        matrix = np.asarray(values,dtype=np.float32)
+    except (TypeError,ValueError) as exc:
+        raise RuntimeError('The embedding provider returned invalid vectors.') from exc
+    if (matrix.ndim != 2 or len(matrix) != expected or matrix.shape[1] == 0
+            or not np.isfinite(matrix).all() or np.any(np.linalg.norm(matrix,axis=1) <= 0)):
+        raise RuntimeError('The embedding provider returned invalid vectors.')
+    return matrix
+
+
+def _gemini_candidate(payload, allow_partial=False):
+    if not isinstance(payload,dict):
+        raise RuntimeError('Gemini returned an invalid answer.')
+    feedback = payload.get('promptFeedback') or {}
+    if not isinstance(feedback,dict) or feedback.get('blockReason'):
+        raise RuntimeError('Gemini could not return a usable answer for this request.')
+    candidates = payload.get('candidates')
+    if not isinstance(candidates,list) or not candidates or not isinstance(candidates[0],dict):
+        raise RuntimeError('Gemini returned no usable answer.')
+    candidate = candidates[0]
+    finish = candidate.get('finishReason')
+    if finish not in (None,'STOP','MAX_TOKENS') or (finish == 'MAX_TOKENS' and not allow_partial):
+        raise RuntimeError('Gemini did not return a complete answer.')
+    content = candidate.get('content') or {}
+    if not isinstance(content,dict):
+        raise RuntimeError('Gemini returned an invalid answer.')
+    parts = content.get('parts',[])
+    if not isinstance(parts,list):
+        raise RuntimeError('Gemini returned an invalid answer.')
+    text = ''.join(p.get('text','') for p in parts if isinstance(p,dict)
+                   and not p.get('thought') and isinstance(p.get('text',''),str)).strip()
+    if not text:
+        raise RuntimeError('Gemini returned an empty answer.')
+    return text, finish
+
+
 def embeddings(texts):
     if EMBED_PROVIDER == 'gemini':
         key = os.getenv('GEMINI_API_KEY', '').strip()
@@ -79,9 +117,14 @@ def embeddings(texts):
         response = call(requests.post, f'https://generativelanguage.googleapis.com/v1beta/{model}:batchEmbedContents',
                                  headers={'x-goog-api-key':key},json={'requests':batch},timeout=45)
         response.raise_for_status()
-        return np.array([entry['values'] for entry in response.json()['embeddings']],dtype=np.float32)
+
+        try:
+            values = [entry['values'] for entry in response.json()['embeddings']]
+        except (ValueError,KeyError,TypeError) as exc:
+            raise RuntimeError('Gemini returned an invalid embedding response.') from exc
+        return _embedding_matrix(values,len(texts))
     r=call(requests.post, OLLAMA+'/api/embed',json={'model':EMBED_MODEL,'input':texts},timeout=180)
-    r.raise_for_status(); return np.array(r.json()['embeddings'],dtype=np.float32)
+    r.raise_for_status(); return _embedding_matrix(r.json()['embeddings'],len(texts))
 
 def build_index(include_products=True):
     docs=make_documents(include_products=include_products); serialized=json.dumps(docs,ensure_ascii=False,sort_keys=True)
@@ -212,6 +255,33 @@ def normalise_citations(text):
     return re.sub(r'\](\s*,\s*|\s*)\[(?=\d+\])','] [',text)
 
 
+_UNIT_ALIASES = {
+    '%': ('percent', 'per cent'),
+    'ml': ('milliliter', 'milliliters', 'millilitre', 'millilitres'),
+    'l': ('liter', 'liters', 'litre', 'litres'),
+    'g': ('gm', 'gram', 'grams'),
+    'kg': ('kilogram', 'kilograms'),
+    'mg': ('milligram', 'milligrams'),
+    'mcg': ('µg', 'μg', 'microgram', 'micrograms'),
+    'oz': ('ounce', 'ounces'),
+    'fl oz': ('fluid ounce', 'fluid ounces'),
+    'minute': ('min', 'mins', 'minutes'),
+    'hour': ('hr', 'hrs', 'hours'),
+    'day': ('days',),
+    'week': ('weeks',),
+    'month': ('months',),
+    'year': ('years',),
+}
+_UNIT_NAMES = {alias: unit for unit, aliases in _UNIT_ALIASES.items() for alias in (unit, *aliases)}
+_UNIT_PATTERN = '|'.join(re.escape(unit) for unit in sorted(_UNIT_NAMES.keys() - {'%'}, key=len, reverse=True))
+_QUANTITY = re.compile(rf'(?<![\w.])(\d+(?:\.\d+)?)(?:\s*(%|(?:{_UNIT_PATTERN})\b))?', re.IGNORECASE)
+
+
+def _quantities(text):
+    text = ' '.join(text.casefold().split())
+    return {(Decimal(value), _UNIT_NAMES[unit] if unit else '') for value, unit in _QUANTITY.findall(text)}
+
+
 def support_check(answer, evidence, min_support=.6):
     """Claim-level lexical support check.
     Each sentence must share at least `min_support` of its content-word stems with one source passage.
@@ -221,21 +291,17 @@ def support_check(answer, evidence, min_support=.6):
     if not evidence:
         return None, {'sentences':0,'supported':0,'removed':0}
     src=[_stems(d.get('title','')+' '+d['text']) for d in evidence]
-    number_pattern = r'(?<!\w)\d+(?:\.\d+)?(?:\s*%)?'
-    def quantities(text):
-        return {re.sub(r'\s+', '', n) for n in re.findall(number_pattern, text)}
-
-    numbers_by_source = [quantities(d.get('title','')+' '+d['text']) for d in evidence]
+    numbers_by_source = [_quantities(d.get('title','')+' '+d['text']) for d in evidence]
     answer=normalise_citations(answer)
     sentences=[s.strip() for s in re.split(r'(?<=[.!?])\s+|\n+', answer) if s.strip()]
     kept=[]; removed=0; supported=0; total=0
     for s in sentences:
         plain=re.sub(r'\s*\[\d+\](?:\s*\[\d+\])*','',s).strip()
         words=_stems(plain)
-        if not words and not quantities(plain):
+        claimed = _quantities(plain)
+        if not words and not claimed:
             continue
         total+=1
-        claimed = quantities(plain)
         scores=[len(words & stems)/max(len(words),1) if claimed <= values else 0.0
                 for stems,values in zip(src,numbers_by_source)]
         polarity = re.compile(r"\b(?:not|no|never|cannot|without|avoid|stop)\b|n't\b", re.I)
@@ -281,7 +347,7 @@ def generate(query, evidence, provider='Quick source summary', history=None, gem
         url=f'https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent'
         r=call(requests.post, url,headers={'x-goog-api-key':key},json={'systemInstruction':{'parts':[{'text':system}]},'contents':[{'role':'user','parts':[{'text':user}]}],'generationConfig':{'temperature':0.2,'maxOutputTokens':1000}},timeout=90)
         if not r.ok: raise RuntimeError(f'Gemini request failed (HTTP {r.status_code}). Check your model access, free-tier quota and key.')
-        parts=r.json().get('candidates',[{}])[0].get('content',{}).get('parts',[]); answer=''.join(p.get('text','') for p in parts)
+        answer, _ = _gemini_candidate(r.json())
     else:
         try:
             r=call(requests.post, OLLAMA+'/api/chat',json={'model':CHAT_MODEL,'stream':False,'messages':[{'role':'system','content':system},{'role':'user','content':user}],'keep_alive':'30m','options':{'temperature':0.2,'num_predict':220,'num_ctx':4096}},timeout=90)
@@ -329,10 +395,8 @@ def extract_label_with_gemini(image_bytes, mime_type, gemini_key=None):
           'generationConfig':{'temperature':0,'maxOutputTokens':800}}
     response=call(requests.post, url,headers={'x-goog-api-key':key},json=body,timeout=90)
     if not response.ok: raise RuntimeError(f'Label reading failed (HTTP {response.status_code}); paste the text instead.')
-    candidate = response.json().get('candidates',[{}])[0]
-    parts = candidate.get('content',{}).get('parts',[])
-    text = ''.join(p.get('text','') for p in parts if not p.get('thought')).strip()
-    if text and candidate.get('finishReason') == 'MAX_TOKENS':
+    text, finish = _gemini_candidate(response.json(),allow_partial=True)
+    if finish == 'MAX_TOKENS':
         text += '\n[unreadable]'
     return text
 

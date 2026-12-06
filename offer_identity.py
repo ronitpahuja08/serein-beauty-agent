@@ -3,12 +3,23 @@ import re
 from decimal import Decimal, InvalidOperation
 from itertools import combinations
 from current_prices import compare_selected
-from retailer_pages import product_page
+from retailer_pages import product_page, title_words
 
 SIZE = re.compile(r'(?<![\d.])(\d+(?:\.\d+)?)\s*(ml|litres?|l|kg|gm|grams?|g)\b')
+STRENGTH = re.compile(r'(\d+(?:\.\d+)?)\s*%')
+PACK_COUNT = re.compile(
+    r'\b(?:pack of|set of|pack)\s*(\d+)|\b(\d+)\s*[x×]\s*(?=\d)'
+    r'|(?:(?<=ml)|(?<=g))\s*[x×]\s*(\d+)|\b(\d+)\s*(?:pcs|packs?)\b'
+)
 KIT = re.compile(r'\b(?:bundle|combo|kit|duo|set|gift|refill)\b|\b(?:wash|serum|cream|cleanser|lotion|shampoo|toner|gel|mask|sunscreen|oil)\b.*?(?:\s[+&]\s|\band\b).*?\b(?:lotion|serum|cream|wash|cleanser|conditioner|shampoo|mask|balm|toner|oil|sunscreen)\b')
 COLOUR = re.compile(r'\b(?:pink|red|brown|nude|berry|mauve|black|beige|coral|peach|rose|plum|ivory|tan)\b')
 SHADE = re.compile(r'\b(?:lipstick|foundation|concealer|lip liner|blush|lip gloss|shade)\b')
+
+
+def product_words(title):
+    """Name and formula terms, independent of measured quantities and pack count."""
+    title = PACK_COUNT.sub(' ', title.casefold())
+    return title_words(STRENGTH.sub(' ', SIZE.sub(' ', title)))
 
 
 def fields(item):
@@ -17,8 +28,8 @@ def fields(item):
         v,u=m.groups()
         return str((Decimal(v)*(1000 if u in ('l','litre','litres','kg') else 1)).normalize())+('ml' if u.startswith(('l','ml')) else 'g')
     sizes = {size(m) for m in SIZE.finditer(title)}
-    strength = {Decimal(x) for x in re.findall(r'(\d+(?:\.\d+)?)\s*%',title)}
-    count = re.search(r'\b(?:pack of|set of|pack)\s*(\d+)|\b(\d+)\s*[x×]\s*\d|(?:ml|g)\s*[x×]\s*(\d+)|\b(\d+)\s*(?:pcs|packs?)\b', title)
+    strength = {Decimal(x) for x in STRENGTH.findall(title)}
+    count = PACK_COUNT.search(title)
     shade = re.findall(r'\bshade\s*[:#-]?\s*([\w-]+)',title)
     shade += COLOUR.findall(title) if SHADE.search(title) else []
     if SHADE.search(title):

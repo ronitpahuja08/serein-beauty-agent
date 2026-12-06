@@ -8,7 +8,7 @@ function boot() {
     addEventListener(k,f){this[k]=f},append(...v){this.children.push(...v)},replaceChildren(){this.children=[]},
     remove(){},reset(){},requestSubmit(){return this.onsubmit({preventDefault(){}})}};}
   const el=id=>nodes[id]??=node();
-  el('chat').hidden=true; el('intro').hidden=false;
+  el('chat').hidden=true; el('intro').hidden=false; el('label-panel').hidden=true;
   const window={localStorage:storage,addEventListener(){}};
   const context=vm.createContext({window,document:{getElementById:el,createElement:node,
     createTextNode:x=>x,querySelectorAll:()=>[]},URL,AbortController,setTimeout,clearTimeout,
@@ -27,7 +27,7 @@ function boot() {
   a.el('prompt').value='my next question';a.el('prompt').input();
   let b=boot();
   assert.equal(b.el('chat').hidden,false);assert.equal(b.el('intro').hidden,true);
-  assert.equal(b.el('greeting').textContent,'Hi, Maya.');
+  assert.equal(b.el('personal-greeting').textContent,'Hi, Maya.');
   assert.equal(b.el('messages').children.length,2);
   assert.equal(b.el('prompt').value,'my next question');
   assert.equal(b.memory.load().token,'signed-context');

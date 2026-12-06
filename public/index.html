@@ -1,19 +1,66 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f8f5ef"><title>Serein · Skincare shopping</title>
-<link rel="stylesheet" href="/serein.css">
-<script defer src="/serein-demo.js"></script>
-<script defer src="/memory.js"></script>
-<script defer src="/serein.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8faf6">
+  <title>Serein · Beauty &amp; personal care</title>
+  <script>
+    (() => {
+      const key = 'serein-theme';
+      const system = window.matchMedia('(prefers-color-scheme: dark)');
+      const root = document.documentElement;
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      let choice;
+      try { choice = localStorage.getItem(key); } catch { /* Storage can be disabled. */ }
+      if (choice !== 'light' && choice !== 'dark') choice = null;
+
+      function applyTheme() {
+        const theme = choice ?? (system.matches ? 'dark' : 'light');
+        root.dataset.theme = theme;
+        themeColor.content = theme === 'dark' ? '#000000' : '#f8faf6';
+        const toggle = document.getElementById('theme-toggle');
+        if (toggle) {
+          toggle.setAttribute('aria-pressed', String(theme === 'dark'));
+          toggle.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+        }
+      }
+
+      applyTheme();
+      system.addEventListener('change', applyTheme);
+      document.addEventListener('DOMContentLoaded', () => {
+        const toggle = document.getElementById('theme-toggle');
+        applyTheme();
+        toggle.hidden = false;
+        toggle.addEventListener('click', () => {
+          choice = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          try { localStorage.setItem(key, choice); } catch { /* The toggle still works for this page. */ }
+          applyTheme();
+        });
+      });
+    })();
+  </script>
+  <link rel="stylesheet" href="/serein.css">
+  <script defer src="/serein-demo.js"></script>
+  <script defer src="/memory.js"></script>
+  <script defer src="/serein.js"></script>
 </head>
 <body>
-<header><div class="top"><a class="brand" href="/">serein<span>.</span></a><div class="memory-controls"><span id="memory-status" role="status"></span><button id="new" type="button" hidden>New chat</button><button id="forget" type="button" hidden>Clear memory</button></div></div></header>
-<main>
-<p id="class-demo" class="demo-notice" hidden><strong>Classroom demo</strong> · Scripted scenario and saved price. The photo stays on this device.</p>
-<section id="intro" class="intro">
-  <div class="intro-copy"><p class="eyebrow">BEAUTY &amp; PERSONAL CARE</p><h1>Find your<br><em>next favourite.</em></h1><p>Find a lipstick shade, check a skincare ingredient or compare products across stores.</p></div>
+  <header class="site-header">
+    <div class="top">
+      <a class="brand" href="/" aria-label="Serein home"><span class="brand-mark" aria-hidden="true">✿</span>serein<span class="brand-dot">.</span></a>
+      <div class="header-actions">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode" hidden><span aria-hidden="true"></span></button>
+        <span id="memory-status" role="status"></span>
+        <button id="forget" class="new-chat" type="button" hidden>Clear memory</button>
+        <button id="new" hidden class="new-chat" type="button" aria-label="New chat" title="New chat"><span aria-hidden="true">＋</span> <span class="new-chat-label">New chat</span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <p id="class-demo" class="demo-notice" hidden><strong>Classroom demo</strong> · Scripted scenario and saved price. The photo stays on this device.</p>
+    <section id="intro" class="onboarding" aria-label="Start your Serein chat">
+      <div class="onboarding-copy"><p class="eyebrow">BEAUTY &amp; PERSONAL CARE</p><h1>Find your<br><em>next favourite.</em></h1><p>Explore skincare, makeup, haircare and fragrance, with evidence you can check.</p></div>
   <form id="profile" class="profile">
     <h2>Let’s get to know you.</h2>
     <p>Name and age are required to start. Your profile and text chat are saved in this browser for 30 days, so you can continue after reloading. Use Clear memory to remove them.</p>
@@ -26,32 +73,85 @@
     <p id="profile-error" class="profile-error" role="alert" tabindex="-1" hidden></p>
     <button class="primary">Start chatting <span aria-hidden="true">↗</span></button>
   </form>
-</section>
-<section id="chat" class="chat" hidden>
-  <div id="welcome" class="welcome"><h1 id="greeting"></h1><p>What would you like to do?</p>
-    <div class="suggestions">
-      <button type="button" data-prompt="Help me choose a face wash">Find a face wash <span aria-hidden="true">↗</span></button>
-      <button type="button" data-prompt="Which lipstick should I buy?">Find a lipstick <span aria-hidden="true">↗</span></button>
-      <button type="button" data-prompt="Compare prices for CeraVe Foaming Cleanser 236 ml">Compare prices <span aria-hidden="true">↗</span></button>
-      <button type="button" id="start-label">Check a label <span aria-hidden="true">↗</span></button>
-    </div>
-  </div>
-  <div id="messages" role="log" aria-live="polite" aria-label="Conversation"></div>
-  <div class="composer-wrap"><form id="composer" class="composer">
-    <div id="chat-modes" class="modes"><label for="purpose">Mode</label>
-<select id="purpose"><option value="chat">Shop &amp; compare</option><option value="label">Check a product label</option></select></div>
-<div id="label-panel" hidden>
-<label for="ingredients">Paste or correct the ingredient list</label>
-<textarea id="ingredients" maxlength="12000" rows="3" placeholder="Paste ingredients or attach a label and press Send to transcribe."></textarea>
-<button type="button" id="confirm-label">Confirm text</button>
-<span role="status" id="label-status"></span></div>
-<div id="attachment" class="attachment" hidden><img id="preview" alt="Attached photo"><button type="button" id="remove" aria-label="Remove photo">Remove</button>
-    <label id="photo-consent" class="consent"><input id="consent" type="checkbox"> <span id="permission">Allow Gemini to review this face photo</span></label></div>
-    <label class="sr-only" for="prompt">Message Serein</label><textarea id="prompt" placeholder="Ask about a product, concern or price…" maxlength="1000" rows="2"></textarea>
-    <div class="actions"><div><button type="button" id="upload-btn">＋ Attach</button><button type="button" id="camera-btn">Take photo</button></div><button class="primary" id="send">Send ↑</button></div>
-    <input type="file" id="upload" accept="image/jpeg,image/png,image/webp" hidden>
-  </form><p class="hint">Serein offers shopping guidance. A photo can’t diagnose a skin condition.</p><p id="notice" role="status"></p></div>
-</section>
-</main>
-<dialog id="camera" aria-label="Take a photo"><video id="viewfinder" autoplay playsinline muted aria-label="Camera preview"></video><div class="actions"><button id="close-camera" autofocus>Cancel</button><button class="primary" id="capture">Capture</button></div></dialog>
-</body></html>
+    </section>
+    <section id="chat" class="chat" aria-label="Serein chat" hidden>
+      <div id="welcome" class="welcome">
+        <div class="hero">
+          <div class="hero-copy">
+            <p id="personal-greeting" class="personal-greeting" hidden></p>
+            <h1 id="greeting">Beauty &amp; <br><em>personal care.</em></h1>
+            <p>Find skincare, makeup, haircare, body care and fragrance. Compare prices or check an ingredient label.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="hero-still-life">
+              <span class="hero-bottle"></span>
+              <span class="hero-perfume"></span>
+              <span class="hero-compact"></span>
+              <span class="hero-flower">✿</span>
+            </div>
+          </div>
+        </div>
+        <div class="suggestions" aria-label="Ways to get started">
+          <button class="shortcut shortcut-haircare" type="button" data-prompt="Help me choose a shampoo">
+            <span class="shortcut-copy"><strong>Find a shampoo</strong><small>For your hair and budget</small></span>
+          </button>
+          <button class="shortcut shortcut-lipstick" type="button" data-prompt="Which lipstick should I buy?">
+            <span class="shortcut-copy"><strong>Choose a lipstick</strong><small>Start with shade or finish</small></span>
+          </button>
+          <button class="shortcut shortcut-compare" type="button" data-prompt="Compare prices for CeraVe Foaming Cleanser 236 ml">
+            <span class="shortcut-copy"><strong>Compare prices</strong><small>Match the exact product</small></span>
+          </button>
+          <button class="shortcut shortcut-label" type="button" id="start-label">
+            <span class="shortcut-copy"><strong>Check a label</strong><small>Paste ingredients or add a photo</small></span>
+          </button>
+        </div>
+      </div>
+
+      <div id="messages" role="log" aria-live="polite" aria-label="Conversation"></div>
+
+      <div class="composer-wrap">
+        <form id="composer" class="composer">
+          <div id="label-panel" class="label-panel" hidden>
+            <div class="label-heading">
+              <label for="ingredients">Ingredient list</label>
+              <button type="button" id="close-label" aria-label="Close ingredient review">Close</button>
+            </div>
+            <textarea id="ingredients" maxlength="12000" rows="3" placeholder="Paste the list, or add a label photo below."></textarea>
+            <div class="label-actions">
+              <button type="button" id="confirm-label">Confirm ingredients</button>
+              <span role="status" id="label-status"></span>
+            </div>
+          </div>
+          <div id="attachment" class="attachment" hidden>
+            <img id="preview" alt="Attached photo">
+            <label class="sr-only" for="photo-kind">Photo type</label>
+            <select id="photo-kind">
+              <option value="">Select photo type</option>
+              <option value="face">Face photo</option>
+              <option value="label">Product label</option>
+            </select>
+            <button type="button" id="remove" aria-label="Remove photo">Remove</button>
+            <label id="photo-consent" class="consent" hidden><input id="consent" type="checkbox"><span id="permission"></span></label>
+          </div>
+          <label class="sr-only" for="prompt">Message Serein</label>
+          <textarea id="prompt" placeholder="Ask about a product, ingredient, or price…" maxlength="1000" rows="2"></textarea>
+          <div class="composer-actions">
+            <div class="attachment-actions">
+              <button type="button" id="upload-btn"><span aria-hidden="true">＋</span> Add photo</button>
+              <button type="button" id="camera-btn">Camera</button>
+            </div>
+            <button class="primary send" id="send" type="submit">Send <span aria-hidden="true">↑</span></button>
+          </div>
+          <input type="file" id="upload" accept="image/jpeg,image/png,image/webp" hidden>
+        </form>
+        <p id="notice" role="status"></p>
+        <p class="hint">Shopping guidance only. Photos can’t diagnose skin conditions.</p>
+      </div>
+    </section>
+  </main>
+  <dialog id="camera" aria-label="Take a photo">
+    <video id="viewfinder" autoplay playsinline muted aria-label="Camera preview"></video>
+    <div class="composer-actions"><button id="close-camera" autofocus>Cancel</button><button class="primary" id="capture">Capture</button></div>
+  </dialog>
+</body>
+</html>

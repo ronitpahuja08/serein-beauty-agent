@@ -10,7 +10,7 @@
       "status": 200,
       "pass": true,
       "fallback": false,
-      "seconds": 0.51,
+      "seconds": 0.75,
       "text": "Salicylic acid helps open clogged pores and exfoliates skin, as described by the American Academy of Dermatology [1].",
       "sources": [
         {
@@ -27,7 +27,7 @@
         }
       ],
       "metrics": {
-        "ms": 501,
+        "ms": 747,
         "requests": {
           "127.0.0.1": 2
         }
@@ -39,8 +39,8 @@
       "status": 200,
       "pass": true,
       "fallback": false,
-      "seconds": 1.56,
-      "text": "To choose a sunscreen, look for broad-spectrum protection, an SPF rating of 30 or higher, and the words water resistant [3]. Ensure the product is water-resistant, with claims of 40 or 80 minutes of protection after sweating or swimming, after which reapplication is necessary [1]. Choose a product suited to your skin type, whether oily, dry, normal, combination, or sensitive, or addressing a specific skin condition [5].\n\n_2 sentence(s) were left out because they could not be matched to a source._",
+      "seconds": 0.88,
+      "text": "To choose a sunscreen, look for broad-spectrum protection, an SPF rating of 30 or higher, and the words water resistant [3]. Ensure the product is water-resistant, with claims of either 40 or 80 minutes of protection after sweating or swimming, after which reapplication is needed [1]. Apply the sunscreen daily, especially for children from 6 months onward, as it helps prevent skin aging and skin cancer [4].",
       "sources": [
         {
           "id": "guide-sunscreen-selection-aad-0",
@@ -116,7 +116,7 @@
         }
       ],
       "metrics": {
-        "ms": 1556,
+        "ms": 874,
         "requests": {
           "127.0.0.1": 2
         }
@@ -145,7 +145,7 @@
         }
       ],
       "metrics": {
-        "ms": 190,
+        "ms": 186,
         "requests": {
           "127.0.0.1": 2
         }
@@ -157,8 +157,8 @@
       "status": 200,
       "pass": true,
       "fallback": false,
-      "seconds": 0.91,
-      "text": "Using an anti-dandruff shampoo containing ketoconazole, coal tar, or salicylic acid helps with dandruff [1]. Follow the instructions on the product label and consult a dermatologist if persistent [3].\n\n_1 sentence(s) were left out because they could not be matched to a source._",
+      "seconds": 0.65,
+      "text": "Using an anti-dandruff shampoo containing ketoconazole, coal tar, or salicylic acid helps with dandruff [1]. Follow the instructions and use it for up to 4 weeks to judge its effect [2]. For persistent dandruff, consulting a dermatologist is recommended [3].",
       "sources": [
         {
           "id": "guide-dandruff-nhs-0",
@@ -234,7 +234,7 @@
         }
       ],
       "metrics": {
-        "ms": 909,
+        "ms": 653,
         "requests": {
           "127.0.0.1": 2
         }
@@ -275,10 +275,10 @@
       "pass": true,
       "fallback": false,
       "seconds": 0.21,
-      "text": "I can help with skincare and beauty shopping. Tell me a product, ingredient, or concern you\u2019d like to look at.",
+      "text": "I can help with beauty and personal care shopping. Tell me a product, ingredient, or concern you\u2019d like to look at.",
       "sources": [],
       "metrics": {
-        "ms": 206,
+        "ms": 205,
         "requests": {}
       }
     },
@@ -288,11 +288,11 @@
       "status": 200,
       "pass": true,
       "fallback": false,
-      "seconds": 0.67,
+      "seconds": 0.7,
       "text": "I could not find enough relevant information in the current sources to answer that. Try a different question or add a verified source.",
       "sources": [],
       "metrics": {
-        "ms": 672,
+        "ms": 701,
         "requests": {
           "127.0.0.1": 1
         }

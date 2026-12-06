@@ -1,0 +1,7 @@
+{
+  "gemini_key_configured": false,
+  "dedicated_session_secret_configured": false,
+  "generation_model": "gemini-flash-lite-latest",
+  "embedding_model": "gemini-embedding-001",
+  "live_checks": "not requested"
+}

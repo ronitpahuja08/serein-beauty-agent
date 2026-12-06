@@ -1,5 +1,9 @@
 # Serein
 
+## Final integrated saksham version — 6 December 2026
+
+Latest verified-shopping commit `74d2aab` is integrated with required onboarding and reload memory. See [FINAL_HANDOFF.txt](FINAL_HANDOFF.txt) for local/Gemini setup and Vercel handoff. The new light/dark UI and label workflow are retained. Gemini embedding/response validation and bounded transient retries are covered by tests. No live Gemini key was available, so cloud execution remains unverified.
+
 ## Local foundation update — 6 December 2026
 
 Name and whole-number age (13–99) are required in the browser, Streamlit and API. The browser now remembers the profile, up to 60 completed text messages with sources, the draft and signed shopping context for 30 days on this browser. Reload restores the chat. **New chat** clears conversation context while retaining the profile; **Clear memory** removes the saved browser record and returns to onboarding. Photos and confirmed label input are not persisted. This is same-browser storage, not account-based or cross-device memory. Clearing browser data or using a different origin/browser will not restore it. Streamlit retains its own session state; this browser-persistence feature is for the web client.
@@ -22,7 +26,7 @@ RAG changes: conservative domain spelling repair before routing, Hinglish search
 
 The unsupported-query improvement includes an explicit scope filter, not a better embedding score. This experiment uses 44 guidance chunks with local nomic embeddings. It is separate from the older stored 17/20 and 4/10 results and from hosted Gemini. The cases are developer-authored and include known regression cases, not independent accuracy validation. **Overall generated-answer factual accuracy remains unmeasured.**
 
-Validation: 124 Python tests, three Node regression checks (memory/composer/classroom demo) and eight live local answer/refusal behaviour checks passed. Browser checks confirmed required onboarding, reload restoration, name/age recall, a misspelled sunscreen question producing a cited answer and clearing memory. Eight cases with valid citations/refusals are not an eight-case human factual audit. Evidence is in `evaluation/`.
+Validation after integration: 139 Python tests, three Node regression checks (memory/composer/classroom demo) and eight live local answer/refusal behaviour checks passed. Browser checks confirmed required onboarding, reload restoration, name/age recall, a misspelled sunscreen question producing a cited answer and clearing memory. Eight cases with valid citations/refusals are not an eight-case human factual audit. Evidence is in `evaluation/`.
 
 ```sh
 python -m unittest discover -s tests -v

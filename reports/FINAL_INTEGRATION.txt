@@ -1,0 +1,27 @@
+FINAL INTEGRATION VERIFICATION — 6 December 2026
+
+Story: required onboarding -> browser memory -> Python API -> guidance/product/retailer tools -> grounded response -> restored conversation after reload.
+
+Branches:
+Local Saksham foundation checkpoint: b56e114
+Latest verified-shopping integrated: 74d2aabc417b4600dd88b554331e21d97ab4dde4
+Protected main head observed: 3f0b73dcbc93d4e85d79a1bc3af3839d778c0520
+
+Conflicts resolved in public/index.html and public/serein.js. Upstream light/dark design, photo typing, OCR draft preservation and stronger retailer identity were retained. Saksham required profile validation, persistent memory, typo normalization and grounding were retained. New upstream API fixtures now supply required profiles.
+
+Flow evidence:
+UI: browser opened the combined design; both themes inspected.
+Client -> API: mandatory profile, name recall and label ingredient request completed.
+Persistence: reload restored transcript/profile; New chat retained name; Clear memory returned to onboarding.
+Retrieval -> response: eight local Ollama API behaviour cases passed; final local guidance evaluation passed development 30/30, additional supported 12/12 and unsupported 17/17 (policy-assisted).
+Gemini: synthetic tests passed for request tasks/header, missing key, malformed embeddings, empty/blocked responses, reasoning exclusion, truncated output, partial OCR, bounded retry, auth failure and turn deadline. No live key configured.
+
+139 Python unit tests passed in the final integration run. Memory, composer and classroom JavaScript checks passed. Whitespace/conflict-marker checks passed. No secrets, .env files or runtime signing keys are included in the source archive.
+
+Live Gemini and Vercel execution remain unverified because no key/hosting credentials were available in this checkout. No overall factual accuracy or production-readiness guarantee is established. Local tests are distinct from historical upstream production observations. No production deployment was performed.
+
+Official request/response references consulted:
+https://aistudio.google.com/api-reference/generate-content
+https://aistudio.google.com/api-reference/embeddings
+
+Follow FINAL_HANDOFF.txt to configure Gemini and deploy a saksham preview. Do not change main or the production alias before verifying that preview.

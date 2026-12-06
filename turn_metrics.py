@@ -42,4 +42,19 @@ def call(method, url, **kwargs):
         kwargs['timeout'] = min(kwargs.get('timeout',8), left, provider_limit)
         with turn.lock:
             turn.counts[urlsplit(url).hostname] += 1
-    return method(url, **kwargs)
+    response = method(url, **kwargs)
+    # One bounded retry for transient Gemini responses, never for authentication failures.
+    if urlsplit(url).hostname == 'generativelanguage.googleapis.com' and getattr(response,'status_code',0) in (429,500,502,503,504):
+        try:
+            delay = min(max(float(getattr(response,'headers',{}).get('Retry-After','.25')),0),1)
+        except (TypeError,ValueError):
+            delay = .25
+        left = turn.end - time.monotonic() if turn else 30
+        if left > delay + .5:
+            time.sleep(delay)
+            kwargs['timeout'] = min(kwargs.get('timeout',14),14,(turn.end-time.monotonic()) if turn else 14)
+            if turn:
+                with turn.lock:
+                    turn.counts[urlsplit(url).hostname] += 1
+            response = method(url, **kwargs)
+    return response

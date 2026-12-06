@@ -66,6 +66,16 @@ test_provider_error_is_not_empty_success (test_current_prices.CurrentPricesTests
 test_rejects_future_time_and_invalid_query (test_current_prices.CurrentPricesTests) ... ok
 test_search_preserves_individual_variants_and_unknowns (test_current_prices.CurrentPricesTests) ... ok
 test_visible_variant_conflicts_are_warned (test_current_prices.CurrentPricesTests) ... ok
+test_authentication_failures_are_not_retried (test_gemini_backend.GeminiBackendTests) ... ok
+test_bad_embedding_arrays_are_rejected (test_gemini_backend.GeminiBackendTests) ... ok
+test_deadline_stops_new_provider_calls (test_gemini_backend.GeminiBackendTests) ... ok
+test_embedding_request_uses_header_and_distinct_retrieval_tasks (test_gemini_backend.GeminiBackendTests) ... ok
+test_empty_and_blocked_responses_are_clear_failures (test_gemini_backend.GeminiBackendTests) ... ok
+test_missing_gemini_key_does_not_send_a_request (test_gemini_backend.GeminiBackendTests) ... ok
+test_one_transient_retry_is_bounded_and_counted (test_gemini_backend.GeminiBackendTests) ... ok
+test_tampered_memory_token_is_rejected (test_gemini_backend.GeminiBackendTests) ... ok
+test_thought_text_is_never_used_as_an_answer (test_gemini_backend.GeminiBackendTests) ... ok
+test_truncated_generation_is_rejected_but_partial_ocr_can_be_reviewed (test_gemini_backend.GeminiBackendTests) ... ok
 test_enabled_request_routes_before_local_catalogue (test_online_products.OnlineProductTests) ... ok
 test_network_error_is_not_no_results (test_online_products.OnlineProductTests) ... ok
 test_only_product_searches_without_personal_history_trigger (test_online_products.OnlineProductTests) ... ok
@@ -97,8 +107,10 @@ test_spelling_is_normalized_before_routing (test_rag_foundation.RagFoundationTes
 test_topic_hint_does_not_discard_the_best_retrieved_source (test_rag_foundation.RagFoundationTests) ... ok
 test_alternative_lists_only_exact_fresh_in_budget_stock (test_release.ReleaseTests) ... ok
 test_catalogue_conjunction (test_release.ReleaseTests) ... ok
+test_catalogue_guess_cannot_replace_an_explicit_formula (test_release.ReleaseTests) ... ok
 test_category_budget_verifies_pack_stock_and_retailer_page (test_release.ReleaseTests) ... ok
 test_category_dedup (test_release.ReleaseTests) ... ok
+test_citations_tie_numeric_claims_to_their_units (test_release.ReleaseTests) ... ok
 test_conflicting_fields (test_release.ReleaseTests) ... ok
 test_expired_session (test_release.ReleaseTests) ... ok
 test_gtin (test_release.ReleaseTests) ... ok
@@ -110,6 +122,9 @@ test_label (test_release.ReleaseTests) ... ok
 test_live_amazon_kit (test_release.ReleaseTests) ... ok
 test_matching_barcodes_do_not_fill_missing_requested_size (test_release.ReleaseTests) ... ok
 test_missing_size (test_release.ReleaseTests) ... ok
+test_named_search_never_ranks_a_different_formula_from_either_provider (test_release.ReleaseTests) ... ok
+test_named_search_ranks_exact_matches_but_requires_confirmation_for_extra_formula_terms (test_release.ReleaseTests) ... ok
+test_old_chat_must_repeat_search_before_comparing_unchecked_listings (test_release.ReleaseTests) ... ok
 test_partial_ocr_preserves_readable_text_and_requires_correction (test_release.ReleaseTests) ... ok
 test_preferences (test_release.ReleaseTests) ... ok
 test_provider_failure_keeps_offer (test_release.ReleaseTests) ... ok
@@ -126,6 +141,6 @@ test_product_variants_stay_separate_and_tracking_query_is_removed (test_storefro
 test_rejects_unsupported_hosts_credentials_and_paths (test_storefront_products.StorefrontTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 124 tests in 5.706s
+Ran 139 tests in 5.640s
 
 OK
