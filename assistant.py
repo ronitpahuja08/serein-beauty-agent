@@ -160,7 +160,7 @@ def handle_alternatives(query, product, ctx):
         offer = ctx.get('availability', {}).get(p['id'])
         if offer:
             url = offer['verified_url']
-            lines.append(f"  [Retailer listing]({url}) · ₹{offer['price']:.2f} before delivery · stock observed at {offer['observed_at']}")
+            lines.append(f"  [Retailer listing]({url}) · ₹{offer['price']:.2f} before delivery")
         elif 'availability' in ctx:
             lines.append("  Price and current stock were not verified for this exact pack.")
     if 'availability' not in ctx:
@@ -336,7 +336,7 @@ def handle_online_product(query):
             store=re.sub(r'[\[\]<>\r\n]', '', p['store'])[:80]
             direct=product_page(p['url'])
             link=f"[open product page]({direct})" if direct else 'direct product page unavailable'
-            lines.append(f"- {store}: {label} — {price}; observed {p['observed_at'] or 'unknown'}; {link}")
+            lines.append(f"- {store}: {label} — {price}; {link}")
         lines.append('Item prices exclude delivery and may change. Check the exact pack and final total at the store.')
     if errors: lines.append('\nSearch status: '+ '; '.join(errors)+'.')
     pages = search_pages(query,exact=True)

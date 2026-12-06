@@ -183,7 +183,7 @@ def category_reply(message, category, state, more=False):
     if confirmed:
         lines.append('\n**Matching in-stock items within budget before delivery**')
         for page, offer in confirmed:
-            lines.append(f"- [{page['title']}]({page['url']}) · ₹{offer['price']:.2f} · {page['store']} · observed {offer['observed_at']}")
+            lines.append(f"- [{page['title']}]({page['url']}) · ₹{offer['price']:.2f} · {page['store']}")
     else:
         lines.append('I couldn’t verify an exact in-stock item within that budget.')
     if unchecked:
@@ -284,7 +284,7 @@ def retailer_results(query):
         _, excluded = compare_selected([item])
         if excluded:
             link += ' · Excluded — ' + excluded[0][1]
-        lines.append(f"{i}. **{store}** · {title} · {price}{link}  \n   Observed {item['observed_at'] or 'at an unknown time'}.")
+        lines.append(f"{i}. **{store}** · {title} · {price}{link}")
     if len(candidates) > 1:
         status,reason=identity(candidates)
         if status=='match':
@@ -678,7 +678,7 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
                 for item in rows:
                     url=product_page(item.get('url')) or product_page(item.get('source_url'))
                     if url and item['price']<=budget and identity([dict(title=f"{p['display']} {p['size_label']}",barcode=p['id']),item])[0]=='match':
-                        verified.append(f"- [{p['display']} · ₹{item['price']:.2f}]({url}) · {item['store']} · in stock at {item['observed_at']}")
+                        verified.append(f"- [{p['display']} · ₹{item['price']:.2f}]({url}) · {item['store']} · in stock")
                         break
         if extra_job:
             shown = [p['url'] for group in pages_per_product for p in group[:2]]

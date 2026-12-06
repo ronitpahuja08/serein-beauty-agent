@@ -101,6 +101,6 @@ def compare_reply(message, listings):
                 fee=None
             total=f"₹{row['price']+fee:.2f} delivered" if fee is not None and fee.is_finite() and fee>=0 else 'delivery unknown'
             link=f'[Product page]({url})' if url else 'direct link unavailable'
-            lines.append(f"- {row['store']} · ₹{row['price']:.2f} · {total} · in stock at {row['observed_at']} · {link}")
+            lines.append(f"- {row['store']} · ₹{row['price']:.2f} · {total} · in stock · {link}")
     lines.extend(f"Excluded {row['store']} — {reason}" for row,reason in excluded)
     return '\n'.join(lines+['Check final stock and fees at checkout.'])
