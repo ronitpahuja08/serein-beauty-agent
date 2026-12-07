@@ -54,7 +54,7 @@
       reset();
       if (matched === 'hairline') {
         step = 'hairline';
-        return reply('**Classroom example · Hairline concern**\nI’ll use your description of the hairline change. A single photo can’t establish why it is happening.\n\n'+hairQuestion());
+        return reply('**Hairline concern**\nI’ll use your description of the hairline change. A single photo can’t establish why it is happening.\n\n'+hairQuestion());
       }
       step = 'budget';
       return reply('**Classroom scenario**\nThe sample photo shows visible redness and bumps. In this scripted case, the shopper reports moderate breakouts and oily skin. Those details are supplied by the scenario.\n\nSalicylic acid is one ingredient we can look for on the label. [Acne guidance from the AAD](' + guidance + ')\n\n**1 of 4** · What’s the most you want to spend on a face wash?');
