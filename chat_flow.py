@@ -182,8 +182,14 @@ def category_reply(message, category, state, more=False):
     shown=prior.get('shown',[]) if more else []
     names=prior.get('names',[]) if more else []
     query=' '.join([*picks,category])
+    candidates=category_pages(query,category,picks,shown)
+    if not candidates and picks:
+        candidates=category_pages(category,category,picks,shown)
+        if category in ('shampoo','conditioner','hair oil'):
+            candidates=[p for p in candidates if not re.search(
+                r'\b(?:dandruff|hair[ -]?fall|hair[ -]?loss|medicated|medicinal|ketoconazole)\b',p['title'],re.I)]
     pages=[]
-    for page in category_pages(query,category,picks,shown):
+    for page in candidates:
         name=page_key(page['title'])
         if name in names:
             continue
@@ -194,23 +200,6 @@ def category_reply(message, category, state, more=False):
     state['recent_category']={'type':category,'preferences':picks,'budget':budget,
         'shown':(shown+[p['url'] for p in pages])[-16:],'names':names[-16:]}
     if not pages:
-        if picks:
-            broader=[]
-            for page in category_pages(category,category,[],shown):
-                if category in ('shampoo','conditioner','hair oil') and re.search(
-                        r'\b(?:dandruff|hair[ -]?fall|hair[ -]?loss|medicated|medicinal|ketoconazole)\b',page['title'],re.I):
-                    continue
-                name=page_key(page['title'])
-                if name in names:
-                    continue
-                names.append(name)
-                broader.append(page)
-                if len(broader)==3:
-                    break
-            if broader:
-                state['recent_category']['shown']=(shown+[p['url'] for p in broader])[-16:]
-                state['recent_category']['names']=names[-16:]
-                return f'I couldn’t verify {query} from the listings, but here are {category} options to browse. Your preferences and budget are unverified for these pages.\n\n'+linked_pages(broader)
         return f'I couldn’t confirm {query} from the retailer results. Which brand and product name should I check?'
     if budget is None:
         return f'**{query.capitalize()} · browsing only** Prices and ingredients are unconfirmed. Check the pack and delivery before buying.\n\n'+linked_pages(pages)

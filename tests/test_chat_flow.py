@@ -198,18 +198,28 @@ class ChatFlowTests(unittest.TestCase):
         self.assertIn(scented['url'],result)
         self.assertNotIn(unscented['url'],result)
 
-    def test_category_broadens_search_if_preference_cannot_be_verified(self):
+    def test_category_broadens_search_and_keeps_verified_preference(self):
         state = {}
         self.send('Help me choose a shampoo',state)
         self.send('fragrance-free',state)
-        page = {'title':'Daily Shampoo','url':'https://www.nykaa.com/daily/p/123','store':'nykaa.com'}
-        medicated = {'title':'Medicated Anti-Dandruff Shampoo','url':'https://www.nykaa.com/medicated/p/124','store':'nykaa.com'}
+        page = {'title':'Daily Fragrance-Free Shampoo','url':'https://www.nykaa.com/daily/p/123','store':'nykaa.com'}
+        medicated = {'title':'Fragrance-Free Medicated Anti-Dandruff Shampoo','url':'https://www.nykaa.com/medicated/p/124','store':'nykaa.com'}
         with patch('chat_flow.search_pages',side_effect=[[],[medicated,page]]) as search:
             result=self.send('no budget',state)['text']
         self.assertEqual([call.args[0] for call in search.call_args_list],['fragrance-free shampoo','shampoo'])
-        self.assertIn('preferences and budget are unverified',result)
         self.assertIn(page['url'],result)
         self.assertNotIn(medicated['url'],result)
+
+    def test_category_asks_for_one_detail_when_both_searches_miss(self):
+        state={}
+        self.send('Help me choose a shampoo',state)
+        self.send('fragnance one',state)
+        page={'title':'Daily Shampoo','url':'https://www.nykaa.com/daily/p/123','store':'nykaa.com'}
+        with patch('chat_flow.search_pages',side_effect=[[],[page]]):
+            result=self.send('800',state)['text']
+        self.assertIn('scented shampoo',result)
+        self.assertIn('Which brand and product name',result)
+        self.assertNotIn('\n',result)
 
     def test_gemini_small_talk_never_needs_a_product_index(self):
         with patch('chat_flow.casual_reply',return_value='Hey! What are you shopping for?') as reply:
