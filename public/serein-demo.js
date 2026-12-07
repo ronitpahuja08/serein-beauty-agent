@@ -18,15 +18,14 @@
   const hairSources = [
     {title:'American Academy of Dermatology · Hair loss evaluation',url:'https://www.aad.org/public/diseases/hair-loss/treatment/diagnosis-treat'},
     {title:'American Academy of Dermatology · Hair loss signs',url:'https://www.aad.org/public/diseases/hair-loss/insider/begin'},
-    {title:'Toppik · Keratin fiber product information',url:'https://www.toppik.com/products/hair-building-fibers'},
-    {title:'Myntra · Dark Brown, 12 g',url:'https://www.myntra.com/hair-colour/toppik/toppik-hair-building-fibers---12-g---dark-brown/36350891/buy'},
-    {title:'PharmEasy · Dark Brown, 12 g',url:'https://pharmeasy.in/health-care/products/toppik-hair-building-fibers-dark-brown-12-12-gm-3635013'},
+    {title:'Apollo Pharmacy · Cipla Tugain 5% Topical Solution, 60 ml',url:'https://www.apollopharmacy.in/otc/tugain-5-topical-solution-60ml'},
+    {title:'DailyMed · U.S. Men’s Rogaine 5% solution label',url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ccaecec5-5348-4b24-9190-5464c50f6d80'},
   ];
   const hairQuestions = [
     'When did you first notice the hairline changing?',
     'Has it changed gradually, or did it happen suddenly or in patches?',
     'Have you noticed any scalp itching, soreness, redness or scaling?',
-    'Would you like help understanding the change, or would you also like a temporary coverage option?',
+    'Would you like general next steps or a treatment option to discuss with a dermatologist?',
   ];
   const rupees = amount => '₹' + amount.toLocaleString('en-IN');
   const isNo = answer => /^(?:no(?:pe)?|none)\b/.test(answer);
@@ -113,16 +112,16 @@
     const suddenOrPatchy = /\b(?:sudden(?:ly)?|patch(?:es|y)?|clumps?|rapid(?:ly)?)\b/.test(pattern);
     const gradual = /\b(?:gradual(?:ly)?|slow(?:ly)?|over time)\b/.test(pattern) && !suddenOrPatchy;
     const scalpSymptoms = !/^(?:no(?:pe)?|none|no symptoms)[.! ]*$/.test(symptoms);
-    const coverage = /\b(?:coverage|cover|hide|conceal|cosmetic|both)\b/.test(goal)
+    const treatment = /\b(?:treatments?|minoxidil|medications?|both)\b/.test(goal)
       && !/\b(?:no|not|without)\b/.test(goal);
     const summary = gradual && !scalpSymptoms
       ? 'You described a gradual change and no scalp symptoms. The next step is a dermatologist appointment to check what is driving the change. Bring your timeline and, if you have them, older photos taken from the same angle. [1]'
       : 'A dermatologist can examine your scalp and use your timeline to work out what might be causing the change. If the loss is sudden, patchy, or comes with new scalp symptoms, arrange an assessment promptly. [1] [2]';
     const sections = ['**What I’d do next**',summary];
-    if (coverage && gradual && !scalpSymptoms) {
+    if (treatment && gradual && !scalpSymptoms) {
       sections.push(
-        '**Temporary coverage option**\nToppik Hair Building Fibers, Dark Brown, 12 g is one example if that shade matches your hair. Coloured keratin fibres cling to existing strands to make thinning areas look fuller. The effect is cosmetic and washes out. [3]',
-        '**Saved comparison · same shade and 12 g pack**\n• [Myntra · ₹2,399]('+hairSources[3].url+') · Check delivery and stock for your PIN code.\n• [PharmEasy · ₹2,200]('+hairSources[4].url+') · Listed as out of stock in the saved comparison.\n\nPharmEasy was ₹199 cheaper on the listing. Check current price, stock and delivery before buying.'
+        '**A product to discuss · Cipla Tugain 5% Topical Solution, 60 ml**\nThe listing confirms **5% minoxidil** as the active ingredient. Topical minoxidil can help with some types of early hair loss. [1] [3]\n[View product details on Apollo Pharmacy]('+hairSources[2].url+')',
+        '**Why the hairline matters**\nThe U.S. label for Men’s Rogaine 5% solution, a separate minoxidil product, excludes frontal baldness and a receding hairline. Ask a dermatologist whether minoxidil makes sense for your pattern of hair loss before starting. [1] [4]'
       );
       return reply(sections.join('\n\n'),hairSources);
     }

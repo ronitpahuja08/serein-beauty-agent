@@ -29,5 +29,5 @@ Open [the classroom demo](https://serein-beauty-agent.vercel.app/?demo=1). Attac
 
 1. Choose **New chat**, attach the original classroom hairline JPEG, and tick **Use this sample photo in the walkthrough on this device**.
 2. Send **“I’m struggling with a receding hairline.”**
-3. Answer **`About six months`**, **`Gradually`**, **`No`**, then **`Temporary coverage`**.
-4. Explain the result. “The app suggests a dermatologist assessment for the change. For temporary coverage, it explains how cosmetic keratin fibres work and compares saved listings for the same shade and pack. A lower price doesn’t help if the item is out of stock.”
+3. Answer **`About six months`**, **`Gradually`**, **`No`**, then **`Treatment options`**.
+4. Explain the result. “Serein shows a product containing minoxidil, Cipla Tugain 5%, and links to its product details. It also explains why the receding hairline matters. Whether minoxidil makes sense depends on the cause and pattern, so the next step is to ask a dermatologist.”
