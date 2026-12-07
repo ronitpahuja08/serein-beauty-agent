@@ -7,10 +7,11 @@ from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image, ImageOps
 import requests
-from turn_metrics import call, guidance_fallback, submit
+from turn_metrics import call, submit
 
 import backend
 import catalog
+from guidance_retrieval import guidance_reply
 from shopping_rules import guide_for, UNSUPPORTED, PRIVATE, normalize, preferences, page_key, BUDGET
 from assistant import ALT_RE, handle_alternatives
 from offer_identity import compare_reply, fields, identity, product_words
@@ -330,41 +331,6 @@ def retailer_results(query):
     if direct:
         lines.append('**Direct product pages** (check the variant and price on the page)\n'+linked_pages(direct[:4]))
     return '\n\n'.join(lines), candidates
-
-
-def guidance_reply(message, guide, get_index, key):
-    """Answer a topic question without appending products or claiming a diagnosis."""
-    docs = [d for d in backend.make_documents(include_products=False) if d['id'].rsplit('-',1)[0]==guide]
-    if not docs:
-        return {'text':'I couldn’t verify that detail. Which ingredient or product label should I check?', 'sources':[]}
-    if re.search(r'(?i)\buva\b.*\buvb\b|\buvb\b.*\buva\b',message):
-        return {'text':'The source explains that broad spectrum covers both UVA and UVB [1]. It does not explain how the two types of rays differ.', 'sources':docs[:1]}
-    partial_acne = bool(re.search(r'\bacne\b',message,re.I) and re.search(r'\b(?:grade|marks?|intervals?|i have|should i|for me)\b',message,re.I))
-    retrieval_query = 'General acne self-care and acne marks dark spots sun protection' if partial_acne else message
-    generation_query = ('Explain general acne self-care and care for post-acne dark spots supported by these sources. Include only explicitly documented general frequencies. Do not select individual treatments, confirm an acne grade or prescribe intervals.' if partial_acne else message)
-    boundary = ('I can share general care information, but I can’t confirm an acne grade or set a personalised treatment schedule. A dermatologist should assess your acne and treatment intervals.\n\n' if partial_acne else '')
-    fallback_reason = 'retrieval_error'
-    try:
-        indexed, vectors = get_index()
-        indices = [i for i,d in enumerate(indexed) if d.get('kind') == 'guidance']
-        matches = backend.retrieve(retrieval_query,[indexed[i] for i in indices],vectors[indices],prefer='guidance') if indices else []
-        fallback_reason = 'no_retrieval_match' if not matches else 'provider_unavailable'
-        if matches and (key or os.getenv('SEREIN_LOCAL_MODE') == '1'):
-            fallback_reason = 'generation_error'
-            provider = 'OpenAI' if backend.openai_provider.enabled() else 'Gemini' if key else 'Local Ollama'
-            answer = backend.generate(generation_query,matches,provider,gemini_key=key)
-            if partial_acne and ('do not answer that question' in answer or 'sources do not cover this' in answer.lower()):
-                guidance_fallback('partial_answer')
-                answer = 'Here is relevant general guidance from the retrieved source [1]:\n\n'+matches[0]['text']
-            elif 'do not answer that question directly' in answer:
-                return {'text':'The guidance doesn’t cover that detail. Which ingredient or label claim should I check?', 'sources':[]}
-            return {'text':boundary+answer,'sources':matches}
-    except (requests.RequestException,RuntimeError,ValueError,KeyError,IndexError,TypeError,AttributeError,OSError):
-        pass
-    guidance_fallback(fallback_reason)
-    words = backend._stems(message)
-    docs.sort(key=lambda d: len(words & backend._stems(d['text'])),reverse=True)
-    return {'text':boundary+'Here is the closest source excerpt. It may not fully answer your question [1].\n\n'+docs[0]['text'], 'sources':docs[:1]}
 
 
 def exact_in_stock_offer(product, budget=None):

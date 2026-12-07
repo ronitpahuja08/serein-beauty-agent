@@ -80,3 +80,28 @@ class RagFoundationTests(unittest.TestCase):
                 reply = guidance_reply('What does salicylic acid do?','guide-acne-nhs',index,'configured')
                 self.assertTrue(reply['sources'])
                 self.assertEqual(turn.report()['guidance_fallbacks'],{reason:1})
+
+    def test_guidance_retries_with_new_keyword_evidence_and_links_only_cited_passages(self):
+        from guidance_retrieval import MISSING, guidance_reply
+        docs = backend.make_documents(include_products=False)
+        unrelated = next(d for d in docs if d['id'].startswith('guide-dry-'))
+        with patch('backend.retrieve', return_value=[unrelated]), \
+             patch('backend.generate', side_effect=[MISSING, 'Salicylic acid helps open clogged pores [1].']) as generate:
+            result = guidance_reply('What does salicylic acid do?', 'guide-acne-nhs',
+                                    lambda: ([unrelated], np.ones((1, 2))), 'configured')
+        self.assertEqual(generate.call_count, 2)
+        self.assertNotEqual(generate.call_args.args[1][0]['id'], unrelated['id'])
+        self.assertEqual(len(result['sources']), 1)
+        self.assertIn('salicylic acid', result['sources'][0]['text'].lower())
+        self.assertIn('[1]', result['text'])
+
+    def test_embedding_outage_does_not_offer_excerpt_for_incidental_topic_match(self):
+        from guidance_retrieval import guidance_reply
+        def unavailable():
+            raise RuntimeError('offline')
+        with patch('backend.generate') as generate:
+            result = guidance_reply('Can sunscreen cure migraines?', 'guide-sunscreen-selection-aad',
+                                    unavailable, 'configured')
+        self.assertIn('Which ingredient or label claim', result['text'])
+        self.assertEqual(result['sources'], [])
+        generate.assert_not_called()
