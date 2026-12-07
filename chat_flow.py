@@ -197,6 +197,9 @@ def category_reply(message, category, state, more=False):
         if picks:
             broader=[]
             for page in category_pages(category,category,[],shown):
+                if category in ('shampoo','conditioner','hair oil') and re.search(
+                        r'\b(?:dandruff|hair[ -]?fall|hair[ -]?loss|medicated|medicinal|ketoconazole)\b',page['title'],re.I):
+                    continue
                 name=page_key(page['title'])
                 if name in names:
                     continue

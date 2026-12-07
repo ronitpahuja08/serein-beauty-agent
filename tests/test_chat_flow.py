@@ -203,11 +203,13 @@ class ChatFlowTests(unittest.TestCase):
         self.send('Help me choose a shampoo',state)
         self.send('fragrance-free',state)
         page = {'title':'Daily Shampoo','url':'https://www.nykaa.com/daily/p/123','store':'nykaa.com'}
-        with patch('chat_flow.search_pages',side_effect=[[],[page]]) as search:
+        medicated = {'title':'Medicated Anti-Dandruff Shampoo','url':'https://www.nykaa.com/medicated/p/124','store':'nykaa.com'}
+        with patch('chat_flow.search_pages',side_effect=[[],[medicated,page]]) as search:
             result=self.send('no budget',state)['text']
         self.assertEqual([call.args[0] for call in search.call_args_list],['fragrance-free shampoo','shampoo'])
         self.assertIn('preferences and budget are unverified',result)
         self.assertIn(page['url'],result)
+        self.assertNotIn(medicated['url'],result)
 
     def test_gemini_small_talk_never_needs_a_product_index(self):
         with patch('chat_flow.casual_reply',return_value='Hey! What are you shopping for?') as reply:
