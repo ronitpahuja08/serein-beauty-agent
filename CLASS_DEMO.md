@@ -1,6 +1,6 @@
 # Serein classroom demo
 
-Open [the classroom demo](https://serein-beauty-agent.vercel.app/?demo=1). Keep the original `acne.jpeg` in Downloads. Attaching that exact image as a face photo starts the prepared scenario. The walkthrough runs on the device and does not call the chat API. The shortcut cards, camera and label tools are also available for regular live requests. Browser chat memory on this route is separate from the regular app.
+Open [the classroom demo](https://serein-beauty-agent.vercel.app/?demo=1). Attach the original acne or hairline sample as a face photo and tick the sample checkbox. The browser selects the corresponding prepared scenario from the file hash. The walkthrough runs on the device and does not call the chat API. The shortcut cards, camera and label tools are also available for regular live requests. Browser chat memory on this route is separate from the regular app.
 
 ## 60–90 second walkthrough
 
@@ -24,3 +24,10 @@ Open [the classroom demo](https://serein-beauty-agent.vercel.app/?demo=1). Keep 
 - Load the demo page and open the retailer links in advance. Keep a screenshot of the result in case the classroom connection is unavailable.
 - To run the entire scripted chat offline, start `python -m http.server 8673 --bind 127.0.0.1 --directory public` from the repository and open `http://127.0.0.1:8673/?demo=1`. This serves the same frontend from the laptop. Opening retailer links still requires internet.
 - Use [the normal Serein link](https://serein-beauty-agent.vercel.app/) if you want to demonstrate live recommendations or price lookup separately.
+
+## Demo 2 · Receding hairline
+
+1. Choose **New chat**, attach the original classroom hairline JPEG, and tick **Use this sample photo in the walkthrough on this device**.
+2. Send **“I’m struggling with a receding hairline.”**
+3. Answer **`About six months`**, **`Gradually`**, **`No`**, then **`Temporary coverage`**.
+4. Explain the result. “The app suggests a dermatologist assessment for the change. For temporary coverage, it explains how cosmetic keratin fibres work and compares saved listings for the same shade and pack. A lower price doesn’t help if the item is out of stock.”

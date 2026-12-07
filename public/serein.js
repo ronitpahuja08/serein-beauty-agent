@@ -5,7 +5,7 @@ let messageId = 0;
 let transcript = [];
 const memory = window.sereinMemory;
 const demo = window.sereinDemo;
-let demoPhoto = false, demoActive = false;
+let demoPhoto = null, demoActive = false;
 function saveMemory() {
   if (demoActive || demoPhoto || !profile || !memory) return;
   const saved = memory.save({profile,token,messages:transcript,draft:el('prompt').value});
@@ -187,7 +187,7 @@ el('confirm-label').onclick = () => {
 };
 function resetPhoto() {
   generation++;
-  demoPhoto = false;
+  demoPhoto = null;
   photo = '';
   el('preview').removeAttribute('src');
   el('attachment').hidden = true;
@@ -195,7 +195,7 @@ function resetPhoto() {
   el('photo-kind').value = '';
   updatePhotoConsent();
 }
-function processPhoto(source, width, height, classroomPhoto = false) {
+function processPhoto(source, width, height, classroomPhoto = null) {
   resetPhoto();
   const canvas = document.createElement('canvas');
   const scale = Math.min(1, 960 / Math.max(width,height));
@@ -211,7 +211,7 @@ function processPhoto(source, width, height, classroomPhoto = false) {
   }
   el('preview').src = preview;
   el('attachment').hidden = false;
-  demoPhoto = !!(demo && classroomPhoto);
+  demoPhoto = demo ? classroomPhoto : null;
   el('photo-kind').value = labelEditorOpen() ? 'label' : demoPhoto ? 'face' : '';
   el('photo-kind').onchange();
   el('notice').textContent = '';
@@ -282,7 +282,7 @@ el('upload').onchange = async event => {
   const version = generation;
   try {
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5e6) throw new Error();
-    const classroomPhoto = !labelEditorOpen() && await (demo?.matches(file) ?? window.sereinClassPhotoMatches?.(file));
+    const classroomPhoto = demo || !labelEditorOpen() ? await window.sereinClassPhotoMatches?.(file) : null;
     if (generation !== version) return;
     await decodePhoto(file, image => {
       if (generation !== version || busy) return;
@@ -412,12 +412,18 @@ el('composer').onsubmit = async event => {
     el('photo-kind').focus();
     return;
   }
-  const matchedDemoPhoto = demoPhoto && kind === 'face';
+  if (demoPhoto && kind !== 'face') {
+    notice.textContent = 'Choose Face photo to use this classroom sample.';
+    el('photo-kind').focus();
+    return;
+  }
+  const matchedDemoPhoto = demoPhoto;
   if (matchedDemoPhoto && !el('consent').checked) {
     notice.textContent = 'Tick the checkbox to use the sample photo in the walkthrough.';
     el('consent').focus();
     return;
   }
+  if (matchedDemoPhoto && labelEditorOpen()) closeLabel();
   const review = el('consent').checked && !!photo && !matchedDemoPhoto;
   const mode = photo ? (kind === 'label' ? 'transcribe' : 'chat') : (asksAboutLabel(message) ? 'ingredient' : 'chat');
   if (mode === 'transcribe' && !review) {
@@ -434,7 +440,7 @@ el('composer').onsubmit = async event => {
     localPhoto:hadLocalPhoto, photo:review ? photo : '', review, profile:{name:profile.name,age:profile.age}, token,
     mode, ingredients:mode === 'ingredient' ? confirmed : ''};
   const hadPhoto = !!photo;
-  const useDemo = matchedDemoPhoto || (demoActive && !hadPhoto && mode === 'chat' && !labelEditorOpen());
+  const useDemo = !!matchedDemoPhoto || (demoActive && !hadPhoto && mode === 'chat' && !labelEditorOpen());
   if (demoActive && !useDemo) demo.reset();
   demoActive = useDemo;
   if (useDemo) el('memory-status').textContent = 'Classroom walkthrough stays in this tab';

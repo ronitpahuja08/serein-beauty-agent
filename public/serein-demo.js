@@ -1,9 +1,13 @@
 (() => {
-  const imageHash = '6a8104bb51bb0f8c5c96b1924d1a9edfd92b40f0ff49e80f9b2d839c9ab46001';
+  const samples = new Map([
+    ['6a8104bb51bb0f8c5c96b1924d1a9edfd92b40f0ff49e80f9b2d839c9ab46001','acne'],
+    ['0a92672f14e4f77b08a5b5ed4918344bc08cd1cc816acfea8455fbea5d6ff407','hairline'],
+  ]);
   async function matches(file) {
-    if (!globalThis.crypto?.subtle) return false;
+    if (!globalThis.crypto?.subtle) return null;
     const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()));
-    return Array.from(bytes,byte=>byte.toString(16).padStart(2,'0')).join('') === imageHash;
+    const fingerprint = Array.from(bytes,byte=>byte.toString(16).padStart(2,'0')).join('');
+    return samples.get(fingerprint) ?? null;
   }
   window.sereinClassPhotoMatches = matches;
   if (new URLSearchParams(location.search).get('demo') !== '1') return;
@@ -11,17 +15,36 @@
   const tira = {price:1125, url:'https://www.tirabeauty.com/product/cerave-blemish-control-cleanser-with-2-salicylic-acid-236-ml-8780268'};
   const formula = 'https://www.ceraveindia.com/ceramides-skin-care/cleansers/blemish-control-cleanser';
   const guidance = 'https://www.aad.org/public/diseases/acne/derm-treat/treat';
+  const hairSources = [
+    {title:'American Academy of Dermatology · Hair loss evaluation',url:'https://www.aad.org/public/diseases/hair-loss/treatment/diagnosis-treat'},
+    {title:'American Academy of Dermatology · Hair loss signs',url:'https://www.aad.org/public/diseases/hair-loss/insider/begin'},
+    {title:'Toppik · Keratin fiber product information',url:'https://www.toppik.com/products/hair-building-fibers'},
+    {title:'Myntra · Dark Brown, 12 g',url:'https://www.myntra.com/hair-colour/toppik/toppik-hair-building-fibers---12-g---dark-brown/36350891/buy'},
+    {title:'PharmEasy · Dark Brown, 12 g',url:'https://pharmeasy.in/health-care/products/toppik-hair-building-fibers-dark-brown-12-12-gm-3635013'},
+  ];
+  const hairQuestions = [
+    'When did you first notice the hairline changing?',
+    'Has it changed gradually, or did it happen suddenly or in patches?',
+    'Have you noticed any scalp itching, soreness, redness or scaling?',
+    'Would you like help understanding the change, or would you also like a temporary coverage option?',
+  ];
   const rupees = amount => '₹' + amount.toLocaleString('en-IN');
-  let step, answers;
+  const isNo = answer => /^(?:no(?:pe)?|none)\b/.test(answer);
+  let step, answers, hairAnswers;
 
   function reset() {
     step = 'photo';
     answers = {};
+    hairAnswers = [];
   }
 
   const reply = (text, sources = []) => ({text, sources});
+  const hairQuestion = () => `**${hairAnswers.length+1} of ${hairQuestions.length}** · ${hairQuestions[hairAnswers.length]}`;
   function pacing(matched) {
     if (matched) return [['Opening the sample photo…', 1000], ['Preparing follow-up questions…', 850]];
+    if (step === 'hairline' && hairAnswers.length === hairQuestions.length-1) {
+      return [['Putting your answers together…', 1000], ['Reviewing the guidance…', 1100], ['Preparing the next steps…', 1450]];
+    }
     if (step === 'routine') return [['Reviewing your preferences…', 1000], ['Checking the ingredient match…', 1100], ['Comparing the saved 236 ml offers…', 1450]];
     return [['Reviewing your answer…', 800]];
   }
@@ -29,11 +52,16 @@
   function advance(message, matched) {
     if (matched) {
       reset();
+      if (matched === 'hairline') {
+        step = 'hairline';
+        return reply('**Classroom example · Hairline concern**\nI’ll use your description of the hairline change. A single photo can’t establish why it is happening.\n\n'+hairQuestion());
+      }
       step = 'budget';
       return reply('**Classroom scenario**\nThe sample photo shows visible redness and bumps. In this scripted case, the shopper reports moderate breakouts and oily skin. Those details are supplied by the scenario.\n\nSalicylic acid is one ingredient we can look for on the label. [Acne guidance from the AAD](' + guidance + ')\n\n**1 of 4** · What’s the most you want to spend on a face wash?');
     }
     const text = message.trim().toLowerCase();
-    if (step === 'photo') return reply('Attach the original classroom JPEG, then press Send. The demo runs on this device.');
+    if (step === 'hairline') return hairlineReply(text);
+    if (step === 'photo') return reply('Attach an original classroom JPEG, then press Send. The demo runs on this device.');
     if (step === 'budget') {
       const amount = text.replace(/,/g,'').match(/\b\d{2,6}\b/);
       if (!amount) return reply('**1 of 4** · Enter a budget in rupees, such as ₹1,500.');
@@ -52,7 +80,6 @@
       return reply('**4 of 4** · Are you already using an acne treatment or an exfoliating product?');
     }
     if (step === 'complete') return reply('Choose **New chat** and attach the demo JPEG to replay the classroom scenario.');
-    const isNo = answer => /^(?:no(?:pe)?|none)\b/.test(answer);
     const brandMatches = /^(?:cerave|no preference|no|none|any(?: brand)?)[.! ]*$/.test(answers.brand);
     if (!brandMatches || !isNo(answers.sensitivity) || !isNo(text)) {
       step = 'complete';
@@ -76,6 +103,30 @@
       {title:'Nykaa · 236 ml listing',url:nykaa.url},
       {title:'Tira · 236 ml listing',url:tira.url},
     ]);
+  }
+
+  function hairlineReply(text) {
+    hairAnswers.push(text);
+    if (hairAnswers.length < hairQuestions.length) return reply(hairQuestion());
+    step = 'complete';
+    const [, pattern, symptoms, goal] = hairAnswers;
+    const suddenOrPatchy = /\b(?:sudden(?:ly)?|patch(?:es|y)?|clumps?|rapid(?:ly)?)\b/.test(pattern);
+    const gradual = /\b(?:gradual(?:ly)?|slow(?:ly)?|over time)\b/.test(pattern) && !suddenOrPatchy;
+    const scalpSymptoms = !/^(?:no(?:pe)?|none|no symptoms)[.! ]*$/.test(symptoms);
+    const coverage = /\b(?:coverage|cover|hide|conceal|cosmetic|both)\b/.test(goal)
+      && !/\b(?:no|not|without)\b/.test(goal);
+    const summary = gradual && !scalpSymptoms
+      ? 'You described a gradual change and no scalp symptoms. The next step is a dermatologist appointment to check what is driving the change. Bring your timeline and, if you have them, older photos taken from the same angle. [1]'
+      : 'A dermatologist can examine your scalp and use your timeline to work out what might be causing the change. If the loss is sudden, patchy, or comes with new scalp symptoms, arrange an assessment promptly. [1] [2]';
+    const sections = ['**What I’d do next**',summary];
+    if (coverage && gradual && !scalpSymptoms) {
+      sections.push(
+        '**Temporary coverage option**\nToppik Hair Building Fibers, Dark Brown, 12 g is one example if that shade matches your hair. Coloured keratin fibres cling to existing strands to make thinning areas look fuller. The effect is cosmetic and washes out. [3]',
+        '**Saved comparison · same shade and 12 g pack**\n• [Myntra · ₹2,399]('+hairSources[3].url+') · Check delivery and stock for your PIN code.\n• [PharmEasy · ₹2,200]('+hairSources[4].url+') · Listed as out of stock in the saved comparison.\n\nPharmEasy was ₹199 cheaper on the listing. Check current price, stock and delivery before buying.'
+      );
+      return reply(sections.join('\n\n'),hairSources);
+    }
+    return reply(sections.join('\n\n'),hairSources.slice(0,2));
   }
 
   reset();
