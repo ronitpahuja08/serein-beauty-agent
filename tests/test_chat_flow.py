@@ -182,6 +182,33 @@ class ChatFlowTests(unittest.TestCase):
         self.assertIn(page['url'],result['text'])
         self.assertIn('₹500',result['text'])
 
+    def test_shampoo_keeps_the_scented_preference_and_asks_only_for_budget(self):
+        state = {}
+        opening = self.send('Help me choose a shampoo',state)['text']
+        self.assertIn('1 of 2',opening)
+        self.assertNotIn('budget',opening)
+        followup = self.send('fragnance one',state)['text']
+        self.assertIn('2 of 2',followup)
+        self.assertIn('budget',followup)
+        scented = {'title':'Scented Shampoo','url':'https://www.nykaa.com/scented/p/123','store':'nykaa.com'}
+        unscented = {'title':'Fragrance-Free Shampoo','url':'https://www.nykaa.com/plain/p/124','store':'nykaa.com'}
+        with patch('chat_flow.search_pages',return_value=[scented,unscented]) as search, patch('chat_flow.search_current_prices',return_value=[]):
+            result=self.send('₹800',state)['text']
+        search.assert_called_once_with('scented shampoo')
+        self.assertIn(scented['url'],result)
+        self.assertNotIn(unscented['url'],result)
+
+    def test_category_broadens_search_if_preference_cannot_be_verified(self):
+        state = {}
+        self.send('Help me choose a shampoo',state)
+        self.send('fragrance-free',state)
+        page = {'title':'Daily Shampoo','url':'https://www.nykaa.com/daily/p/123','store':'nykaa.com'}
+        with patch('chat_flow.search_pages',side_effect=[[],[page]]) as search:
+            result=self.send('no budget',state)['text']
+        self.assertEqual([call.args[0] for call in search.call_args_list],['fragrance-free shampoo','shampoo'])
+        self.assertIn('preferences and budget are unverified',result)
+        self.assertIn(page['url'],result)
+
     def test_gemini_small_talk_never_needs_a_product_index(self):
         with patch('chat_flow.casual_reply',return_value='Hey! What are you shopping for?') as reply:
             response=shopping_reply('Hi',None,{}, {},self.products,lambda:self.fail('unexpected retrieval'),'test')
@@ -197,12 +224,13 @@ class ChatFlowTests(unittest.TestCase):
 
     def test_exfoliator_follow_up_excludes_previously_shown_links(self):
         state = {}
-        self.assertIn('budget',self.send('Recommend an exfoliator',state)['text'])
+        self.assertIn('1 of 2',self.send('Recommend an exfoliator',state)['text'])
         first = {'title':'Brand One Exfoliator','url':'https://www.nykaa.com/one/p/123','store':'nykaa.com'}
         second = {'title':'Brand Two Facial Scrub','url':'https://www.nykaa.com/two/p/456','store':'nykaa.com'}
         unrelated = {'title':'Brand Three Shampoo','url':'https://www.nykaa.com/three/p/789','store':'nykaa.com'}
         with patch('chat_flow.search_pages',side_effect=[[first],[first,second,unrelated],[]]):
-            self.assertIn(first['url'],self.send('no preference',state)['text'])
+            self.assertIn('2 of 2',self.send('no preference',state)['text'])
+            self.assertIn(first['url'],self.send('no budget',state)['text'])
             more = self.send('show me more',state)['text']
             self.assertIn(second['url'],more)
             self.assertNotIn(first['url'],more)

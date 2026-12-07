@@ -47,7 +47,7 @@ OFF_TOPIC = re.compile(
 INVITATION = 'I can help you find beauty and personal care products, compare prices, or check ingredient labels. What are you looking for?'
 SCOPE_REPLY = 'I can help with beauty and personal care shopping. Tell me a product, ingredient, or concern you’d like to look at.'
 BEAUTY_TYPES = re.compile(r'\b(lipsticks?|lip gloss|lip liner|mascara|eyeliner|eye ?shadow|blush|concealer|foundation|primer|nail polish|perfume|fragrance|body lotion|body cream|hand wash|deodorant|shampoo|conditioner|hair oil|body wash|exfoliators?)\b',re.I)
-PREFERENCES = re.compile(r'\b(matte|glossy|satin|nude|red|pink|brown|berry|mauve|plum|peach|rose|waterproof|brown|black|sheer|full coverage|light coverage|fragrance.free|floral|woody|fresh|unscented|sulfate.free|sulphate.free)\b',re.I)
+PREFERENCES = re.compile(r'\b(matte|glossy|satin|nude|red|pink|brown|berry|mauve|plum|peach|rose|waterproof|brown|black|sheer|full coverage|light coverage|fragrance.free|floral|woody|fresh|unscented|scented|sulfate.free|sulphate.free)\b',re.I)
 MORE_OPTIONS = re.compile(r'(?:show me |give me |can i see )?(?:more(?: options| products)?|other options|different options)(?: please)?',re.I)
 
 
@@ -101,9 +101,14 @@ def expand_label_pool(products, category):
 
 def category_pages(query, category, preferences, excluded=()):
     seen = {page_identity(url) for url in excluded}
+    def matches(pref, title):
+        if pref == 'scented':
+            return bool(re.search(r'\b(?:scented|fragranced|fragrance)\b', title, re.I)
+                        and not re.search(r'\b(?:unscented|fragrance[ -]free|no fragrance)\b', title, re.I))
+        return bool(re.search(r'\b'+re.escape(pref).replace(r'\-',r'[- ]')+r'\b',title,re.I))
     return [page for page in search_pages(query) if page_identity(page['url']) not in seen
             and category_page_matches(category, page['title'])
-            and all(re.search(r'\b'+re.escape(pref)+r'\b',page['title'],re.I) for pref in preferences)]
+            and all(matches(pref, page['title']) for pref in preferences)]
 
 
 def shortlist_with_retailer_pages(ranked, limit, pages_by_id):
@@ -137,24 +142,43 @@ def category_reply(message, category, state, more=False):
     prior=state.get('recent_category',{})
     if prior.get('type')!=category:
         prior={}
-    new=list(dict.fromkeys(x.lower() for x in PREFERENCES.findall(message)))
-    picks=preferences(prior.get('preferences',[]),new)
+    pending = state.get('category_interview', {}) if state.get('beauty_category')==category else {}
+    new=list(dict.fromkeys(x.lower().replace('fragrance free','fragrance-free') for x in PREFERENCES.findall(message)))
+    if category in ('shampoo','conditioner','hair oil') and not new and re.search(r'\b(?:with fragrance|fragrance one|fragrance please|has a scent|with a scent)\b|^fragrance$',message,re.I):
+        new=['scented']
+    picks=preferences(pending.get('preferences',prior.get('preferences',[])),new)
     budget_match=BUDGET.search(message)
-    budget=int(budget_match[1] or budget_match[2]) if budget_match else prior.get('budget')
-    if re.search(r'\bno (?:budget|limit)\b',message,re.I):
+    budget=int(budget_match[1] or budget_match[2]) if budget_match else pending.get('budget',prior.get('budget'))
+    no_budget=bool(re.search(r'\b(?:no (?:budget|limit)|any budget)\b',message,re.I))
+    skip=bool(re.fullmatch(r'(?:skip|any|no preference)[.! ]*',message,re.I))
+    if pending.get('waiting')=='budget' and skip:
+        no_budget=True
+    if no_budget:
         budget=None
-    if 'no preference' in message.lower():
+    no_preference='no preference' in message.lower() or (skip and pending.get('waiting')!='budget')
+    if no_preference and pending.get('waiting')!='budget':
         picks=[]
-    if not picks and not budget and not prior and state.get('beauty_category')!=category and 'no preference' not in message.lower():
+    if not prior:
         state['beauty_category']=category
+        pending=state['category_interview']=dict(pending)
+        if new or no_preference:
+            pending['preferences']=picks
+        if budget_match or no_budget:
+            pending['budget']=budget
         if category in ('lipstick', 'lip gloss', 'lip liner'):
-            question = 'Which shade and finish do you like, and what’s your budget?'
+            question = 'Which shade and finish do you like? You can say “no preference”.'
         elif category in ('shampoo', 'conditioner', 'hair oil'):
-            question = 'Any preference, such as fragrance-free or sulfate-free? What’s your budget?'
+            question = 'Would you prefer a scented, fragrance-free, or sulfate-free option? You can say “no preference”.'
         else:
-            question = 'Do you have any preferences or a budget in mind?'
-        return f'I can find {category} options. {question} You can also say “no preference”.'
+            question = 'What should I look for in this product? You can say “no preference”.'
+        if 'preferences' not in pending:
+            pending['waiting']='preferences'
+            return '**1 of 2** · '+question
+        if 'budget' not in pending:
+            pending['waiting']='budget'
+            return '**2 of 2** · What’s your maximum budget in rupees? You can say “no budget”.'
     state.pop('beauty_category',None)
+    state.pop('category_interview',None)
     shown=prior.get('shown',[]) if more else []
     names=prior.get('names',[]) if more else []
     query=' '.join([*picks,category])
@@ -169,9 +193,22 @@ def category_reply(message, category, state, more=False):
             break
     state['recent_category']={'type':category,'preferences':picks,'budget':budget,
         'shown':(shown+[p['url'] for p in pages])[-16:],'names':names[-16:]}
-    note=f' Budget ₹{budget}.' if budget else ''
     if not pages:
-        return f'I couldn’t confirm additional {query} pages with those filters.{note} Try a brand or change one preference.'
+        if picks:
+            broader=[]
+            for page in category_pages(category,category,[],shown):
+                name=page_key(page['title'])
+                if name in names:
+                    continue
+                names.append(name)
+                broader.append(page)
+                if len(broader)==3:
+                    break
+            if broader:
+                state['recent_category']['shown']=(shown+[p['url'] for p in broader])[-16:]
+                state['recent_category']['names']=names[-16:]
+                return f'I couldn’t verify {query} from the listings, but here are {category} options to browse. Your preferences and budget are unverified for these pages.\n\n'+linked_pages(broader)
+        return f'I couldn’t confirm {query} from the retailer results. Which brand and product name should I check?'
     if budget is None:
         return f'**{query.capitalize()} · browsing only** Prices and ingredients are unconfirmed. Check the pack and delivery before buying.\n\n'+linked_pages(pages)
 
@@ -307,7 +344,7 @@ def guidance_reply(message, guide, get_index, key):
     """Answer a topic question without appending products or claiming a diagnosis."""
     docs = [d for d in backend.make_documents(include_products=False) if d['id'].rsplit('-',1)[0]==guide]
     if not docs:
-        return {'text':'My sources cannot answer that question reliably.', 'sources':[]}
+        return {'text':'I couldn’t verify that detail. Which ingredient or product label should I check?', 'sources':[]}
     if re.search(r'(?i)\buva\b.*\buvb\b|\buvb\b.*\buva\b',message):
         return {'text':'The source explains that broad spectrum covers both UVA and UVB [1]. It does not explain how the two types of rays differ.', 'sources':docs[:1]}
     partial_acne = bool(re.search(r'\bacne\b',message,re.I) and re.search(r'\b(?:grade|marks?|intervals?|i have|should i|for me)\b',message,re.I))
@@ -327,6 +364,8 @@ def guidance_reply(message, guide, get_index, key):
             if partial_acne and ('do not answer that question' in answer or 'sources do not cover this' in answer.lower()):
                 guidance_fallback('partial_answer')
                 answer = 'Here is relevant general guidance from the retrieved source [1]:\n\n'+matches[0]['text']
+            elif 'do not answer that question directly' in answer:
+                return {'text':'The guidance doesn’t cover that detail. Which ingredient or label claim should I check?', 'sources':[]}
             return {'text':boundary+answer,'sources':matches}
     except (requests.RequestException,RuntimeError,ValueError,KeyError,IndexError,TypeError,AttributeError,OSError):
         pass
@@ -467,7 +506,7 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
     label_question=re.search(r'\b(?:contains?|ingredients?|does (?:it|this|.+?) have)\b',message,re.I)
     if guide and not photo and not state.get('interview') and not label_question and not ALT_RE.search(message) and not BUDGET.search(message) and not PRODUCT_COMMAND.match(message):
         if (question and not wants_product) or (not detect_type(message) and not BEAUTY_TYPES.search(message) and not catalog.detect_brand(message,products)):
-            for stale in ('beauty_category','recent_category','guided','interview'):
+            for stale in ('beauty_category','category_interview','recent_category','guided','interview'):
                 state.pop(stale,None)
             return guidance_reply(message,guide,get_index,key)
     recent = state.get('recent_category')
@@ -558,13 +597,13 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
             answer = 'I can look for matching products, but I haven’t verified a dermatologist endorsement for this exact face wash.\n\n' + answer
         return {'text':answer,'sources':[]}
     beauty = BEAUTY_TYPES.search(message)
+    if not photo and not private_context and state.get('beauty_category') and not (beauty and ADVICE.search(message)):
+        return {'text':category_reply(message,state['beauty_category'],state),'sources':[]}
     if not photo and beauty and (ADVICE.search(message) or COMPARE.search(message) or BUDGET.search(message) or PREFERENCES.search(message)) and not private_context and not concern_keys:
         category = {'lipsticks':'lipstick','exfoliators':'exfoliator','fragrance':'perfume'}.get(beauty[1].lower(),beauty[1].lower())
         if state.get('recent_category',{}).get('type')!=category and state.get('beauty_category')!=category:
             state.clear()
         return {'text':category_reply(message,category,state),'sources':[]}
-    if not photo and not private_context and state.get('beauty_category') and (PREFERENCES.search(message) or re.search(r'\b(?:no preference|any|skip|budget)\b|\d',message,re.I)):
-        return {'text':category_reply(message,state['beauty_category'],state),'sources':[]}
     if not photo and re.fullmatch(r"what(?:'s| is) (?:a )?lipstick",casual,re.I):
         return {'text':'Lipstick adds colour to your lips. Matte looks less shiny, satin has a soft sheen, and glossy finishes reflect more light. I can help you find one by shade, finish, and budget.','sources':[]}
     interview = state.get('interview')
@@ -619,15 +658,17 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
         if selected_type:
             label = 'face wash' if selected_type == 'cleanser' else selected_type
             preface += f"I’d start by looking for a {label}. "
-        for field, question in [
+        questions = [
             ('type','What are you looking for, such as a face wash, moisturiser or sunscreen?'),
             ('concerns','What would you like help with, such as blackheads, oiliness, dryness or sensitivity? You can also say “no concern”.'),
             ('age','How old are you? You can say “skip”.'),
             ('budget','What’s your budget in rupees? You can say “no budget”.'),
-        ]:
+        ]
+        order = interview.setdefault('question_order',[field for field, _ in questions if field not in interview])
+        for field, question in questions:
             if field not in interview:
                 interview['waiting']=field
-                return {'text':preface+question,'sources':[]}
+                return {'text':preface+f'**{order.index(field)+1} of {len(order)}** · '+question,'sources':[]}
         state.pop('interview',None)
         state['guided']=dict(interview)
         is_teen = str(interview['age']).isdigit() and int(interview['age']) < 18
@@ -737,13 +778,19 @@ def shopping_reply(message, photo, state, profile, products, get_index, key='', 
     try:
         if not explicit:
             ctx['docs'],ctx['vectors'] = get_index()
-        return respond(message,ctx)
+        result=respond(message,ctx)
+        if result.get('intent')=='rag' and not result.get('sources'):
+            category = product_type or (beauty[1].lower() if beauty else None)
+            if category and not question and not private_context:
+                return {'text':category_reply(message,category,state),'sources':[]}
+            return {'text':'I couldn’t verify that detail. Which product or ingredient should I check?', 'sources':[]}
+        return result
     except (requests.RequestException, RuntimeError, ValueError, OSError, IndexError, TypeError, KeyError):
         curated = discovery_evidence(concern_keys,backend.make_documents(include_products=False))
         if curated:
             fallback = backend.generate(message,curated,'Quick source summary')
             return {'text':fallback,'sources':curated}
-        return {'text':'I’m having trouble checking my sources. You can still ask for help choosing a product or comparing prices for an exact name and size.','sources':[]}
+        return {'text':'I couldn’t check that detail. Which product name or ingredient should I look up?', 'sources':[]}
 
 
 def add_catalogue_options(result, products):

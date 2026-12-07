@@ -1,11 +1,11 @@
 # Serein classroom demo
 
-Open [the classroom demo](https://serein-beauty-agent.vercel.app/?demo=1). Keep the original `acne.jpeg` in Downloads. The classroom route checks the original file in the browser and uses a scripted scenario. It needs no Gemini or TinyFish calls once the page has loaded. The photo stays on the device.
+Open [the classroom demo](https://serein-beauty-agent.vercel.app/?demo=1). Keep the original `acne.jpeg` in Downloads. Attaching that exact image as a face photo starts the prepared scenario. The walkthrough runs on the device and does not call the chat API. The shortcut cards, camera and label tools are also available for regular live requests. Browser chat memory on this route is separate from the regular app.
 
 ## 60–90 second walkthrough
 
 1. **Introduce the demo.** “This is a scripted shopping scenario. We’ll show how Serein goes from a photo and a stated concern to a product you can actually open.”
-2. **Start chatting.** Enter a name, click **Start chatting**, then attach the original `acne.jpeg`.
+2. **Start chatting.** Enter your profile, click **Start chatting**, attach the original `acne.jpeg`, then tick **Use this sample photo in the walkthrough on this device**.
 3. **Send the opening prompt.** “Can you help me choose a face wash for the breakouts in this photo?” The demo opens the sample photo and prepares the follow-up questions. Moderate breakouts and oily skin are details supplied by the scenario.
 4. **Answer the four questions in order.**
 

@@ -4,8 +4,10 @@ let activeRequest = null, cameraRequest = 0;
 let messageId = 0;
 let transcript = [];
 const memory = window.sereinMemory;
+const demo = window.sereinDemo;
+let demoPhoto = false, demoActive = false;
 function saveMemory() {
-  if (demo || !profile || !memory) return;
+  if (demoActive || demoPhoto || !profile || !memory) return;
   const saved = memory.save({profile,token,messages:transcript,draft:el('prompt').value});
   el('memory-status').textContent = saved ? 'Saved in this browser · 30 days' : 'Memory unavailable in this browser';
 }
@@ -15,13 +17,6 @@ function showChat() {
   el('intro').hidden = true; el('chat').hidden = false;
   el('new').hidden = false; el('forget').hidden = false;
 }
-const demo = window.sereinDemo;
-let demoPhoto = false;
-if (demo) {
-  for (const id of ['camera-btn','photo-kind']) el(id).hidden = true;
-  el('welcome').querySelector('.suggestions').hidden = true;
-}
-
 function safeLink(value) {
   try { const url = new URL(value); return url.protocol === 'https:' ? url.href : ''; }
   catch { return ''; }
@@ -161,8 +156,9 @@ function openLabel() {
 function updatePhotoConsent() {
   const kind = el('photo-kind').value;
   el('consent').checked = false;
-  el('photo-consent').hidden = !!demo || !kind;
-  el('permission').textContent = kind === 'label' ? 'Allow the AI provider to transcribe this label' : 'Allow the AI provider to review this face photo';
+  el('photo-consent').hidden = !kind;
+  el('permission').textContent = kind === 'label' ? 'Allow the AI provider to transcribe this label' :
+    demoPhoto ? 'Use this sample photo in the walkthrough on this device' : 'Allow the AI provider to review this face photo';
 }
 el('photo-kind').onchange = () => {
   updatePhotoConsent();
@@ -199,7 +195,7 @@ function resetPhoto() {
   el('photo-kind').value = '';
   updatePhotoConsent();
 }
-function processPhoto(source, width, height) {
+function processPhoto(source, width, height, classroomPhoto = false) {
   resetPhoto();
   const canvas = document.createElement('canvas');
   const scale = Math.min(1, 960 / Math.max(width,height));
@@ -215,7 +211,8 @@ function processPhoto(source, width, height) {
   }
   el('preview').src = preview;
   el('attachment').hidden = false;
-  el('photo-kind').value = demo ? 'face' : labelEditorOpen() ? 'label' : '';
+  demoPhoto = !!(demo && classroomPhoto);
+  el('photo-kind').value = labelEditorOpen() ? 'label' : demoPhoto ? 'face' : '';
   el('photo-kind').onchange();
   el('notice').textContent = '';
 }
@@ -251,6 +248,7 @@ el('new').onclick = () => {
   setBusy(false);
   token = '';
   transcript = [];
+  demoActive = false;
   demo?.reset();
   closeCamera();
   closeLabel();
@@ -265,6 +263,8 @@ el('new').onclick = () => {
 el('forget').onclick = () => {
   const cleared = memory?.clear();
   activeRequest?.abort(); activeRequest = null; setBusy(false);
+  demoActive = false;
+  demo?.reset();
   closeCamera(); resetPhoto(); closeLabel();
   profile = undefined; token = ''; transcript = [];
   el('messages').replaceChildren(); el('prompt').value = '';
@@ -284,14 +284,9 @@ el('upload').onchange = async event => {
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5e6) throw new Error();
     const classroomPhoto = !labelEditorOpen() && await (demo?.matches(file) ?? window.sereinClassPhotoMatches?.(file));
     if (generation !== version) return;
-    if (demo && !classroomPhoto) {
-      el('notice').textContent = 'Choose the original classroom acne.jpeg. This demo uses that exact file.';
-      return;
-    }
     await decodePhoto(file, image => {
       if (generation !== version || busy) return;
-      processPhoto(image, image.naturalWidth || image.width, image.naturalHeight || image.height);
-      demoPhoto = !!(demo && photo);
+      processPhoto(image, image.naturalWidth || image.width, image.naturalHeight || image.height, classroomPhoto);
       if (!demo && classroomPhoto && photo) {
         const link = document.createElement('a');
         link.href = '/?demo=1';
@@ -401,7 +396,7 @@ el('composer').onsubmit = async event => {
   const message = input.value.trim();
   if ((!message && !photo) || busy) return;
   const ingredients = message.match(/^ingredients?\s*:\s*([\s\S]*)$/i);
-  if (!demo && !photo && (ingredients || labelRequest.test(message))) {
+  if (!photo && (ingredients || labelRequest.test(message))) {
     openLabel();
     if (ingredients) {
       el('ingredients').value = ingredients[1];
@@ -417,7 +412,13 @@ el('composer').onsubmit = async event => {
     el('photo-kind').focus();
     return;
   }
-  const review = el('consent').checked && !!photo;
+  const matchedDemoPhoto = demoPhoto && kind === 'face';
+  if (matchedDemoPhoto && !el('consent').checked) {
+    notice.textContent = 'Tick the checkbox to use the sample photo in the walkthrough.';
+    el('consent').focus();
+    return;
+  }
+  const review = el('consent').checked && !!photo && !matchedDemoPhoto;
   const mode = photo ? (kind === 'label' ? 'transcribe' : 'chat') : (asksAboutLabel(message) ? 'ingredient' : 'chat');
   if (mode === 'transcribe' && !review) {
     notice.textContent = 'Allow transcription or remove the photo and paste the ingredients.';
@@ -433,7 +434,10 @@ el('composer').onsubmit = async event => {
     localPhoto:hadLocalPhoto, photo:review ? photo : '', review, profile:{name:profile.name,age:profile.age}, token,
     mode, ingredients:mode === 'ingredient' ? confirmed : ''};
   const hadPhoto = !!photo;
-  const matchedDemoPhoto = demoPhoto;
+  const useDemo = matchedDemoPhoto || (demoActive && !hadPhoto && mode === 'chat' && !labelEditorOpen());
+  if (demoActive && !useDemo) demo.reset();
+  demoActive = useDemo;
+  if (useDemo) el('memory-status').textContent = 'Classroom walkthrough stays in this tab';
   const controller = new AbortController();
   activeRequest = controller;
   setBusy(true);
@@ -445,7 +449,7 @@ el('composer').onsubmit = async event => {
   input.focus();
   const pending = bubble('user', (mode === 'transcribe' ? 'Product label' : (message || 'Help me choose a product')) +
     (hadPhoto ? (review ? '\nPhoto attached' : '\nPhoto stayed on this device') : ''));
-  const demoStages = demo?.pacing(matchedDemoPhoto);
+  const demoStages = useDemo ? demo.pacing(matchedDemoPhoto) : null;
   const status = demoStages ? demoStages[0][0] :
     (body.mode === 'transcribe' ? 'Reading the product label…' :
       body.mode === 'ingredient' ? 'Checking the confirmed ingredients…' :
@@ -457,7 +461,7 @@ el('composer').onsubmit = async event => {
   const timer = setTimeout(()=>controller.abort(),45000);
   try {
     let reply;
-    if (demo) {
+    if (useDemo) {
       for (const [label, duration] of demoStages) {
         waiting.lastChild.textContent = label;
         await new Promise(resolve=>setTimeout(resolve,duration));
@@ -471,8 +475,8 @@ el('composer').onsubmit = async event => {
       reply = await response.json();
     }
     if (activeRequest !== controller) return;
-    if (!demo) token = reply.token || '';
-    if (!demo) {
+    if (!useDemo) {
+      token = reply.token || '';
       transcript.push({role:'user',text:mode === 'transcribe' ? 'Product label image submitted' : (message || 'Photo-assisted shopping request'),sources:[]});
       transcript.push({role:'assistant',text:reply.text,sources:reply.sources || [],products:reply.products || []});
       transcript = transcript.slice(-60);
@@ -521,7 +525,7 @@ el('composer').onsubmit = async event => {
 window.addEventListener('pagehide', closeCamera);
 
 // Restore only text and signed context; images and label confirmations require a new action.
-if (!demo && memory) {
+if (memory) {
   const saved = memory.load();
   if (saved) {
     profile = saved.profile; token = saved.token; transcript = saved.messages;

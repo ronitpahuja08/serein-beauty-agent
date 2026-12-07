@@ -1,6 +1,7 @@
 // Same-browser memory only. Never save image bytes or confirmed ingredient lists.
 (() => {
-  const KEY = 'serein.memory.v1';
+  const demoPage = window.location && new URLSearchParams(window.location.search).get('demo') === '1';
+  const KEY = demoPage ? 'serein.demo.memory.v1' : 'serein.memory.v1';
   const DAYS = 30 * 24 * 60 * 60 * 1000;
   function clean(value) {
     if (!value || value.version !== 1 || !value.profile || typeof value.profile.name !== 'string' ||

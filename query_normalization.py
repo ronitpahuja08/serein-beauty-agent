@@ -10,7 +10,7 @@ WORDS = ('sunscreen','moisturiser','moisturizer','sensitive','sensitivity','clea
          'blackheads','whiteheads','pigmentation','scrubbing','exfoliation')
 EXACT = {'suncreen':'sunscreen','sunscren':'sunscreen','sunscrn':'sunscreen',
          'moisturrizer':'moisturiser','moisturizr':'moisturiser','sensitve':'sensitive',
-         'acen':'acne','salicilic':'salicylic','treatmnt':'treatment'}
+         'acen':'acne','salicilic':'salicylic','treatmnt':'treatment','fragnance':'fragrance'}
 
 
 def normalize_spelling(text):

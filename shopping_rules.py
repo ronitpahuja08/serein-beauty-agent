@@ -10,7 +10,7 @@ UNSUPPORTED = re.compile(
 PRIVATE = re.compile(r'@|https?://|\d{7,}|\b(?:phone|e-?mail|address|live in|name is|age|medic\w*|allerg\w*|pregnan\w*|rash|symptoms?|diagnos\w*|eczema|my|mera|meri|mujhe|i|me)\b',re.I)
 BUDGET = re.compile(r'(?:₹|inr\s*|rs\.?\s*|under\s+|below\s+|budget\s*(?:is|of|:)?\s*|actually\s+|ab\s+)(\d{2,6})|^(\d{2,6})(?:\s*(?:tak|rupees))?$',re.I)
 GROUPS = [('matte','glossy','satin','sheer'),('red','pink','brown','berry','mauve','plum','peach','rose','black','nude'),
-          ('floral','woody','fresh','unscented','fragrance-free'),('full coverage','light coverage')]
+          ('floral','woody','fresh','unscented','fragrance-free','scented'),('full coverage','light coverage')]
 
 
 def normalize(message):

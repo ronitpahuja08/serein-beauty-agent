@@ -50,8 +50,7 @@ class ReleaseTests(unittest.TestCase):
         with patch('chat_flow.search_pages',return_value=[]) as search:
             for q in ('Recommend matte brown lipstick under 700','actually satin','show me more'):
                 flow.shopping_reply(q,None,state,{},[],lambda:None)
-            self.assertIn('satin',search.call_args.args[0])
-            self.assertIn('brown',search.call_args.args[0])
+            self.assertIn('brown satin lipstick',[call.args[0] for call in search.call_args_list])
             self.assertEqual(state['recent_category']['budget'],700)
 
     def test_label(self):
