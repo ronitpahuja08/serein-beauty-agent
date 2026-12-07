@@ -333,7 +333,7 @@ def support_check(answer, evidence, min_support=.6):
     return text, info
 
 
-def generate(query, evidence, provider='Quick source summary', history=None, gemini_key=None):
+def generate(query, evidence, provider='Quick source summary', history=None, gemini_key=None, *, allow_excerpt=True):
     safe=safety_reply(query)
     if safe: return safe
     if not evidence: return 'I could not find enough relevant information in the current sources to answer that. Try a different question or add a verified source.'
@@ -361,6 +361,8 @@ def generate(query, evidence, provider='Quick source summary', history=None, gem
             r=call(requests.post, OLLAMA+'/api/chat',json={'model':CHAT_MODEL,'stream':False,'messages':[{'role':'system','content':system},{'role':'user','content':user}],'keep_alive':'30m','options':{'temperature':0.2,'num_predict':220,'num_ctx':4096}},timeout=90)
             r.raise_for_status(); answer=r.json().get('message',{}).get('content','')
         except requests.RequestException:
+            if not allow_excerpt:
+                raise
             return 'The local answer model is unavailable, so here is the closest retrieved source instead: [1]\n\n'+evidence[0]['text']
     answer=answer.strip()
     if not answer:
@@ -369,6 +371,8 @@ def generate(query, evidence, provider='Quick source summary', history=None, gem
         return 'The retrieved sources do not answer that question directly. I cannot infer the missing information.'
     checked,_=support_check(answer,evidence)
     if checked is None:
+        if not allow_excerpt:
+            return None
         guidance_fallback('source_support')
         return 'The language model did not provide an answer I could match to the sources, so here is the closest retrieved source instead: [1]\n\n'+evidence[0]['text']
     return checked

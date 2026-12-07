@@ -100,11 +100,33 @@ To reproduce the earlier local workflow and benchmarks, start Ollama, pull `nomi
 |---|---|
 | [public/](public/) and [api/chat.py](api/chat.py) | Browser chat, photo consent, label confirmation and signed conversation state. |
 | [chat_flow.py](chat_flow.py) and [assistant.py](assistant.py) | Route chat, gather shopping preferences, select guidance, and build label-based shortlists. |
-| [backend.py](backend.py) | Chunks the curated guidance into passages of up to 700 characters with one sentence of overlap. Gemini embeds the guidance and questions. NumPy scores cosine similarity, retrieves relevant passages and supplies numbered evidence to Gemini for the answer. |
+| [backend.py](backend.py) and [guidance_retrieval.py](guidance_retrieval.py) | Chunk and embed curated guidance, rank passages, recover missed evidence with a keyword search, and validate and link citations to passages. |
 | [catalog.py](catalog.py) and [online_products.py](online_products.py) | Match product variants and check label data from the saved catalogue or on-demand Open Beauty Facts results. |
 | [retailer_pages.py](retailer_pages.py), [current_prices.py](current_prices.py) and [storefront_products.py](storefront_products.py) | TinyFish finds direct retailer pages. PriceInIndia supplies dated price and stock observations. Supported brand storefronts provide separate variant and stock data. |
 
 The saved catalogue contains **1,500 barcode records** from Open Beauty Facts. Product records and retailer listings are checked with structured rules. The hosted retrieval index embeds the curated AAD, NHS and DermNet guidance. A product label can be incomplete, outdated or for a different market. A direct link identifies a retailer listing. Check the pack, ingredient list, stock and final price before buying. See [source notes](SOURCE_NOTES.md) and [Open Beauty Facts data terms](https://world.openbeautyfacts.org/terms-of-use).
+
+### Live guidance architecture
+
+```mermaid
+flowchart LR
+    A[Browser chat] --> B[Signed session and intent router]
+    B --> C[Guidance retrieval]
+    B --> S[Shopping interview and catalogue]
+    S --> T[Variant matching and retailer offers]
+    G[Curated guidance passages] --> D[Semantic search]
+    G --> E[Keyword search]
+    C --> D
+    C --> E
+    D --> F[Generate and check cited claims]
+    E -->|Miss or one retry with new evidence| F
+    F --> P[Answer with expandable source passages]
+    F --> H[Labelled excerpt or clarification]
+```
+
+Guides use up to 700 characters per passage with one overlapping sentence. The hosted OpenAI configuration uses `text-embedding-3-small` for retrieval and the configured chat model for generation. Serein checks citations against the retrieved passages, including lexical overlap, quantities and negation. These checks catch some unsupported claims and require separate evaluation for factual accuracy. The keyword pass runs over the same curated library and works during an embedding outage. It does not search the open web for medical advice.
+
+The retrieve, retry and inspect-evidence flow draws inspiration from [RAGtutor / Athenix](https://github.com/Aadhar-Gupta-0/RAGtutor).
 
 ## Tests and evidence
 

@@ -326,6 +326,7 @@ small { color: var(--muted); }
 .message details { margin: 9px 0 0; }
 .message details summary { width: fit-content; color: var(--accent); font-weight: 700; }
 .message details a { display: block; }
+.message .source-passage { margin: 4px 0 12px; padding-left: 10px; border-left: 2px solid var(--accent); color: var(--muted); font-size: .875rem; }
 .message.working { color: var(--muted); }
 .working::after {
   content: ''; display: inline-block; width: .65rem; height: .65rem; margin-left: .6rem;

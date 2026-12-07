@@ -17,7 +17,8 @@
       })),
       sources:(Array.isArray(m.sources) ? m.sources : []).slice(0,12).filter(s => s &&
         typeof s.title === 'string' && typeof s.url === 'string' && /^https:\/\//.test(s.url)).map(s => ({
-          title:s.title.slice(0,240), url:s.url.slice(0,1500), text:typeof s.text === 'string' ? s.text.slice(0,2000) : ''
+          title:s.title.slice(0,240), url:s.url.slice(0,1500), text:typeof s.text === 'string' ? s.text.slice(0,2000) : '',
+          ...(s.kind === 'guidance' ? {kind:'guidance'} : {})
         }))
     }));
     return {version:1, profile:{name:value.profile.name.trim(),age:String(Number(value.profile.age))},

@@ -118,6 +118,12 @@ function bubble(role, value, sources = [], products = []) {
       link.rel = 'noopener noreferrer';
       box.append(link);
       citations.set(index+1, link);
+      if (source.kind === 'guidance' && source.text) {
+        const passage = document.createElement('p');
+        passage.className = 'source-passage';
+        passage.textContent = source.text;
+        box.append(passage);
+      }
     }
   }
   productThumbnails(line, products);

@@ -14,7 +14,7 @@ function boot(search = '') {
     createTextNode:x=>x,querySelectorAll:()=>[]},URL,URLSearchParams,AbortController,setTimeout,clearTimeout,
     FormData:class{*[Symbol.iterator](){yield ['name','Maya'];yield ['age','22']}},
     navigator:{},fetch:async (_url,request)=>({ok:true,json:async()=>({token:'signed-context',
-      text:'Your name is Maya.',sources:[{title:'Guide',url:'https://example.org/guide',text:'Source'}]})})});
+      text:'Your name is Maya.',sources:[{title:'Guide',url:'https://example.org/guide',text:'Source passage',kind:'guidance'}]})})});
   vm.runInContext(fs.readFileSync('public/memory.js','utf8'),context);
   vm.runInContext(fs.readFileSync('public/serein.js','utf8'),context);
   return {el,memory:window.sereinMemory};
@@ -29,6 +29,10 @@ function boot(search = '') {
   assert.equal(b.el('chat').hidden,false);assert.equal(b.el('intro').hidden,true);
   assert.equal(b.el('personal-greeting').textContent,'Hi, Maya.');
   assert.equal(b.el('messages').children.length,2);
+  const savedSource=b.memory.load().messages[1].sources[0];
+  assert.equal(savedSource.kind,'guidance');
+  assert.ok(b.el('messages').children[1].children.some(node=>node.children?.some(
+    child=>child.className==='source-passage' && child.textContent==='Source passage')));
   assert.equal(b.el('prompt').value,'my next question');
   assert.equal(b.memory.load().token,'signed-context');
   b.el('new').onclick();
