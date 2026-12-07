@@ -372,7 +372,7 @@ def generate(query, evidence, provider='Quick source summary', history=None, gem
     if re.search(r'sources do not cover this', answer, re.I) and len(re.sub(r'\[[\d,\s]+\]|[^a-z]','',answer.lower()))<60:
         return 'The retrieved sources do not answer that question directly. I cannot infer the missing information.'
     checked,_=support_check(answer,evidence)
-    if checked is None and (provider == 'OpenAI' or (provider == 'Gemini' and openai_provider.enabled())):
+    if checked is None and allow_excerpt and (provider == 'OpenAI' or (provider == 'Gemini' and openai_provider.enabled())):
         # One repair only, from the same evidence; never relax the grounding gate.
         from turn_metrics import repair_budget_available
         if repair_budget_available():

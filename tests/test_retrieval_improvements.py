@@ -37,3 +37,9 @@ class EvidenceImprovementsTests(unittest.TestCase):
             self.assertFalse(repair_budget_available())
             backend.generate('Explain cleansers',[self.row(1,'Gentle cleansers help oily skin.','a')],'OpenAI')
             self.assertEqual(model.call_count,1)
+
+    def test_guidance_retry_owner_does_not_trigger_nested_repairs(self):
+        with patch('openai_provider.text',return_value='Cleansers cost 999 rupees [1].') as model:
+            result=backend.generate('Explain cleansers',[self.row(1,'Gentle cleansers help oily skin.','a')],'OpenAI',allow_excerpt=False)
+        self.assertIsNone(result)
+        self.assertEqual(model.call_count,1)

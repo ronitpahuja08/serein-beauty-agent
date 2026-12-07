@@ -39,7 +39,13 @@ among supported-query evidence rises from 2.26 to 2.71. This measures diversity,
 not answer quality. It is developer-authored local regression evidence, not an
 independent or hosted OpenAI accuracy measurement. Added tests cover duplicate
 removal, source diversity, repaired-answer validation, failure and near-deadline
-behaviour. Unit suite: 159 passed; three frontend suites passed.
+behaviour. Final merged unit and frontend results are recorded in the handoff.
 
 Not added: textbook content, a vector database migration, voice tutoring, an
 unbounded agent loop, clinical diagnosis or unverified accuracy claims.
+
+During implementation, upstream main added guidance_retrieval.py, bounded keyword
+evidence expansion and web source passages. These changes are merged intact.
+Guidance owns its own retry; backend repair is disabled when allow_excerpt=False
+so the two retry mechanisms never multiply model calls. The direct shopping
+generation path retains a single source-checked repair when time permits.
