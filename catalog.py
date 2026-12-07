@@ -159,6 +159,9 @@ def display_name(p, canon=None):
 
 
 def enrich(products):
+    # Medication references carry verified product facts for the walkthrough.
+    # The shopping catalogue and its index use cosmetic label records only.
+    products = [p for p in products if not p.get('reference_only')]
     out = []
     canon = canonical_brands(products)
     for p in products:

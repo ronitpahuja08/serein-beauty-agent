@@ -34,6 +34,12 @@ assert.match(demo.advance('Gradually', false).text, /3 of 4/);
 assert.match(demo.advance('No', false).text, /4 of 4.*treatment option/);
 assert.match(demo.pacing(false)[2][0], /next steps/);
 const hairline = demo.advance('Treatment options', false);
+const tugain = JSON.parse(fs.readFileSync('data/products.json', 'utf8')).find(
+  product => product.id === 'apollo:tugain-5-topical-solution-60ml');
+assert.equal(tugain.reference_only, true);
+assert.equal(tugain.active_ingredients, 'Minoxidil 5% w/v');
+assert.ok(hairline.text.includes(tugain.source_url));
+assert.ok(hairline.text.includes(`${tugain.brand} ${tugain.name}, ${tugain.size}`));
 assert.match(hairline.text, /dermatologist appointment/);
 assert.match(hairline.text, /Tugain 5% Topical Solution, 60 ml/);
 assert.match(hairline.text, /5% minoxidil/);

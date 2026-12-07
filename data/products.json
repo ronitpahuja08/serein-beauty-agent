@@ -19498,5 +19498,20 @@
     "source": "Open Beauty Facts",
     "retrieved_at": "2026-12-05",
     "image_url": ""
+  },
+  {
+    "id": "apollo:tugain-5-topical-solution-60ml",
+    "name": "Tugain 5% Topical Solution",
+    "brand": "Cipla",
+    "size": "60 ml",
+    "active_ingredients": "Minoxidil 5% w/v",
+    "ingredients": "",
+    "categories": "Topical medication",
+    "india_tagged": true,
+    "source_url": "https://www.apollopharmacy.in/otc/tugain-5-topical-solution-60ml",
+    "source": "Apollo Pharmacy",
+    "retrieved_at": "2026-12-07",
+    "image_url": "",
+    "reference_only": true
   }
 ]
