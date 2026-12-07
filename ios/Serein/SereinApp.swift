@@ -71,7 +71,7 @@ struct SereinView: View {
                         Section("Serein address") {
                             TextField("https://your-serein-deployment.vercel.app", text: $connection)
                                 .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                            Text("Use the deployment built from saksham. For a local iPhone demo, use your Mac’s Wi-Fi address on port 8502; both devices must be on the same network.")
+                            Text("Serein opens its public service automatically. No Mac is needed. Change this address only for development.")
                         }
                         Section("Your chat") {
                             Text("Name, age, text history and shopping context are remembered in this app for 30 days. Use Clear memory inside the chat to erase them. Changing the server address opens that server’s separate memory.")
@@ -121,7 +121,7 @@ struct SereinWebView: UIViewRepresentable {
         private func failed(_ error: Error) {
             guard (error as NSError).code != NSURLErrorCancelled else { return }
             parent.loading = false
-            parent.failure = "Check your connection and keep the Serein server running. Your saved chat has not been cleared."
+            parent.failure = "Check your internet connection and try again. Your saved chat has not been cleared."
         }
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             guard let target = navigationAction.request.url else { decisionHandler(.cancel); return }

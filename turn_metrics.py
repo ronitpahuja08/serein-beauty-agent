@@ -69,3 +69,9 @@ def call(method, url, **kwargs):
                     turn.counts[urlsplit(url).hostname] += 1
             response = method(url, **kwargs)
     return response
+
+
+def repair_budget_available():
+    """Reserve time for a single optional repair; never extend the turn deadline."""
+    turn = _active.get()
+    return turn is None or turn.end-time.monotonic() >= 8

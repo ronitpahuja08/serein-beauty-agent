@@ -74,6 +74,12 @@ def show_reply(reply):
         with st.expander('Sources'):
             for number, source in enumerate(reply['sources'], 1):
                 st.markdown(f"{number}. [{source['title']}]({source['url']})")
+                if source.get('text'):
+                    st.text(source['text'])
+                details = [source.get('publisher',''), source.get('id','')]
+                st.caption(' · '.join(value for value in details if value))
+                if source.get('matched_by'):
+                    st.caption('Retrieved by: '+', '.join(source['matched_by']))
 
 if not state.messages:
     name = state.profile['name']

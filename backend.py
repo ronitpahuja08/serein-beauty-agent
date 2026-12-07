@@ -206,7 +206,9 @@ def retrieve(query, docs, vectors, k=6, threshold=None, prefer=None, boost=.03, 
     if threshold is None:
         # Calibrated on the saved guidance set for this exact embedding model.
         threshold = .45 if EMBED_PROVIDER == 'openai' and openai_provider.EMBED_MODEL == 'text-embedding-3-small' else .65
-    return rank(query_vector(query), query, docs, vectors, k, threshold, prefer, boost, lexical)
+    from retrieval_rerank import rerank
+    candidates = rank(query_vector(query), query, docs, vectors, max(k*3,k), threshold, prefer, boost, lexical)
+    return rerank(query,candidates,k)
 
 def safety_reply(query):
     """Boundaries that apply before any retrieval: urgent eye symptoms and diagnosis requests."""
@@ -368,6 +370,15 @@ def generate(query, evidence, provider='Quick source summary', history=None, gem
     if re.search(r'sources do not cover this', answer, re.I) and len(re.sub(r'\[[\d,\s]+\]|[^a-z]','',answer.lower()))<60:
         return 'The retrieved sources do not answer that question directly. I cannot infer the missing information.'
     checked,_=support_check(answer,evidence)
+    if checked is None and (provider == 'OpenAI' or (provider == 'Gemini' and openai_provider.enabled())):
+        # One repair only, from the same evidence; never relax the grounding gate.
+        from turn_metrics import repair_budget_available
+        if repair_budget_available():
+            try:
+                repaired = openai_provider.text(system, user+'\nRewrite the answer using short claims directly supported by the sources. Cite every claim. Do not add missing facts.', max_tokens=500)
+                checked,_ = support_check(repaired,evidence)
+            except (requests.RequestException,RuntimeError,ValueError,KeyError,TypeError,AttributeError):
+                pass
     if checked is None:
         guidance_fallback('source_support')
         return 'The language model did not provide an answer I could match to the sources, so here is the closest retrieved source instead: [1]\n\n'+evidence[0]['text']
