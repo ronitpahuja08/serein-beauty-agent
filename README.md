@@ -1,5 +1,21 @@
 # Serein
 
+## Start here
+
+**Question:** How can a shopping assistant explain its recommendations and show the evidence behind an answer?
+
+Serein combines beauty-product discovery, ingredient-label review, cited guidance and matching-pack retailer comparisons. It is a course project; it does not diagnose conditions or establish treatment suitability.
+
+| Explore | Where to go |
+|---|---|
+| Try the workflow | [Shopping chat](https://serein-beauty-agent.vercel.app/) or [labelled scripted demo](https://serein-beauty-agent.vercel.app/?demo=1) |
+| Run the code | [Run locally](#run-locally) |
+| Follow the design | [How the web app works](#how-the-web-app-works) |
+| Inspect evidence | [Evaluation artifacts](evaluation/) and [release checks](reports/RELEASE_CHECK.md) |
+| Understand trade-offs | [Source notes](SOURCE_NOTES.md) and the dated implementation notes below |
+
+**Read the results carefully:** local retrieval checks, scripted demonstrations, hosted shopping checks and generated-answer accuracy measure different things. Local retrieval improvements do not establish medical validity or overall factual accuracy. The dated notes below identify which configuration was checked and what remains unverified.
+
 ## Final integrated saksham version — 6 December 2026
 
 Latest verified-shopping commit `74d2aab` is integrated with required onboarding and reload memory. See [FINAL_HANDOFF.txt](FINAL_HANDOFF.txt) for local/Gemini setup and Vercel handoff. The new light/dark UI and label workflow are retained. Gemini embedding/response validation and bounded transient retries are covered by tests. No live Gemini key was available, so cloud execution remains unverified.
